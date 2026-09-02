@@ -660,7 +660,7 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
     if (session.payment_status === 'no_payment_required' && session.amount_total !== 0) {
       throw new Error(`Stripe reported no payment required with a non-zero amount for order ${orderId}`)
     }
-    if (Number((order as any).totalAmount ?? 0) === 0 && session.payment_status !== 'no_payment_required') {
+    if (Number((order as any).totalAmount ?? 0) === 0 && !['paid', 'no_payment_required'].includes(session.payment_status)) {
       throw new Error(`Zero-total order ${orderId} was completed with an unexpected payment status`)
     }
     if ((order as any).status === 'paid' && (order as any).fulfillmentStatus === 'completed') return
