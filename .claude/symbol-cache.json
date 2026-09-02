@@ -263,6 +263,18 @@
     "lines": 17,
     "group": "other"
   },
+  "src/migrations/20260902_abandoned_carts_customer.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 19,
+    "group": "other"
+  },
   "src/migrations/20260727_travel_stats_table.ts": {
     "exports": [
       "up",
@@ -493,9 +505,11 @@
       "./20260902_order_checkout_state",
       "./20260902_stripe_webhook_events",
       "./20260902_checkout_promotion_reservations",
-      "./20260902_installment_attempts"
+      "./20260902_installment_attempts",
+      "./20260902_abandoned_carts_customer",
+      "./20260902_favorites_customer"
     ],
-    "lines": 274,
+    "lines": 286,
     "group": "other"
   },
   "src/migrations/20260719b_email_marketing_platform.ts": {
@@ -508,6 +522,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 59,
+    "group": "other"
+  },
+  "src/migrations/20260902_favorites_customer.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 19,
     "group": "other"
   },
   "src/migrations/20260902_checkout_promotion_reservations.ts": {
@@ -1797,7 +1823,7 @@
       "@/lib/security/rate-limit",
       "@/lib/checkout-promotions"
     ],
-    "lines": 774,
+    "lines": 776,
     "group": "api"
   },
   "src/app/api/calendar-participants/route.ts": {

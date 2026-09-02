@@ -878,7 +878,14 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
     await payload.update({
       collection: 'orders',
       id: orderId,
-      data: { fulfillmentStatus: 'completed', fulfillmentFailureReason: null } as any,
+      data: {
+        status: 'paid',
+        paymentStatus: session.payment_status === 'no_payment_required'
+          ? 'no_payment_required'
+          : paymentMode === 'deposit' || paymentMode === 'installments' ? 'partially_paid' : 'paid',
+        fulfillmentStatus: 'completed',
+        fulfillmentFailureReason: null,
+      } as any,
     })
     return
   }

@@ -133,6 +133,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260902_abandoned_carts_customer.ts",
+      "label": "migrations/20260902_abandoned_carts_customer.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260727_travel_stats_table.ts",
       "label": "migrations/20260727_travel_stats_table.ts",
       "group": "other",
@@ -231,6 +237,12 @@
     {
       "id": "src/migrations/20260719b_email_marketing_platform.ts",
       "label": "migrations/20260719b_email_marketing_platform.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260902_favorites_customer.ts",
+      "label": "migrations/20260902_favorites_customer.ts",
       "group": "other",
       "size": 6
     },
@@ -4375,6 +4387,14 @@
     {
       "source": "src/migrations/index.ts",
       "target": "src/migrations/20260902_installment_attempts.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260902_abandoned_carts_customer.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260902_favorites_customer.ts"
     },
     {
       "source": "src/seed/gallery.ts",
@@ -9397,6 +9417,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-09-02T17:18:53.867Z",
-  "fileCount": 699
+  "builtAt": "2026-09-02T18:09:29.415Z",
+  "fileCount": 701
 }

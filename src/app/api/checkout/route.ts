@@ -111,6 +111,10 @@ export async function POST(req: NextRequest) {
       carpoolRideId,
     } = body
 
+    if (typeof currency !== 'string' || currency.toLowerCase() !== 'eur') {
+      return NextResponse.json({ error: 'Only EUR checkout is supported.' }, { status: 400 })
+    }
+
     const base = (process.env.NEXT_PUBLIC_SERVER_URL ?? 'http://localhost:3000').replace(/\/$/, '')
     if (!process.env.NEXT_PUBLIC_SERVER_URL && process.env.NODE_ENV === 'production') {
       return NextResponse.json({ error: 'Checkout is temporarily unavailable', reference: checkoutCorrelationId }, { status: 503 })
@@ -383,8 +387,11 @@ export async function POST(req: NextRequest) {
     if (![cartSubtotal, serverDiscountAmount, serverVoucherAmount, loyaltyDiscountAmount, totalDeduction].every(Number.isFinite)) {
       return NextResponse.json({ error: 'Could not calculate checkout total', reference: checkoutCorrelationId }, { status: 400 })
     }
-    const serverTotal = Math.max(0, cartSubtotal - totalDeduction)
-    const isZeroTotal = Math.round(serverTotal * 100) === 0
+    const calculatedServerTotal = Math.max(0, cartSubtotal - totalDeduction)
+    const isZeroTotal = Math.round(calculatedServerTotal * 100) === 0
+    // Keep the database, Stripe metadata, and reconciliation checks identical for
+    // discounts that only leave a sub-cent floating-point remainder.
+    const serverTotal = isZeroTotal ? 0 : calculatedServerTotal
 
     // Resolve the authoritative payment plan server-side from the booked item's config —
     // never trust the client for payment mode/amounts, same principle as the price validation above.
