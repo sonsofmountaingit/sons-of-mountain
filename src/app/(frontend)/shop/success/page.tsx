@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { formatPrice } from '@/lib/currency'
 import { PurchaseTracker } from '@/components/analytics/PurchaseTracker'
+import { reconcileCheckoutSession } from '@/lib/cron/reconcile-checkout-payments'
 
 export const metadata: Metadata = {
   title: 'Поръчката е потвърдена — Sons of Mountains',
@@ -46,10 +48,13 @@ async function getOrder(sessionId: string) {
 
 async function SuccessContent({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   const { session_id } = await searchParams
-  // Never block the customer-facing success page on webhook reconciliation.
-  // Stripe redirects here only after Checkout is complete; the signed webhook is
-  // responsible for fulfillment and the recovery cron handles delayed delivery.
-  // Waiting here couples page rendering to inventory, email, invoice, and DB work.
+  // Keep reconciliation as a safety net, but run it after the response so the
+  // customer never waits for inventory, email, invoice, or database work.
+  if (session_id) {
+    after(() => reconcileCheckoutSession(session_id).catch((error) => {
+      console.error('Failed to reconcile Checkout session on success page:', error)
+    }))
+  }
   const result = session_id ? await getOrder(session_id) : null
   const doc = result?.doc
 
