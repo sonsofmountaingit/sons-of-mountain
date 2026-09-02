@@ -663,9 +663,11 @@ export async function POST(req: NextRequest) {
 
     const sessionParams: any = {
       mode: 'payment',
-      ...(isZeroTotal
-        ? { payment_method_collection: 'if_required' }
-        : { payment_method_types: paymentMethods }),
+      // Keep the same Live Stripe Checkout flow for €0 sales. Stripe infers that
+      // no payment is required from the zero total; payment_method_collection is
+      // only valid for recurring-price sessions and causes Stripe to reject this
+      // one-time checkout.
+      payment_method_types: paymentMethods,
       line_items: chargeNowLineItems,
       success_url: `${base}/shop/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/shop/cancel`,
