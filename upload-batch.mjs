@@ -27,52 +27,29 @@ fs.mkdirSync(PROGRESS_DIR, { recursive: true })
 // sourceDirs: list of folders to pull images from (supports multiple, e.g. subfolders).
 const JOBS = [
   {
-    title: 'Курс за планински водачи АПХ',
-    slug: 'kurs-za-planinski-vodachi',
-    sourceDirs: [path.join(DOWNLOADS, 'Курс за планински водачи към Асоциация _Планини и хора_')],
+    title: 'Мальовица 14-15.08',
+    slug: 'malyovitsa-14-15-08',
+    sourceDirs: [path.join(DOWNLOADS, 'Мальовица 14-15.08')],
   },
   {
-    title: 'Елбрус',
-    slug: 'elbrus',
-    sourceDirs: [path.join(DOWNLOADS, 'Елбрус ')],
+    title: 'Олимп, Гърция 10-11.09',
+    slug: 'olimp-garciya-10-11-09',
+    sourceDirs: [path.join(DOWNLOADS, 'Олимп, Гърция 10-11.09')],
   },
   {
-    title: 'Ком-Емине 2025г',
-    slug: 'kom-emine',
-    sourceDirs: [path.join(DOWNLOADS, 'Ком Емине 2025')],
+    title: 'Вихрен 28-29.08',
+    slug: 'vihren-28-29-08',
+    sourceDirs: [path.join(DOWNLOADS, 'Вихрен 28-29.08')],
   },
   {
-    title: 'Лайла 4009 м.',
-    slug: 'laila-4009',
-    sourceDirs: [path.join(DOWNLOADS, 'ЛАЙЛА 4009 м.')],
+    title: 'Тевно езеро-Каменица 23.08',
+    slug: 'tevno-ezero-kamenitsa-23-08',
+    sourceDirs: [path.join(DOWNLOADS, 'Тевно езеро-Каменица 23.08')],
   },
   {
-    title: 'Арарат 5137 м.',
-    slug: 'ararat-5137',
-    sourceDirs: [path.join(DOWNLOADS, 'АРАРАТ 5137 м.')],
-  },
-  {
-    title: 'Дамавенд 5610 м.',
-    slug: 'damavand-5610',
-    sourceDirs: [path.join(DOWNLOADS, 'ДАМАВАНД 5610 м.')],
-  },
-  {
-    title: 'Северен Пинд',
-    slug: 'severen-pind',
-    sourceDirs: [
-      path.join(DOWNLOADS, 'СЕВЕРЕН ПИНД', 'вр. Гамила 2497 м. пл. Тимфи'),
-      path.join(DOWNLOADS, 'СЕВЕРЕН ПИНД', 'вр. Смоликас 2637 м. пл Смолика'),
-    ],
-  },
-  {
-    title: 'Триглав 2864 м., Словения',
-    slug: 'triglav-2864',
-    sourceDirs: [path.join(DOWNLOADS, 'ТРИГЛАВ 2864 м., СЛОВЕНИЯ')],
-  },
-  {
-    title: 'вр. Митикас 2917 м., Гърция',
-    slug: 'mitikas-2917',
-    sourceDirs: [path.join(DOWNLOADS, 'вр. МИТИКАС 2917 м., ГЪРЦИЯ')],
+    title: 'Синаница 22.08',
+    slug: 'sinanitsa-22-08',
+    sourceDirs: [path.join(DOWNLOADS, 'Синаница 22.08')],
   },
 ]
 
