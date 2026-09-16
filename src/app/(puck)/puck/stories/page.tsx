@@ -21,7 +21,7 @@ async function EditorContent() {
     content: [
       {
         type: 'StoriesHeroBlock',
-        props: { id: 'stories-hero', heading: d?.heading ?? 'Истории', subheading: d?.subheading ?? 'Разкази от нашите пътешественици' },
+        props: { id: 'stories-hero', heading: d?.heading ?? 'Истории', subheading: d?.subheading ?? 'Разкази от нашите планинари' },
       },
       {
         type: 'StoriesBlock',

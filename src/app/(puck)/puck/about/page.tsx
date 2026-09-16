@@ -38,7 +38,7 @@ async function EditorContent() {
           heroCtaLabel: d?.heroCtaLabel ?? 'Разгледай пътуванията',
           heroCtaUrl: d?.heroCtaUrl ?? '/destinations',
           heroStatNumber: d?.heroStatNumber ?? '4 200+',
-          heroStatLabel: d?.heroStatLabel ?? 'пътешественици с нас',
+          heroStatLabel: d?.heroStatLabel ?? 'планинари с нас',
           heroImageUrl,
           heroImagePositionX: d?.heroImagePositionX ?? 50,
           heroImagePositionY: d?.heroImagePositionY ?? 50,

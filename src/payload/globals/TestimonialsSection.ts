@@ -25,7 +25,7 @@ export const TestimonialsSection: GlobalConfig = {
     {
       name: 'subheading',
       type: 'text',
-      defaultValue: 'Реални истории от реални пътешественици.',
+      defaultValue: 'Реални истории от реални планинари.',
     },
     {
       name: 'puckData',

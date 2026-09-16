@@ -842,7 +842,7 @@ export const translations = {
     },
     stories_hero: {
       heading: 'Истории',
-      subheading: 'Разкази от нашите пътешественици',
+      subheading: 'Разкази от нашите планинари',
     },
     dashboard_placeholders: {
       gallery_title_example: 'Тишината на скалите: Норвегия',

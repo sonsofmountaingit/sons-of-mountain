@@ -1622,7 +1622,7 @@ export const puckConfig: Config<PuckBlocks> = {
       },
       defaultProps: {
         heading: 'Какво казват нашите клиенти',
-        subheading: 'Реални истории от реални пътешественици.',
+        subheading: 'Реални истории от реални планинари.',
       },
       render: ({ heading, subheading }: any) => (
         <div style={{ padding: '2rem', background: '#111111', color: 'white', textAlign: 'center', borderRadius: 8 }}>
@@ -1653,7 +1653,7 @@ export const puckConfig: Config<PuckBlocks> = {
         heroCtaLabel: 'Разгледай пътуванията',
         heroCtaUrl: '/destinations',
         heroStatNumber: '4 200+',
-        heroStatLabel: 'пътешественици с нас',
+        heroStatLabel: 'планинари с нас',
         heroImageUrl: '',
         heroImagePositionX: 50,
         heroImagePositionY: 50,
@@ -1965,7 +1965,7 @@ export const puckConfig: Config<PuckBlocks> = {
         heading: { type: 'text', label: 'Heading' },
         subheading: { type: 'text', label: 'Subheading' },
       },
-      defaultProps: { heading: 'Истории', subheading: 'Разкази от нашите пътешественици' },
+      defaultProps: { heading: 'Истории', subheading: 'Разкази от нашите планинари' },
       render: (props: any) => <StoriesHeroBlock {...props} />,
     },
 

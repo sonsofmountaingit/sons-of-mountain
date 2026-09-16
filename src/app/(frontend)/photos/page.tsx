@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata(): Promise<Metadata> {
   return buildStaticMetadata('/photos', {
     title: 'Всички снимки — Sons of Mountains',
-    description: 'Всички снимки от пътуванията на Sons of Mountains. Разгледай фотографиите от нашите дестинации и пътешественици.',
+    description: 'Всички снимки от пътуванията на Sons of Mountains. Разгледай фотографиите от нашите дестинации и планинари.',
   })
 }
 

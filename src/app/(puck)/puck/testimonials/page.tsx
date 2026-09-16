@@ -24,7 +24,7 @@ async function EditorContent() {
         props: {
           id: 'testimonials-marquee-block',
           heading: d?.heading ?? 'Какво казват нашите клиенти',
-          subheading: d?.subheading ?? 'Реални истории от реални пътешественици.',
+          subheading: d?.subheading ?? 'Реални истории от реални планинари.',
         },
       },
     ],

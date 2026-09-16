@@ -13,8 +13,8 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildStaticMetadata('/stories', {
-    title: 'Истории от пътешественици — Sons of Mountains',
-    description: 'Лични разкази и истории от нашите пътешественици. Вдъхнови се за следващото си приключение.',
+    title: 'Истории от планинари — Sons of Mountains',
+    description: 'Лични разкази и истории от нашите планинари. Вдъхнови се за следващото си приключение.',
   })
 }
 
@@ -73,7 +73,7 @@ export default async function StoriesPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Истории от пътешественици — Sons of Mountains',
+    name: 'Истории от планинари — Sons of Mountains',
     url: `${process.env.NEXT_PUBLIC_SERVER_URL ?? 'https://sonsofmountains.com'}/stories`,
     itemListElement: stories.slice(0, 30).map((s: any, i: number) => ({
       '@type': 'ListItem',
