@@ -550,17 +550,29 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     [groups, filterItem]
   )
 
-  // Pre-compute rows with stable season banner flags (not during render to avoid ref mutation)
+  // Keep seasons intact: a row must not contain months from two seasons.
   const rows = useMemo<RowData[]>(() => {
     const result: RowData[] = []
-    let lastSeason: string | null = null
-    for (let i = 0; i < filteredGroups.length; i += 3) {
-      const rowGroups = filteredGroups.slice(i, i + 3)
-      const seasonKey = SEASON_KEY[rowGroups[0].month]
-      const showSeasonBanner = seasonKey !== lastSeason
-      if (showSeasonBanner) lastSeason = seasonKey
-      result.push({ rowIdx: i / 3, groups: rowGroups, showSeasonBanner, seasonKey })
+    let rowIdx = 0
+
+    for (let i = 0; i < filteredGroups.length;) {
+      const seasonKey = SEASON_KEY[filteredGroups[i].month]
+      const seasonGroups: MonthGroup[] = []
+
+      while (i < filteredGroups.length && SEASON_KEY[filteredGroups[i].month] === seasonKey) {
+        seasonGroups.push(filteredGroups[i++])
+      }
+
+      for (let j = 0; j < seasonGroups.length; j += 3) {
+        result.push({
+          rowIdx: rowIdx++,
+          groups: seasonGroups.slice(j, j + 3),
+          showSeasonBanner: j === 0,
+          seasonKey,
+        })
+      }
     }
+
     return result
   }, [filteredGroups])
 

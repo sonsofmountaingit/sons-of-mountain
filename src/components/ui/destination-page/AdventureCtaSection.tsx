@@ -23,6 +23,7 @@ interface Props {
   currency: string
   priceIncludes?: string | null
   communityPhotos?: CommunityPhoto[] | null
+  registeredCustomerCount?: number | null
   earlyBirdPrice?: number | null
   earlyBirdUntil?: string | null
   earlyBirdSpots?: number | null
@@ -33,7 +34,7 @@ interface Props {
   itemTitle?: string
 }
 
-export function AdventureCtaSection({ durationDays, maxParticipants, price, currency, priceIncludes, communityPhotos, earlyBirdPrice, earlyBirdUntil, earlyBirdSpots, spotsAvailable, bookingDeadline, itemType, itemId, itemTitle }: Props) {
+export function AdventureCtaSection({ durationDays, maxParticipants, price, currency, priceIncludes, communityPhotos, registeredCustomerCount, earlyBirdPrice, earlyBirdUntil, earlyBirdSpots, spotsAvailable, bookingDeadline, itemType, itemId, itemTitle }: Props) {
   const { t } = useTranslations()
   const [waitlistOpen, setWaitlistOpen] = useState(false)
   const deadlinePassed = isBookingDeadlinePassed(bookingDeadline)
@@ -49,7 +50,7 @@ export function AdventureCtaSection({ durationDays, maxParticipants, price, curr
     ? earlyBirdSpots
     : null
   const photos = (communityPhotos ?? []).filter((p) => mediaUrl(p.photo?.url))
-  const communityCount = Math.floor(photos.length / 10) * 10 + 10
+  const communityCount = registeredCustomerCount ?? 0
 
   const sectionRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)

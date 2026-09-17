@@ -46,7 +46,7 @@ async function getPageData(slug: string) {
     const destination = docs[0] ?? null
     if (!destination) return null
 
-    const [siblingsResult, settings, ratingsResult] = await Promise.all([
+    const [siblingsResult, settings, ratingsResult, registeredCustomersResult] = await Promise.all([
       payload.find({
         collection: 'destinations',
         where: { and: [{ slug: { not_equals: slug } }, { type: { equals: destination.type } }, { _status: { equals: 'published' } }] },
@@ -62,6 +62,11 @@ async function getPageData(slug: string) {
         depth: 0,
         overrideAccess: true,
       }).catch(() => ({ docs: [] })),
+      payload.count({
+        collection: 'customers',
+        where: { and: [{ status: { equals: 'active' } }, { _verified: { equals: true } }] },
+        overrideAccess: true,
+      }),
     ])
 
     const ratings = ratingsResult.docs as { rating?: number | null }[]
@@ -73,7 +78,7 @@ async function getPageData(slug: string) {
     const lon = (destination as Record<string, unknown>).longitude as number | null
     const weather = lat && lon ? await fetchWeather(lat, lon) : null
 
-    return { destination, siblings: siblingsResult.docs, settings, avgRating, reviewCount: ratings.length, weather }
+    return { destination, siblings: siblingsResult.docs, settings, avgRating, reviewCount: ratings.length, registeredCustomerCount: registeredCustomersResult.totalDocs, weather }
   } catch {
     return null
   }
@@ -105,7 +110,7 @@ async function DestinationContent({ params }: Props) {
   const data = await getPageData(slug)
   if (!data) notFound()
 
-  const { destination, siblings, settings, avgRating, reviewCount, weather } = data
+  const { destination, siblings, settings, avgRating, reviewCount, registeredCustomerCount, weather } = data
   const d = destination as Record<string, unknown>
 
   const heroImage = destination.heroImage as { url?: string | null; alt?: string } | null
@@ -316,6 +321,7 @@ async function DestinationContent({ params }: Props) {
         currency="EUR"
         priceIncludes={d.priceIncludes as string | null}
         communityPhotos={communityPhotos}
+        registeredCustomerCount={registeredCustomerCount}
         earlyBirdPrice={d.earlyBirdPrice as number | null}
         earlyBirdUntil={d.earlyBirdUntil as string | null}
         earlyBirdSpots={(d.earlyBirdSpotsRemaining ?? d.earlyBirdSpots) as number | null}

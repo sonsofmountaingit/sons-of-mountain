@@ -27,29 +27,9 @@ fs.mkdirSync(PROGRESS_DIR, { recursive: true })
 // sourceDirs: list of folders to pull images from (supports multiple, e.g. subfolders).
 const JOBS = [
   {
-    title: 'Мальовица 14-15.08',
-    slug: 'malyovitsa-14-15-08',
-    sourceDirs: [path.join(DOWNLOADS, 'Мальовица 14-15.08')],
-  },
-  {
-    title: 'Олимп, Гърция 10-11.09',
-    slug: 'olimp-garciya-10-11-09',
-    sourceDirs: [path.join(DOWNLOADS, 'Олимп, Гърция 10-11.09')],
-  },
-  {
-    title: 'Вихрен 28-29.08',
-    slug: 'vihren-28-29-08',
-    sourceDirs: [path.join(DOWNLOADS, 'Вихрен 28-29.08')],
-  },
-  {
-    title: 'Тевно езеро-Каменица 23.08',
-    slug: 'tevno-ezero-kamenitsa-23-08',
-    sourceDirs: [path.join(DOWNLOADS, 'Тевно езеро-Каменица 23.08')],
-  },
-  {
-    title: 'Синаница 22.08',
-    slug: 'sinanitsa-22-08',
-    sourceDirs: [path.join(DOWNLOADS, 'Синаница 22.08')],
+    title: 'Мраморното било 1.08',
+    slug: 'mramornoto-bilo-1-08',
+    sourceDirs: [path.join(DOWNLOADS, 'Мраморното било 1.08')],
   },
 ]
 

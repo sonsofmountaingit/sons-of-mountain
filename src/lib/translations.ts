@@ -684,7 +684,7 @@ export const translations = {
       participants_unit: 'човека',
       community_title_short: 'Нашата общност',
       community_subtitle_prefix: 'Над',
-      community_subtitle_suffix: 'пътешественика',
+      community_subtitle_suffix: 'планинари',
       traveler_alt_prefix: 'Пътешественик',
       day_nav_label: 'Ден',
       trip_singular: 'Пътуване',
