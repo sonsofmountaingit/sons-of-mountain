@@ -66,10 +66,8 @@ function getMonthLabel(t: Translations, month: number): string {
   return labels[month] ?? ''
 }
 
-type RowData = {
-  rowIdx: number
+type SeasonSection = {
   groups: MonthGroup[]
-  showSeasonBanner: boolean
   seasonKey: 'winter' | 'spring' | 'summer' | 'fall'
 }
 
@@ -550,30 +548,17 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     [groups, filterItem]
   )
 
-  // Keep seasons intact: a row must not contain months from two seasons.
-  const rows = useMemo<RowData[]>(() => {
-    const result: RowData[] = []
-    let rowIdx = 0
+  const seasonSections = useMemo<SeasonSection[]>(() => {
+    const sections: SeasonSection[] = []
 
-    for (let i = 0; i < filteredGroups.length;) {
-      const seasonKey = SEASON_KEY[filteredGroups[i].month]
-      const seasonGroups: MonthGroup[] = []
-
-      while (i < filteredGroups.length && SEASON_KEY[filteredGroups[i].month] === seasonKey) {
-        seasonGroups.push(filteredGroups[i++])
-      }
-
-      for (let j = 0; j < seasonGroups.length; j += 3) {
-        result.push({
-          rowIdx: rowIdx++,
-          groups: seasonGroups.slice(j, j + 3),
-          showSeasonBanner: j === 0,
-          seasonKey,
-        })
-      }
+    for (const group of filteredGroups) {
+      const seasonKey = SEASON_KEY[group.month]
+      const section = sections[sections.length - 1]
+      if (section?.seasonKey === seasonKey) section.groups.push(group)
+      else sections.push({ seasonKey, groups: [group] })
     }
 
-    return result
+    return sections
   }, [filteredGroups])
 
   const compareItems = allItems.filter((i) => compareIds.has(i.id))
@@ -794,41 +779,41 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
 
       {!mapView && (
         <div ref={gridRef}>
-          {rows.map(({ rowIdx, groups: rowGroups, showSeasonBanner, seasonKey }) => (
-            <div key={rowIdx} className="mb-10 sm:mb-14">
-              {showSeasonBanner && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 items-start">
+            {seasonSections.map(({ groups: seasonGroups, seasonKey }) => (
+              <section key={`${seasonKey}-${seasonGroups[0].year}`}>
                 <SeasonBanner
-                  season={getSeasonLabel(t, rowGroups[0].month)}
-                  year={rowGroups[0].year}
+                  season={getSeasonLabel(t, seasonGroups[0].month)}
+                  year={seasonGroups[0].year}
                   colorClass={SEASON_COLORS[seasonKey] ?? 'text-zinc-400'}
                 />
-              )}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-8" style={{ rowGap: '2rem' }}>
-                {rowGroups.map((group, colIdx) => {
-                  const monthKey = `${group.year}-${group.month}`
-                  return (
-                    <MonthColumn
-                      key={monthKey}
-                      group={group}
-                      collapsed={collapsedMonths.has(monthKey)}
-                      onToggle={() => setCollapsedMonths((prev) => {
-                        const next = new Set(prev)
-                        if (next.has(monthKey)) next.delete(monthKey)
-                        else next.add(monthKey)
-                        return next
-                      })}
-                      wishlistIds={wishlistIds}
-                      loggedIn={isLoggedIn}
-                      onWishlistToggle={toggleWishlist}
-                      compareIds={compareIds}
-                      onCompareToggle={toggleCompare}
-                      staggerDelay={colIdx * 0.1}
-                    />
-                  )
-                })}
-              </div>
-            </div>
-          ))}
+                <div className="space-y-8">
+                  {seasonGroups.map((group, colIdx) => {
+                    const monthKey = `${group.year}-${group.month}`
+                    return (
+                      <MonthColumn
+                        key={monthKey}
+                        group={group}
+                        collapsed={collapsedMonths.has(monthKey)}
+                        onToggle={() => setCollapsedMonths((prev) => {
+                          const next = new Set(prev)
+                          if (next.has(monthKey)) next.delete(monthKey)
+                          else next.add(monthKey)
+                          return next
+                        })}
+                        wishlistIds={wishlistIds}
+                        loggedIn={isLoggedIn}
+                        onWishlistToggle={toggleWishlist}
+                        compareIds={compareIds}
+                        onCompareToggle={toggleCompare}
+                        staggerDelay={colIdx * 0.1}
+                      />
+                    )
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
         </div>
       )}
 
