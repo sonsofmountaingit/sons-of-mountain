@@ -638,26 +638,42 @@ async function finalizePaidOrderCarpool(payload: BasePayload, order: any): Promi
       depth: 0,
       overrideAccess: true,
     })
-    const ride = existing.docs[0] ?? await payload.create({
-      collection: 'carpool-rides',
-      overrideAccess: true,
-      data: {
-        checkoutOrder: order.id,
-        vehicleType: carpool.vehicleType,
-        seatsAvailable: Math.max(1, Math.min(8, Number(carpool.seatsAvailable) || 1)),
-        departureFrom: carpool.departureFrom,
-        departureTime: carpool.departureTime ?? null,
-        notes: carpool.notes ?? null,
-        organizerName: `${order.firstName ?? ''} ${order.lastName ?? ''}`.trim(),
-        organizerEmail: order.email ?? null,
-        organizerPhone: order.phone ?? null,
-        ...(carpool.tripId ? { trip: Number(carpool.tripId) } : {}),
-        ...(carpool.programId ? { program: Number(carpool.programId) } : {}),
-        ...(carpool.destinationId ? { destination: Number(carpool.destinationId) } : {}),
-        status: 'open',
-        source: 'registration',
-      } as any,
-    })
+    let ride = existing.docs[0]
+    if (!ride) {
+      try {
+        ride = await payload.create({
+          collection: 'carpool-rides',
+          overrideAccess: true,
+          data: {
+            checkoutOrder: order.id,
+            vehicleType: carpool.vehicleType,
+            seatsAvailable: Math.max(1, Math.min(8, Number(carpool.seatsAvailable) || 1)),
+            departureFrom: carpool.departureFrom,
+            departureTime: carpool.departureTime ?? null,
+            notes: carpool.notes ?? null,
+            organizerName: `${order.firstName ?? ''} ${order.lastName ?? ''}`.trim(),
+            organizerEmail: order.email ?? null,
+            organizerPhone: order.phone ?? null,
+            ...(carpool.tripId ? { trip: Number(carpool.tripId) } : {}),
+            ...(carpool.programId ? { program: Number(carpool.programId) } : {}),
+            ...(carpool.destinationId ? { destination: Number(carpool.destinationId) } : {}),
+            status: 'open',
+            source: 'registration',
+          } as any,
+        })
+      } catch (error) {
+        // A unique checkout-order constraint makes concurrent webhook retries safe.
+        const retry = await payload.find({
+          collection: 'carpool-rides',
+          where: { checkoutOrder: { equals: order.id } },
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+        })
+        if (!retry.docs[0]) throw error
+        ride = retry.docs[0]
+      }
+    }
     await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
     return
   }
