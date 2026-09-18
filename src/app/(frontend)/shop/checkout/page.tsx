@@ -200,6 +200,10 @@ export default function CheckoutPage() {
       if (!vehicleType.trim()) { toast.error(t.checkout_page.enter_vehicle_type); return false }
       if (!departureFrom.trim()) { toast.error(t.checkout_page.enter_departure_place); return false }
     }
+    if (participationType === 'join' && !selectedRideId) {
+      toast.error(t.checkout_page.select_shared_ride)
+      return false
+    }
     return true
   }
 

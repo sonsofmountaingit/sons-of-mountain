@@ -46,6 +46,7 @@ import * as migration_20260902_installment_attempts from './20260902_installment
 import * as migration_20260902_abandoned_carts_customer from './20260902_abandoned_carts_customer'
 import * as migration_20260902_favorites_customer from './20260902_favorites_customer'
 import * as migration_20260902_order_payment_monotonicity from './20260902_order_payment_monotonicity'
+import * as migration_20260918_carpool_rides from './20260918_carpool_rides'
 
 export const migrations = [
   {
@@ -287,5 +288,10 @@ export const migrations = [
     up: migration_20260902_order_payment_monotonicity.up,
     down: migration_20260902_order_payment_monotonicity.down,
     name: '20260902_order_payment_monotonicity',
+  },
+  {
+    up: migration_20260918_carpool_rides.up,
+    down: migration_20260918_carpool_rides.down,
+    name: '20260918_carpool_rides',
   },
 ]

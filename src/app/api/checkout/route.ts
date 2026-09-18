@@ -588,21 +588,26 @@ export async function POST(req: NextRequest) {
       }
     } else if (participationType === 'join' && carpoolRideId) {
       try {
+        if (!carpoolRideId) {
+          throw new CheckoutError('Please select a shared ride.', 400)
+        }
         const existing = await payload.findByID({ collection: 'carpool-rides', id: carpoolRideId, overrideAccess: true, depth: 0 }) as any
         const passengers = existing.passengers ?? []
         const seatsAvailable = Number(existing.seatsAvailable) || 0
         if (existing.status !== 'open' || passengers.length >= seatsAvailable) {
           throw new CheckoutError('This shared ride is no longer available.', 400)
         }
+        const passenger = {
+          name: `${body.firstName ?? ''} ${body.lastName ?? ''}`.trim(),
+          email: customerEmail ?? '',
+          phone: body.phone ?? '',
+        }
         await payload.update({
           collection: 'carpool-rides',
           id: carpoolRideId,
           data: {
-            passengers: [...passengers, {
-              name: `${body.firstName ?? ''} ${body.lastName ?? ''}`.trim(),
-              email: customerEmail ?? '',
-              phone: body.phone ?? '',
-            }],
+            passengers: [...passengers, passenger],
+            status: passengers.length + 1 >= seatsAvailable ? 'full' : 'open',
           } as any,
           overrideAccess: true,
         })
@@ -620,6 +625,7 @@ export async function POST(req: NextRequest) {
           overrideAccess: true,
         })
       } catch (e) {
+        if (e instanceof CheckoutError) throw e
         console.error('Failed to add carpool passenger:', e instanceof Error ? e.stack ?? e.message : e)
         throw new CheckoutError('Could not join the shared ride. Please try again.')
       }
@@ -753,7 +759,10 @@ export async function POST(req: NextRequest) {
             await payload.update({
               collection: 'carpool-rides',
               id: joinedCarpoolRideId,
-              data: { passengers } as any,
+              data: {
+                passengers,
+                status: passengers.length < (Number(ride.seatsAvailable) || 0) ? 'open' : 'full',
+              } as any,
               overrideAccess: true,
             }).catch(() => undefined)
           }
