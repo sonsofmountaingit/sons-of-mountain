@@ -625,6 +625,73 @@ export async function handleCheckoutAsyncPaymentFailed(session: Stripe.Checkout.
   await releaseCheckoutPromotions(payload, orderId)
 }
 
+async function finalizePaidOrderCarpool(payload: BasePayload, order: any): Promise<void> {
+  const details = order.carpoolDetails as any
+  if (!details || details.participationType === 'solo' || order.carpoolRide) return
+
+  if (details.participationType === 'organizer' && details.carpool) {
+    const carpool = details.carpool
+    const existing = await payload.find({
+      collection: 'carpool-rides',
+      where: { checkoutOrder: { equals: order.id } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const ride = existing.docs[0] ?? await payload.create({
+      collection: 'carpool-rides',
+      overrideAccess: true,
+      data: {
+        checkoutOrder: order.id,
+        vehicleType: carpool.vehicleType,
+        seatsAvailable: Math.max(1, Math.min(8, Number(carpool.seatsAvailable) || 1)),
+        departureFrom: carpool.departureFrom,
+        departureTime: carpool.departureTime ?? null,
+        notes: carpool.notes ?? null,
+        organizerName: `${order.firstName ?? ''} ${order.lastName ?? ''}`.trim(),
+        organizerEmail: order.email ?? null,
+        organizerPhone: order.phone ?? null,
+        ...(carpool.tripId ? { trip: Number(carpool.tripId) } : {}),
+        ...(carpool.programId ? { program: Number(carpool.programId) } : {}),
+        ...(carpool.destinationId ? { destination: Number(carpool.destinationId) } : {}),
+        status: 'open',
+        source: 'registration',
+      } as any,
+    })
+    await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
+    return
+  }
+
+  if (details.participationType === 'join' && details.carpoolRideId) {
+    const ride = await payload.findByID({ collection: 'carpool-rides', id: details.carpoolRideId, depth: 0, overrideAccess: true }) as any
+    const passengers = ride?.passengers ?? []
+    const alreadyAdded = passengers.some((passenger: any) => String(passenger.order?.id ?? passenger.order) === String(order.id))
+    if (alreadyAdded) {
+      await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
+      return
+    }
+    const seatsAvailable = Number(ride?.seatsAvailable) || 0
+    if (!ride || ride.status !== 'open' || passengers.length >= seatsAvailable) {
+      throw new Error(`Shared ride ${details.carpoolRideId} is no longer available for order ${order.id}`)
+    }
+    await payload.update({
+      collection: 'carpool-rides',
+      id: ride.id,
+      data: {
+        passengers: [...passengers, {
+          order: order.id,
+          name: `${order.firstName ?? ''} ${order.lastName ?? ''}`.trim(),
+          email: order.email ?? '',
+          phone: order.phone ?? '',
+        }],
+        status: passengers.length + 1 >= seatsAvailable ? 'full' : 'open',
+      } as any,
+      overrideAccess: true,
+    })
+    await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
+  }
+}
+
 export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, payload: BasePayload) {
   const stripe = await getStripe()
   const meta = session.metadata ?? {}
@@ -728,6 +795,10 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
         }
       } catch {}
     }
+
+    // Carpool records are created only after Stripe confirms payment, including valid
+    // zero-total discount/voucher sessions.
+    await finalizePaidOrderCarpool(payload, order)
 
     // Spots/stock decrement runs in Orders collection afterChange hook (decrementSpotsOnPaid)
     // so it fires exactly once regardless of which code path marks the order 'paid'.

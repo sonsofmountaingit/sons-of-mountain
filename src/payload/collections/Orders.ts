@@ -683,6 +683,11 @@ export const Orders: CollectionConfig = {
       admin: { description: 'Свързано споделено пътуване (организатор или пътник)' },
     },
     {
+      name: 'carpoolDetails',
+      type: 'json',
+      admin: { readOnly: true, description: 'Данни за споделеното пътуване, приложени след успешно плащане' },
+    },
+    {
       name: 'participationType',
       type: 'select',
       options: [
