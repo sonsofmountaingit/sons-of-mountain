@@ -93,7 +93,8 @@ async function TripContent({ params }: Props) {
   const t = trip as Record<string, unknown>
 
   const heroImage = t.heroImage as { url?: string | null; alt?: string } | null
-  const heroGalleryRaw = t.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
+  const heroImagePosition = t.heroImagePosition as { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } | null
+  const heroGalleryRaw = t.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string; position?: { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } }[] | null
   const galleryRaw = t.gallery as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
   const whyVideosRaw = t.whyVideos as { video: { url?: string | null } | null; thumbnail: { url?: string | null; alt?: string } | null; thumbnailAlt?: string | null; label?: string | null }[] | null
   const whyImagesRaw = t.whyImages as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
@@ -220,6 +221,7 @@ async function TripContent({ params }: Props) {
         subtitle={subtitle}
         heroImage={mediaUrl(heroImage?.url)!}
         heroImageAlt={heroImage?.alt ?? title}
+        heroImagePosition={heroImagePosition}
         location={t.location as string | null}
         tripId={String(trip.id)}
         tripTitle={title}
@@ -239,7 +241,7 @@ async function TripContent({ params }: Props) {
         heroGallery={(() => {
           const fromHeroGallery = (heroGalleryRaw ?? [])
             .filter((g) => g.image?.url)
-            .map((g) => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt ?? undefined }))
+            .map((g) => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt ?? undefined, position: g.position }))
           if (fromHeroGallery.length) return fromHeroGallery
           return (galleryRaw ?? [])
             .filter((g) => g.image?.url)

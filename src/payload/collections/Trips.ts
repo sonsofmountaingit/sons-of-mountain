@@ -169,12 +169,24 @@ export const Trips: CollectionConfig = {
       relationTo: 'media',
     },
     {
+      name: 'heroImagePosition',
+      type: 'json',
+      defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+      admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+    },
+    {
       name: 'heroGallery',
       type: 'array',
       admin: { description: 'Additional images shown as thumbnails at the bottom-right of the hero.' },
       fields: [
         { name: 'image', type: 'upload', relationTo: 'media', required: true },
         { name: 'alt', type: 'text' },
+        {
+          name: 'position',
+          type: 'json',
+          defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+          admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+        },
       ],
     },
     {

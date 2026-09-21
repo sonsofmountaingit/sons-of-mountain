@@ -87,7 +87,8 @@ async function ProgramContent({ params }: Props) {
   const p = program as Record<string, unknown>
 
   const heroImage = program.heroImage as { url?: string | null; alt?: string } | null
-  const heroGalleryRaw = p.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
+  const heroImagePosition = p.heroImagePosition as { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } | null
+  const heroGalleryRaw = p.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string; position?: { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } }[] | null
   const whyImage = p.whyImage as { url?: string | null; alt?: string } | null
   const whyVisit = p.whyVisit as { heading?: string; content?: Record<string, unknown> | null } | null
   const whyVideosRaw = p.whyVideos as { video: { url?: string | null } | null; thumbnail: { url?: string | null; alt?: string } | null; thumbnailAlt?: string | null; label?: string | null }[] | null
@@ -207,9 +208,10 @@ async function ProgramContent({ params }: Props) {
         subtitle={(p.introText as string | null) ?? program.shortDescription}
         heroImage={mediaUrl(heroImage?.url)!}
         heroImageAlt={heroImage?.alt ?? program.title}
+        heroImagePosition={heroImagePosition}
         heroGallery={(heroGalleryRaw ?? [])
           .filter(g => g.image?.url)
-          .map(g => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt }))}
+          .map(g => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt, position: g.position }))}
         location={p.location as string | null}
         tags={(p.tags as { tag: string }[] | null ?? []).map(tag => tag.tag).filter(Boolean)}
         earlyBirdPrice={p.earlyBirdPrice as number | null}

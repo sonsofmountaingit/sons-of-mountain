@@ -10,7 +10,8 @@ import type { Translations } from '@/lib/translations'
 
 gsap.registerPlugin(ScrollTrigger)
 
-interface GalleryItem { url: string; alt?: string }
+interface ImagePosition { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } }
+interface GalleryItem { url: string; alt?: string; position?: ImagePosition }
 interface WeatherData { temp: number; icon: string; description: string }
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
   subtitle?: string | null
   heroImage: string
   heroImageAlt?: string
+  heroImagePosition?: ImagePosition | null
   heroVideo?: string | null
   heroGallery?: GalleryItem[]
   departureCity?: string | null
@@ -103,7 +105,7 @@ function Countdown({ target }: { target: string }) {
 }
 
 export function HeroSection({
-  title, subtitle, heroImage, heroImageAlt, heroVideo, heroGallery,
+  title, subtitle, heroImage, heroImageAlt, heroImagePosition, heroVideo, heroGallery,
   departureCity, difficulty, spotsAvailable,
   avgRating, reviewCount, weather, location, startDate, endDate,
   tripId, tripTitle, price = 0, currency = 'EUR',
@@ -195,8 +197,11 @@ export function HeroSection({
   }, [])
 
   const showVideo = !activeImage && !!heroVideo
+  const activeGalleryItem = activeImage ? thumbs.find(t => t.url === activeImage) : null
   const showImage = !activeImage ? heroImage : activeImage
-  const showImageAlt = !activeImage ? (heroImageAlt ?? title) : (thumbs.find(t => t.url === activeImage)?.alt ?? title)
+  const showImageAlt = !activeImage ? (heroImageAlt ?? title) : (activeGalleryItem?.alt ?? title)
+  const showPosition = activeGalleryItem?.position ?? heroImagePosition ?? undefined
+  const position = (mode: 'desktop' | 'mobile') => `${showPosition?.[mode]?.x ?? 50}% ${showPosition?.[mode]?.y ?? 50}%`
   const urgentSpots = spotsAvailable != null && spotsAvailable > 0 && spotsAvailable <= 3
   const soldOut = spotsAvailable === 0
   const isEarlyBirdActive = !!(earlyBirdPrice && earlyBirdUntil && new Date(earlyBirdUntil) > new Date())
@@ -211,8 +216,12 @@ export function HeroSection({
         {/* Background */}
         <div ref={bgRef} className="absolute inset-0 will-change-transform">
           {!showVideo ? (
-            <Image key={showImage} src={showImage} alt={showImageAlt} fill priority loading="eager"
-              quality={90} className="object-cover" sizes="100vw" />
+            <>
+              <Image key={`${showImage}-desktop`} src={showImage} alt={showImageAlt} fill priority loading="eager"
+                quality={90} className="hidden sm:block object-cover" style={{ objectPosition: position('desktop') }} sizes="100vw" />
+              <Image key={`${showImage}-mobile`} src={showImage} alt={showImageAlt} fill priority loading="eager"
+                quality={90} className="sm:hidden object-cover" style={{ objectPosition: position('mobile') }} sizes="100vw" />
+            </>
           ) : (
             <video key="video" src={heroVideo!} autoPlay muted loop playsInline
               className="w-full h-full object-cover" />
@@ -339,7 +348,7 @@ export function HeroSection({
                 {heroVideo && (
                   <button onClick={() => setActiveImage(null)}
                     className={`relative w-14 h-20 sm:w-16 sm:h-24 md:w-24 md:h-36 rounded-sm overflow-hidden flex-shrink-0 ring-2 transition-all ${!activeImage ? 'ring-white' : 'ring-transparent hover:ring-white/60'}`}>
-                    <Image src={heroImage} alt={heroImageAlt ?? title} fill className="object-cover" sizes="56px" />
+                    <Image src={heroImage} alt={heroImageAlt ?? title} fill className="object-cover" style={{ objectPosition: `${heroImagePosition?.mobile?.x ?? 50}% ${heroImagePosition?.mobile?.y ?? 50}%` }} sizes="56px" />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                       <svg className="w-4 sm:w-5 h-4 sm:h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </div>
@@ -348,7 +357,7 @@ export function HeroSection({
                 {thumbs.map((g, i) => (
                   <button key={i} onClick={() => setActiveImage(g.url)}
                     className={`relative w-14 h-20 sm:w-16 sm:h-24 md:w-24 md:h-36 rounded-sm overflow-hidden flex-shrink-0 ring-2 transition-all ${activeImage === g.url ? 'ring-white' : 'ring-transparent hover:ring-white/60'}`}>
-                    <Image src={g.url} alt={g.alt ?? ''} fill className="object-cover" sizes="56px" />
+                    <Image src={g.url} alt={g.alt ?? ''} fill className="object-cover" style={{ objectPosition: `${g.position?.mobile?.x ?? 50}% ${g.position?.mobile?.y ?? 50}%` }} sizes="56px" />
                   </button>
                 ))}
               </div>

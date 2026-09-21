@@ -1,0 +1,90 @@
+'use client'
+
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Modal, useModal, useField, useFormFields } from '@payloadcms/ui'
+
+type Position = { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } }
+type ImageValue = { url?: string; thumbnailURL?: string; alt?: string; filename?: string } | string | null
+
+const DEFAULT_POSITION: Required<Position> = {
+  desktop: { x: 50, y: 50 },
+  mobile: { x: 50, y: 50 },
+}
+
+function clamp(value: number) { return Math.max(0, Math.min(100, Math.round(value))) }
+function normalize(value: unknown): Required<Position> {
+  const input = (value && typeof value === 'object' ? value : {}) as Position
+  return {
+    desktop: { x: clamp(input.desktop?.x ?? 50), y: clamp(input.desktop?.y ?? 50) },
+    mobile: { x: clamp(input.mobile?.x ?? 50), y: clamp(input.mobile?.y ?? 50) },
+  }
+}
+
+export function HeroImagePositionField({ path }: { path: string }) {
+  const { value, setValue } = useField<Position>({ path })
+  const imagePath = path.endsWith('.position') ? path.slice(0, -'.position'.length) + '.image' : path.replace(/Position$/, '')
+  const image = useFormFields(([fields]) => fields?.[imagePath]?.value as ImageValue)
+  const modal = useModal()
+  const [mode, setMode] = useState<'desktop' | 'mobile'>('desktop')
+  const [draft, setDraft] = useState(() => normalize(value))
+  const slug = useMemo(() => `hero-image-position-${path.replace(/[^a-zA-Z0-9]/g, '-')}`, [path])
+  const editorRef = useRef<HTMLDivElement>(null)
+
+  const imageUrl = typeof image === 'object' && image ? image.url ?? image.thumbnailURL : typeof image === 'string' ? `/api/media/file/${image}` : undefined
+  const updatePosition = useCallback((clientX: number, clientY: number) => {
+    const rect = editorRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const next = {
+      ...draft,
+      [mode]: {
+        x: clamp(((clientX - rect.left) / rect.width) * 100),
+        y: clamp(((clientY - rect.top) / rect.height) * 100),
+      },
+    }
+    setDraft(next)
+    setValue(next)
+  }, [draft, mode, setValue])
+
+  const open = () => {
+    setDraft(normalize(value))
+    modal.openModal(slug)
+  }
+
+  return (
+    <>
+      <div className="field-type" style={{ margin: '0 0 1.5rem' }}>
+        <button type="button" onClick={open} disabled={!imageUrl} style={{ padding: '9px 14px', borderRadius: 4, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-elevation-100)', color: 'var(--theme-text)', cursor: imageUrl ? 'pointer' : 'not-allowed', fontWeight: 600 }}>
+          {imageUrl ? 'Position hero image' : 'Upload an image to position it'}
+        </button>
+        {imageUrl && <span style={{ marginLeft: 10, fontSize: 12, opacity: 0.65 }}>Desktop: {draft.desktop.x}% / {draft.desktop.y}% · Mobile: {draft.mobile.x}% / {draft.mobile.y}%</span>}
+      </div>
+
+      <Modal slug={slug} className="hero-image-position-modal">
+        <div style={{ padding: 24, maxWidth: 900, margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 18 }}>
+            <div>
+              <h2 style={{ margin: 0 }}>Position hero image</h2>
+              <p style={{ margin: '6px 0 0', opacity: 0.65, fontSize: 13 }}>Drag or tap the image to choose the crop focus.</p>
+            </div>
+            <button type="button" onClick={() => modal.closeModal(slug)} style={{ padding: '9px 16px', borderRadius: 4, border: 0, background: '#e85b2a', color: '#fff', fontWeight: 700 }}>Save</button>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
+            {(['desktop', 'mobile'] as const).map((nextMode) => (
+              <button key={nextMode} type="button" onClick={() => setMode(nextMode)} style={{ padding: '8px 14px', borderRadius: 4, border: '1px solid var(--theme-elevation-200)', background: mode === nextMode ? 'var(--theme-elevation-200)' : 'transparent', color: 'inherit', fontWeight: mode === nextMode ? 700 : 400 }}>
+                {nextMode === 'desktop' ? 'Desktop preview' : 'Mobile preview'}
+              </button>
+            ))}
+            <button type="button" onClick={() => { const reset = { ...DEFAULT_POSITION }; setDraft(reset); setValue(reset) }} style={{ marginLeft: 'auto', padding: '8px 14px', borderRadius: 4, border: '1px solid var(--theme-elevation-200)', background: 'transparent', color: 'inherit' }}>Reset</button>
+          </div>
+
+          <div ref={editorRef} onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); updatePosition(event.clientX, event.clientY) }} onPointerMove={(event) => { if (event.buttons) updatePosition(event.clientX, event.clientY) }} style={{ position: 'relative', width: '100%', maxWidth: mode === 'desktop' ? 760 : 390, aspectRatio: mode === 'desktop' ? '16 / 9' : '9 / 16', margin: '0 auto', overflow: 'hidden', background: '#111', borderRadius: 6, cursor: 'crosshair', touchAction: 'none' }}>
+            {imageUrl && <img src={imageUrl} alt="Hero preview" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${draft[mode].x}% ${draft[mode].y}%`, userSelect: 'none', pointerEvents: 'none' }} />}
+            <div style={{ position: 'absolute', left: `${draft[mode].x}%`, top: `${draft[mode].y}%`, width: 22, height: 22, transform: 'translate(-50%, -50%)', borderRadius: '50%', border: '2px solid #fff', background: '#e85b2a', boxShadow: '0 0 0 2px #0008', pointerEvents: 'none' }} />
+          </div>
+          <p style={{ textAlign: 'center', fontSize: 12, opacity: 0.65, margin: '12px 0 0' }}>{mode === 'desktop' ? `${draft.desktop.x}% horizontal · ${draft.desktop.y}% vertical` : `${draft.mobile.x}% horizontal · ${draft.mobile.y}% vertical`}</p>
+        </div>
+      </Modal>
+    </>
+  )
+}

@@ -49,6 +49,7 @@ import * as migration_20260902_order_payment_monotonicity from './20260902_order
 import * as migration_20260918_carpool_rides from './20260918_carpool_rides'
 import * as migration_20260918_carpool_checkout_link from './20260918_carpool_checkout_link'
 import * as migration_20260918_carpool_idempotency from './20260918_carpool_idempotency'
+import * as migration_20260921_hero_image_positions from './20260921_hero_image_positions'
 
 export const migrations = [
   {
@@ -305,5 +306,10 @@ export const migrations = [
     up: migration_20260918_carpool_idempotency.up,
     down: migration_20260918_carpool_idempotency.down,
     name: '20260918_carpool_idempotency',
+  },
+  {
+    up: migration_20260921_hero_image_positions.up,
+    down: migration_20260921_hero_image_positions.down,
+    name: '20260921_hero_image_positions',
   },
 ]

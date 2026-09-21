@@ -114,8 +114,9 @@ async function DestinationContent({ params }: Props) {
   const d = destination as Record<string, unknown>
 
   const heroImage = destination.heroImage as { url?: string | null; alt?: string } | null
+  const heroImagePosition = d.heroImagePosition as { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } | null
   const heroVideo = destination.heroVideo as { url?: string | null } | null
-  const heroGalleryRaw = destination.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
+  const heroGalleryRaw = destination.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string; position?: { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } }[] | null
   const whyImage = destination.whyImage as { url?: string | null; alt?: string } | null
   const whyImagesRaw = destination.whyImages as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
   const whyVideosRaw = destination.whyVideos as { video: { url?: string | null } | null; thumbnail: { url?: string | null; alt?: string } | null; thumbnailAlt?: string | null; label?: string | null }[] | null
@@ -230,10 +231,11 @@ async function DestinationContent({ params }: Props) {
         subtitle={destination.introText}
         heroImage={mediaUrl(heroImage?.url)!}
         heroImageAlt={heroImage?.alt ?? destination.name}
+        heroImagePosition={heroImagePosition}
         heroVideo={heroVideo?.url ? mediaUrl(heroVideo.url) : null}
         heroGallery={(heroGalleryRaw ?? [])
           .filter(g => g.image?.url)
-          .map(g => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt }))}
+          .map(g => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt, position: g.position }))}
         location={d.location as string | null}
         departureCity={d.departureCity as string | null}
         difficulty={fitnessRatings?.find(r => r.label?.toLowerCase().includes('трудност'))?.value ?? fitnessRatings?.[0]?.value ?? null}
