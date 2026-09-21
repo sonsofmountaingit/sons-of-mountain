@@ -87,7 +87,30 @@ export function HeroImagePositionField({ path }: { path: string }) {
         {imageUrl && <span style={{ marginLeft: 10, fontSize: 12, opacity: 0.65 }}>Desktop: {draft.desktop.x}% / {draft.desktop.y}% · Mobile: {draft.mobile.x}% / {draft.mobile.y}%</span>}
       </div>
 
-      <Modal slug={slug} className="hero-image-position-modal">
+      <style>{`
+        .hero-image-position-modal {
+          position: fixed;
+          inset: 24px;
+          z-index: 1000;
+          box-sizing: border-box;
+          width: auto;
+          max-width: none;
+          max-height: calc(100dvh - 48px);
+          margin: 0;
+          padding: 0;
+          overflow: auto;
+          border: 1px solid var(--theme-elevation-250);
+          border-radius: 10px;
+          background: var(--theme-bg);
+          color: var(--theme-text);
+          box-shadow: 0 24px 80px rgb(0 0 0 / 55%), 0 0 0 100vmax rgb(0 0 0 / 65%);
+        }
+        .hero-image-position-modal > div { min-height: 100%; box-sizing: border-box; }
+        @media (max-width: 640px) {
+          .hero-image-position-modal { inset: 8px; max-height: calc(100dvh - 16px); border-radius: 8px; }
+        }
+      `}</style>
+      <Modal slug={slug} htmlElement="div" className="hero-image-position-modal">
         <div style={{ padding: 24, maxWidth: 900, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 18 }}>
             <div>
