@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Modal, useModal, useField, useFormFields } from '@payloadcms/ui'
 
 type Position = { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } }
-type ImageValue = { url?: string; thumbnailURL?: string; alt?: string; filename?: string } | string | null
+type ImageValue = { url?: string; thumbnailURL?: string; alt?: string; filename?: string } | string | number | null
 
 const DEFAULT_POSITION: Required<Position> = {
   desktop: { x: 50, y: 50 },
@@ -27,12 +27,30 @@ export function HeroImagePositionField({ path }: { path: string }) {
   const modal = useModal()
   const [mode, setMode] = useState<'desktop' | 'mobile'>('desktop')
   const [draft, setDraft] = useState(() => normalize(value))
+  const [resolvedImageUrl, setResolvedImageUrl] = useState<string>()
   const slug = useMemo(() => `hero-image-position-${path.replace(/[^a-zA-Z0-9]/g, '-')}`, [path])
   const editorRef = useRef<HTMLDivElement>(null)
-  const previousImageUrl = useRef<string | undefined>(undefined)
+  const previousImageKey = useRef<string | undefined>(undefined)
   const hasMounted = useRef(false)
 
-  const imageUrl = typeof image === 'object' && image ? image.url ?? image.thumbnailURL : typeof image === 'string' ? `/api/media/file/${image}` : undefined
+  const rawImageUrl = typeof image === 'object' && image ? image.url ?? image.thumbnailURL : typeof image === 'string' ? `/api/media/file/${image}` : undefined
+  const imageKey = typeof image === 'object' && image ? image.url ?? image.thumbnailURL ?? image.filename : image == null ? undefined : String(image)
+  const imageUrl = resolvedImageUrl ?? rawImageUrl
+
+  useEffect(() => {
+    let cancelled = false
+    if (typeof image !== 'number') {
+      setResolvedImageUrl(undefined)
+      return () => { cancelled = true }
+    }
+    fetch(`/api/media/${image}?depth=0`)
+      .then((response) => response.ok ? response.json() : null)
+      .then((media) => {
+        if (!cancelled) setResolvedImageUrl(media?.url ?? media?.thumbnailURL)
+      })
+      .catch(() => { if (!cancelled) setResolvedImageUrl(undefined) })
+    return () => { cancelled = true }
+  }, [image])
   const open = useCallback(() => {
     setDraft(normalize(value))
     modal.openModal(slug)
@@ -41,10 +59,10 @@ export function HeroImagePositionField({ path }: { path: string }) {
   useEffect(() => {
     // Open automatically after Payload finishes selecting/uploading an image.
     // Do not interrupt the editor on the initial render of an existing document.
-    if (hasMounted.current && imageUrl && previousImageUrl.current !== imageUrl) open()
-    previousImageUrl.current = imageUrl
+    if (hasMounted.current && imageKey && previousImageKey.current !== imageKey) open()
+    previousImageKey.current = imageKey
     hasMounted.current = true
-  }, [imageUrl, open])
+  }, [imageKey, open])
 
   const updatePosition = useCallback((clientX: number, clientY: number) => {
     const rect = editorRef.current?.getBoundingClientRect()
