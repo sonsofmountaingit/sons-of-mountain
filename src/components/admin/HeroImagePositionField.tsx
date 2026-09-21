@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Modal, useModal, useField, useFormFields } from '@payloadcms/ui'
 
 type Position = { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } }
@@ -29,8 +29,23 @@ export function HeroImagePositionField({ path }: { path: string }) {
   const [draft, setDraft] = useState(() => normalize(value))
   const slug = useMemo(() => `hero-image-position-${path.replace(/[^a-zA-Z0-9]/g, '-')}`, [path])
   const editorRef = useRef<HTMLDivElement>(null)
+  const previousImageUrl = useRef<string | undefined>(undefined)
+  const hasMounted = useRef(false)
 
   const imageUrl = typeof image === 'object' && image ? image.url ?? image.thumbnailURL : typeof image === 'string' ? `/api/media/file/${image}` : undefined
+  const open = useCallback(() => {
+    setDraft(normalize(value))
+    modal.openModal(slug)
+  }, [modal, slug, value])
+
+  useEffect(() => {
+    // Open automatically after Payload finishes selecting/uploading an image.
+    // Do not interrupt the editor on the initial render of an existing document.
+    if (hasMounted.current && imageUrl && previousImageUrl.current !== imageUrl) open()
+    previousImageUrl.current = imageUrl
+    hasMounted.current = true
+  }, [imageUrl, open])
+
   const updatePosition = useCallback((clientX: number, clientY: number) => {
     const rect = editorRef.current?.getBoundingClientRect()
     if (!rect) return
@@ -44,11 +59,6 @@ export function HeroImagePositionField({ path }: { path: string }) {
     setDraft(next)
     setValue(next)
   }, [draft, mode, setValue])
-
-  const open = () => {
-    setDraft(normalize(value))
-    modal.openModal(slug)
-  }
 
   return (
     <>
