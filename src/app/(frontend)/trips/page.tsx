@@ -42,7 +42,10 @@ function formatDate(dateStr: string) {
 function TripCard({ trip }: { trip: Record<string, unknown> }) {
   const dest = trip.destination as Record<string, unknown> | null
   const heroImage = (trip.heroImage ?? dest?.heroImage) as { url?: string | null; alt?: string } | null
+  const imagePosition = (trip.heroImagePosition ?? dest?.heroImagePosition) as { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } | null
   const imageUrl = mediaUrl(heroImage?.url)
+  const desktopPosition = `${imagePosition?.desktop?.x ?? 50}% ${imagePosition?.desktop?.y ?? 50}%`
+  const mobilePosition = `${imagePosition?.mobile?.x ?? 50}% ${imagePosition?.mobile?.y ?? 50}%`
   const slug = trip.slug as string | null
   const href = slug ? `/trips/${slug}` : `/trips/${trip.id}`
   const startDate = trip.startDate as string | null
@@ -73,13 +76,24 @@ function TripCard({ trip }: { trip: Record<string, unknown> }) {
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         {imageUrl ? (
+          <>
           <Image
             src={imageUrl}
             alt={heroImage?.alt ?? trip.title as string}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            style={{ objectPosition: desktopPosition }}
+            className="hidden sm:block object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 1024px) 50vw, 33vw"
           />
+          <Image
+            src={imageUrl}
+            alt={heroImage?.alt ?? trip.title as string}
+            fill
+            style={{ objectPosition: mobilePosition }}
+            className="sm:hidden object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="100vw"
+          />
+          </>
         ) : (
           <div className="w-full h-full bg-white/10" />
         )}
