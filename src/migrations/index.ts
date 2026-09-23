@@ -51,6 +51,7 @@ import * as migration_20260918_carpool_checkout_link from './20260918_carpool_ch
 import * as migration_20260918_carpool_idempotency from './20260918_carpool_idempotency'
 import * as migration_20260921_hero_image_positions from './20260921_hero_image_positions'
 import * as migration_20260921b_hero_image_positions_versions from './20260921b_hero_image_positions_versions'
+import * as migration_20260923_campaign_resend_message_ids from './20260923_campaign_resend_message_ids'
 
 export const migrations = [
   {
@@ -317,5 +318,10 @@ export const migrations = [
     up: migration_20260921b_hero_image_positions_versions.up,
     down: migration_20260921b_hero_image_positions_versions.down,
     name: '20260921b_hero_image_positions_versions',
+  },
+  {
+    up: migration_20260923_campaign_resend_message_ids.up,
+    down: migration_20260923_campaign_resend_message_ids.down,
+    name: '20260923_campaign_resend_message_ids',
   },
 ]

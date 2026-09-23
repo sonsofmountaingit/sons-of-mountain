@@ -50,6 +50,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_SERVER_URL=https://sonsofmountain.com
             NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+            NEXT_DEPLOYMENT_ID=${{ github.sha }}
 
       - name: Build and push migrator image
         uses: docker/build-push-action@v6
@@ -104,7 +105,9 @@ jobs:
           docker compose -f docker-compose.prod.yml up \
             --force-recreate --no-deps --no-build \
             --exit-code-from migrate migrate
-          docker exec sons-of-mountains-postgres-1 psql -U postgres -d sonsofmountains -v ON_ERROR_STOP=1 -P pager=off -c "SELECT to_regclass('public.stripe_webhook_events'), to_regclass('public.checkout_promotion_reservations'); SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'orders' AND column_name IN ('payment_status', 'fulfillment_status', 'checkout_correlation_id');" | grep -E 'stripe_webhook_events|checkout_promotion_reservations|3'
+          test "$(docker exec sons-of-mountains-postgres-1 psql -U postgres -d sonsofmountains -At -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('stripe_webhook_events', 'checkout_promotion_reservations', 'campaigns_resend_message_ids');")" = "3"
+          test "$(docker exec sons-of-mountains-postgres-1 psql -U postgres -d sonsofmountains -At -c "SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'orders' AND column_name IN ('payment_status', 'fulfillment_status', 'checkout_correlation_id');")" = "3"
+          test "$(docker exec sons-of-mountains-postgres-1 psql -U postgres -d sonsofmountains -At -c "SELECT COUNT(*) FROM information_schema.columns WHERE table_name = '_destinations_v' AND column_name = 'version_hero_image_position';")" = "1"
           docker compose -f docker-compose.prod.yml up -d \
             --force-recreate --no-deps --no-build app
           sleep 5

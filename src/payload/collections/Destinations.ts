@@ -4,6 +4,7 @@ import { scheduleStripeSync } from '@/lib/stripe-product-sync'
 import { sendRegistrationFormsFor } from '@/lib/send-registration-forms'
 import { paymentPlanFields } from './shared/paymentPlanFields'
 import { bookingDeadlineField } from './shared/bookingDeadlineField'
+import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
 
 export const Destinations: CollectionConfig = {
   slug: 'destinations',
@@ -564,6 +565,7 @@ export const Destinations: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
+      normalizeFitnessRatings,
       ({ data }: { data: Record<string, unknown> }) => {
         if (data.spotsAvailable !== undefined) {
           data.availableSpots = data.spotsAvailable

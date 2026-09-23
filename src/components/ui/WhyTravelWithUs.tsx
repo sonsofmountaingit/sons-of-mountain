@@ -76,33 +76,32 @@ const getData = unstable_cache(
       const global = await payload.findGlobal({ slug: 'why-travel-with-us', depth: 1, overrideAccess: true })
       const g = global as unknown as WhyGlobal
 
-      const tripIds = (g?.videoCards ?? [])
-        .map((c) => c.tripId)
-        .filter((id): id is string => !!id)
-
       const tripMap: Record<string, TripPriceData> = {}
-      if (tripIds.length) {
-        const { docs } = await payload.find({
-          collection: 'trips',
-          where: { id: { in: tripIds } },
-          limit: tripIds.length,
+      await Promise.all((g?.videoCards ?? []).filter((card) => card.tripId).map(async (card) => {
+        const collection = card.itemType === 'destination' ? 'destinations' : card.itemType === 'program' ? 'programs' : 'trips'
+        const reference = card.tripId!
+        const isNumericId = /^\d+$/.test(reference)
+        const result = await payload.find({
+          collection,
+          where: isNumericId ? { id: { equals: Number(reference) } } : { slug: { equals: reference } },
+          limit: 1,
           depth: 0,
           overrideAccess: true,
-        })
-        for (const t of docs) {
-          const tr = t as Record<string, unknown>
-          tripMap[String(t.id)] = {
-            price: (t.price as number) ?? 0,
-            currency: (t.currency as string) ?? 'EUR',
-            spotsAvailable: (t.spotsAvailable as number | null) ?? null,
-            depositAmount: (tr.depositAmount as number | null) ?? null,
-            startDate: (t.startDate as string | null) ?? null,
-            endDate: (t.endDate as string | null) ?? null,
-            earlyBirdPrice: (tr.earlyBirdPrice as number | null) ?? null,
-            earlyBirdUntil: (tr.earlyBirdUntil as string | null) ?? null,
-          }
+        }).catch(() => ({ docs: [] }))
+        const item = result.docs[0]
+        if (!item) return
+        const record = item as Record<string, unknown>
+        tripMap[reference] = {
+          price: (record.price as number) ?? 0,
+          currency: (record.currency as string) ?? 'EUR',
+          spotsAvailable: (record.spotsAvailable as number | null) ?? null,
+          depositAmount: (record.depositAmount as number | null) ?? null,
+          startDate: (record.startDate as string | null) ?? null,
+          endDate: (record.endDate as string | null) ?? null,
+          earlyBirdPrice: (record.earlyBirdPrice as number | null) ?? null,
+          earlyBirdUntil: (record.earlyBirdUntil as string | null) ?? null,
         }
-      }
+      }))
 
       return { global: g, tripMap }
     } catch {

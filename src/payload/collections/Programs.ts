@@ -5,6 +5,7 @@ import { scheduleStripeSync } from '@/lib/stripe-product-sync'
 import { paymentPlanFields } from './shared/paymentPlanFields'
 import { bookingDeadlineField } from './shared/bookingDeadlineField'
 import { hasTravelEnded } from '@/lib/travel-status'
+import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const revalidateTag = _revalidateTag
@@ -596,6 +597,7 @@ export const Programs: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
+      normalizeFitnessRatings,
       ({ data }: { data: Record<string, unknown> }) => {
         const endDate = data.endDate as string | null
         if (!endDate || data.status === 'draft') return data
