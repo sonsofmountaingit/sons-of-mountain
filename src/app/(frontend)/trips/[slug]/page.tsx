@@ -45,7 +45,7 @@ async function getTripData(slug: string) {
     const trip = docs[0] ?? null
     if (!trip) return null
 
-    const [otherTrips, settings] = await Promise.all([
+    const [otherTrips, settings, registeredCustomersResult] = await Promise.all([
       payload.find({
         collection: 'trips',
         where: { and: [{ slug: { not_equals: slug } }, { status: { equals: 'active' } }] },
@@ -54,9 +54,14 @@ async function getTripData(slug: string) {
         overrideAccess: true,
       }),
       payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true }),
+      payload.count({
+        collection: 'customers',
+        where: { and: [{ status: { equals: 'active' } }, { _verified: { equals: true } }] },
+        overrideAccess: true,
+      }),
     ])
 
-    return { trip, otherTrips: otherTrips.docs, settings }
+    return { trip, otherTrips: otherTrips.docs, settings, registeredCustomerCount: registeredCustomersResult.totalDocs }
   } catch {
     return null
   }
@@ -89,7 +94,7 @@ async function TripContent({ params }: Props) {
   const data = await getTripData(slug)
   if (!data) notFound()
 
-  const { trip, otherTrips, settings } = data
+  const { trip, otherTrips, settings, registeredCustomerCount } = data
   const t = trip as Record<string, unknown>
 
   const heroImage = t.heroImage as { url?: string | null; alt?: string } | null
@@ -307,6 +312,7 @@ async function TripContent({ params }: Props) {
         currency={(trip.currency ?? 'EUR') as string}
         priceIncludes={t.priceIncludes as string | null}
         communityPhotos={communityPhotos}
+        registeredCustomerCount={registeredCustomerCount}
         earlyBirdPrice={t.earlyBirdPrice as number | null}
         earlyBirdUntil={t.earlyBirdUntil as string | null}
         earlyBirdSpots={(t.earlyBirdSpotsRemaining ?? t.earlyBirdSpots) as number | null}
