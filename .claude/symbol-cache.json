@@ -7251,7 +7251,7 @@
     "imports": [
       "next/link"
     ],
-    "lines": 41,
+    "lines": 43,
     "group": "blocks"
   },
   "src/components/blocks/RichTextBlockRenderer.tsx": {
@@ -8056,7 +8056,7 @@
       "./FooterEditButton",
       "@/lib/translations"
     ],
-    "lines": 274,
+    "lines": 280,
     "group": "ui"
   },
   "src/components/ui/Testimonials.tsx": {

@@ -30,6 +30,8 @@ export function HeroCtaBlock({
     <div className={`flex ${justify} mt-4`}>
       <Link
         href={url ?? '/destinations'}
+        scroll={false}
+        onNavigate={() => window.scrollTo({ top: 0, behavior: 'instant' })}
         className={`inline-flex items-center gap-2 px-6 py-3 font-semibold rounded-full transition-colors ${cls}`}
         style={{ fontSize }}
       >

@@ -28,7 +28,7 @@ const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'EN', label: 'English' },
 ]
 
-const HIDDEN_NAV_LABELS = new Set(['Blog', 'Istorii', 'Истории', 'Блог', 'Stories'])
+const HIDDEN_NAV_LABELS = new Set(['Istorii', 'Истории', 'Stories'])
 
 const PANEL_VARIANTS = {
   hidden: { opacity: 0, y: -8, scale: 0.98 },
