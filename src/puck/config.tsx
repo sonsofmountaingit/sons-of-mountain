@@ -1146,8 +1146,8 @@ export const puckConfig: Config<PuckBlocks> = {
         ],
         navLinksRight: [
           { label: 'ГАЛЕРИЯ', href: '/gallery' },
-          { label: 'БЛОГ', href: '/blog' },
           { label: 'ЗА НАС', href: '/about' },
+          { label: 'БЛОГ', href: '/blog' },
           { label: 'КОНТАКТИ', href: '/contact' },
         ],
         instagramUrl: 'https://instagram.com/sonsofmountains',

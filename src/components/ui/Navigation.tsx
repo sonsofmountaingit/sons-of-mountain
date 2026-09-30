@@ -27,8 +27,8 @@ const getNavigationData = unstable_cache(
           { label: 'Gallery', href: '/gallery' },
         ],
         navLinksRight: [
-          { label: 'Blog', href: '/blog' },
           { label: 'About', href: '/about' },
+          { label: 'Blog', href: '/blog' },
           { label: 'Contact', href: '/contact' },
         ],
         instagramUrl: 'https://instagram.com/sonsofmountains',

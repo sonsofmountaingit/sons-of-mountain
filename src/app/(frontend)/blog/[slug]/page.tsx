@@ -77,7 +77,7 @@ async function BlogPostContent({ params }: { params: Promise<{ slug: string }> }
             {post.readingTime && <span>{post.readingTime} мин. четене</span>}
           </div>
           {post.content && (
-            <div className="prose prose-invert max-w-none">
+            <div className="blog-content">
               <RichText data={post.content as Parameters<typeof RichText>[0]['data']} />
             </div>
           )}
