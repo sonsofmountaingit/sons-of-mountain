@@ -1,6 +1,12 @@
 {
   "nodes": [
     {
+      "id": "src/migrations/20260918_carpool_checkout_link.ts",
+      "label": "migrations/20260918_carpool_checkout_link.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260807b_programs_free_transfer.ts",
       "label": "migrations/20260807b_programs_free_transfer.ts",
       "group": "other",
@@ -51,6 +57,12 @@
     {
       "id": "src/migrations/20260801_booking_deadline.ts",
       "label": "migrations/20260801_booking_deadline.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260918_carpool_idempotency.ts",
+      "label": "migrations/20260918_carpool_idempotency.ts",
       "group": "other",
       "size": 6
     },
@@ -117,6 +129,12 @@
     {
       "id": "src/migrations/20260813_waitlist_customer_relationship.ts",
       "label": "migrations/20260813_waitlist_customer_relationship.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260918_carpool_rides.ts",
+      "label": "migrations/20260918_carpool_rides.ts",
       "group": "other",
       "size": 6
     },
@@ -223,6 +241,18 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260921_hero_image_positions.ts",
+      "label": "migrations/20260921_hero_image_positions.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260902_order_payment_monotonicity.ts",
+      "label": "migrations/20260902_order_payment_monotonicity.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260720_free_transfer_return_date.ts",
       "label": "migrations/20260720_free_transfer_return_date.ts",
       "group": "other",
@@ -283,8 +313,20 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260921b_hero_image_positions_versions.ts",
+      "label": "migrations/20260921b_hero_image_positions_versions.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260811_customer_profile_fields.ts",
       "label": "migrations/20260811_customer_profile_fields.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260923_campaign_resend_message_ids.ts",
+      "label": "migrations/20260923_campaign_resend_message_ids.ts",
       "group": "other",
       "size": 6
     },
@@ -597,6 +639,12 @@
     {
       "id": "src/app/api/waitlist/join/route.ts",
       "label": "join/route.ts",
+      "group": "api",
+      "size": 4
+    },
+    {
+      "id": "src/app/api/metrics/route.ts",
+      "label": "metrics/route.ts",
       "group": "api",
       "size": 4
     },
@@ -2215,6 +2263,12 @@
       "size": 6
     },
     {
+      "id": "src/payload/hooks/normalizeFitnessRatings.ts",
+      "label": "hooks/normalizeFitnessRatings.ts",
+      "group": "payload",
+      "size": 10
+    },
+    {
       "id": "src/payload/hooks/purchaseConfirmation.ts",
       "label": "hooks/purchaseConfirmation.ts",
       "group": "payload",
@@ -3691,6 +3745,12 @@
       "size": 6
     },
     {
+      "id": "src/components/admin/HeroImagePositionField.tsx",
+      "label": "admin/HeroImagePositionField.tsx",
+      "group": "admin",
+      "size": 6
+    },
+    {
       "id": "src/components/admin/CalendarPageVisualEditorButton.tsx",
       "label": "admin/CalendarPageVisualEditorButton.tsx",
       "group": "admin",
@@ -3951,6 +4011,12 @@
     {
       "id": "src/lib/segments.ts",
       "label": "lib/segments.ts",
+      "group": "lib",
+      "size": 8
+    },
+    {
+      "id": "src/lib/monitoring.ts",
+      "label": "lib/monitoring.ts",
       "group": "lib",
       "size": 8
     },
@@ -4397,6 +4463,34 @@
       "target": "src/migrations/20260902_favorites_customer.ts"
     },
     {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260902_order_payment_monotonicity.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260918_carpool_rides.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260918_carpool_checkout_link.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260918_carpool_idempotency.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260921_hero_image_positions.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260921b_hero_image_positions_versions.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260923_campaign_resend_message_ids.ts"
+    },
+    {
       "source": "src/seed/gallery.ts",
       "target": "src/payload/payload.config.ts"
     },
@@ -4691,6 +4785,10 @@
     {
       "source": "src/app/api/waitlist/join/route.ts",
       "target": "src/lib/email-flows.ts"
+    },
+    {
+      "source": "src/app/api/metrics/route.ts",
+      "target": "src/lib/monitoring.ts"
     },
     {
       "source": "src/app/api/draft/route.ts",
@@ -6742,6 +6840,10 @@
     },
     {
       "source": "src/app/(payload)/admin/importMap.js",
+      "target": "src/components/admin/HeroImagePositionField.tsx"
+    },
+    {
+      "source": "src/app/(payload)/admin/importMap.js",
       "target": "src/components/admin/ContactPageVisualEditorButton.tsx"
     },
     {
@@ -7185,6 +7287,10 @@
       "target": "src/lib/travel-status.ts"
     },
     {
+      "source": "src/payload/collections/Trips.ts",
+      "target": "src/payload/hooks/normalizeFitnessRatings.ts"
+    },
+    {
       "source": "src/payload/collections/Registrations.ts",
       "target": "src/payload/hooks/emailFlowTriggers.ts"
     },
@@ -7219,6 +7325,10 @@
     {
       "source": "src/payload/collections/Programs.ts",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/payload/collections/Programs.ts",
+      "target": "src/payload/hooks/normalizeFitnessRatings.ts"
     },
     {
       "source": "src/payload/collections/Pages.ts",
@@ -7335,6 +7445,10 @@
     {
       "source": "src/payload/collections/Destinations.ts",
       "target": "src/payload/collections/shared/bookingDeadlineField.ts"
+    },
+    {
+      "source": "src/payload/collections/Destinations.ts",
+      "target": "src/payload/hooks/normalizeFitnessRatings.ts"
     },
     {
       "source": "src/components/blocks/FAQBlockRenderer.tsx",
@@ -8785,6 +8899,10 @@
       "target": "src/payload/payload.config.ts"
     },
     {
+      "source": "src/proxy.ts",
+      "target": "src/lib/monitoring.ts"
+    },
+    {
       "source": "src/lib/stripe-webhooks.ts",
       "target": "src/lib/email-logger.ts"
     },
@@ -9417,6 +9535,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-09-02T18:09:29.415Z",
-  "fileCount": 701
+  "builtAt": "2026-09-30T06:34:22.572Z",
+  "fileCount": 712
 }
