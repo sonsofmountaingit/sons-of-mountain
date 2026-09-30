@@ -13,7 +13,8 @@
   margin-inline: auto;
   padding: 1.5rem;
   border-radius: 0.5rem;
-  background: #0a0a0a;
+  background: var(--theme-input-bg);
+  color: var(--theme-elevation-800);
 }
 
 :is(.blog-content, [data-field-path="content"] .ContentEditable__root) :is(h1, h2, h3, h4, h5, h6) {
@@ -101,9 +102,9 @@
   display: block;
   max-width: 100%;
   margin-block: 1.5rem;
-  border-color: #333;
-  background: #111;
-  color: #d4d4d4;
+  border-color: var(--theme-elevation-150);
+  background: var(--theme-input-bg);
+  color: var(--theme-elevation-800);
   font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
 }
 [data-field-path="content"] .LexicalEditorTheme__upload img,
@@ -117,13 +118,13 @@
 [data-field-path="content"] .LexicalEditorTheme__relationship {
   max-width: 100%;
   margin-block: 1.5rem;
-  border-color: #333;
-  background: #111;
-  color: #d4d4d4;
+  border-color: var(--theme-elevation-150);
+  background: var(--theme-input-bg);
+  color: var(--theme-elevation-800);
   font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
 }
-[data-field-path="content"] .LexicalEditorTheme__relationship__label { color: #999; }
-[data-field-path="content"] .LexicalEditorTheme__relationship__title { color: #fff; }
+[data-field-path="content"] .LexicalEditorTheme__relationship__label { color: var(--theme-elevation-600); }
+[data-field-path="content"] .LexicalEditorTheme__relationship__title { color: var(--theme-elevation-800); }
 
 :is(.blog-content, [data-field-path="content"] .ContentEditable__root) .lexical-table-container {
   max-width: 100%;
@@ -150,6 +151,26 @@
   border: 0;
   border-top: 1px solid #333;
 }
+
+[data-field-path="content"] .ContentEditable__root :is(h1, h2, h3, h4, h5, h6),
+[data-field-path="content"] .ContentEditable__root :is(a, b, strong),
+[data-field-path="content"] .ContentEditable__root .lexical-table th {
+  color: var(--theme-elevation-800);
+}
+[data-field-path="content"] .ContentEditable__root a:hover,
+[data-field-path="content"] .ContentEditable__root blockquote,
+[data-field-path="content"] .ContentEditable__root .LexicalEditorTheme__relationship__label {
+  color: var(--theme-elevation-600);
+}
+[data-field-path="content"] .ContentEditable__root blockquote { border-color: var(--theme-elevation-250); }
+[data-field-path="content"] .ContentEditable__root :is(code, pre) {
+  background: var(--theme-elevation-50);
+  color: var(--theme-elevation-800);
+}
+[data-field-path="content"] .ContentEditable__root hr { border-color: var(--theme-elevation-150); }
+[data-field-path="content"] .ContentEditable__root .lexical-table { color: var(--theme-elevation-800); }
+[data-field-path="content"] .ContentEditable__root .lexical-table :is(th, td) { border-color: var(--theme-elevation-150) !important; }
+[data-field-path="content"] .ContentEditable__root .lexical-table th { background: var(--theme-elevation-50); }
 
 @media (max-width: 640px) {
   [data-field-path="content"] .ContentEditable__root { padding: 1rem; }

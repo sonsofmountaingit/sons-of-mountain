@@ -284,6 +284,8 @@ export function DestinationCarouselBlock({
 
               <Link
                 href={heroHref}
+                scroll={false}
+                onNavigate={() => window.scrollTo({ top: 0, behavior: 'instant' })}
                 className="self-start inline-flex items-center gap-3 px-8 py-4 bg-white/15 backdrop-blur-md border border-white/25 text-white font-semibold text-sm rounded-lg hover:bg-white/25 transition-colors dc-hero-btn"
               >
                 {heroBtnText}
