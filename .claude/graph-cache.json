@@ -4027,6 +4027,18 @@
       "size": 6
     },
     {
+      "id": "src/lib/lexical-internal-link.ts",
+      "label": "lib/lexical-internal-link.ts",
+      "group": "lib",
+      "size": 8
+    },
+    {
+      "id": "src/lib/lexical-internal-link.test.ts",
+      "label": "lib/lexical-internal-link.test.ts",
+      "group": "lib",
+      "size": 4
+    },
+    {
       "id": "src/lib/metadata.ts",
       "label": "lib/metadata.ts",
       "group": "lib",
@@ -6105,6 +6117,10 @@
     {
       "source": "src/app/(frontend)/blog/[slug]/page.tsx",
       "target": "src/payload/payload.config.ts"
+    },
+    {
+      "source": "src/app/(frontend)/blog/[slug]/page.tsx",
+      "target": "src/lib/lexical-internal-link.ts"
     },
     {
       "source": "src/app/(frontend)/blog/[slug]/page.tsx",
@@ -8975,6 +8991,10 @@
       "target": "src/lib/escape-html.ts"
     },
     {
+      "source": "src/lib/lexical-internal-link.test.ts",
+      "target": "src/lib/lexical-internal-link.ts"
+    },
+    {
       "source": "src/lib/metadata.ts",
       "target": "src/payload/payload.config.ts"
     },
@@ -9535,6 +9555,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-09-30T07:43:59.290Z",
-  "fileCount": 712
+  "builtAt": "2026-09-30T08:14:25.664Z",
+  "fileCount": 714
 }

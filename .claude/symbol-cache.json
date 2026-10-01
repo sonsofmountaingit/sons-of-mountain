@@ -3844,11 +3844,12 @@
       "next/image",
       "next",
       "@payloadcms/richtext-lexical/react",
+      "@/lib/lexical-internal-link",
       "@/lib/media-url",
       "react",
       "@/lib/metadata"
     ],
-    "lines": 97,
+    "lines": 104,
     "group": "frontend"
   },
   "src/app/(frontend)/gift/page.tsx": {
@@ -9558,6 +9559,28 @@
     "types": [],
     "imports": [],
     "lines": 49,
+    "group": "lib"
+  },
+  "src/lib/lexical-internal-link.ts": {
+    "exports": [
+      "internalDocToHref"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/richtext-lexical"
+    ],
+    "lines": 25,
+    "group": "lib"
+  },
+  "src/lib/lexical-internal-link.test.ts": {
+    "exports": [],
+    "types": [],
+    "imports": [
+      "node:assert/strict",
+      "@payloadcms/richtext-lexical",
+      "./lexical-internal-link"
+    ],
+    "lines": 17,
     "group": "lib"
   },
   "src/lib/metadata.ts": {
