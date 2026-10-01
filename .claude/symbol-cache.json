@@ -3827,7 +3827,7 @@
       "@puckeditor/core",
       "@/lib/metadata"
     ],
-    "lines": 110,
+    "lines": 128,
     "group": "frontend"
   },
   "src/app/(frontend)/blog/[slug]/page.tsx": {

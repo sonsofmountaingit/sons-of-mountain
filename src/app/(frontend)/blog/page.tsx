@@ -31,21 +31,21 @@ const getBlogPage = unstable_cache(
   { tags: ['blog-page'], revalidate: false },
 )
 
-const getPosts = unstable_cache(
-  async () => {
-    const payload = await getPayload({ config })
-    const { docs } = await payload.find({ collection: 'blog-posts', limit: 50, sort: '-createdAt', overrideAccess: true })
-    return docs
-  },
-  ['blog-posts'],
-  { tags: ['blog-posts'], revalidate: false },
-)
+const PAGE_SIZE = 10
 
-async function BlogContent() {
+const getPosts = async (page: number) => {
+  const payload = await getPayload({ config })
+  const { docs, totalPages } = await payload.find({ collection: 'blog-posts', limit: PAGE_SIZE, page, sort: '-createdAt', overrideAccess: true })
+  return { docs, totalPages }
+}
+
+async function BlogContent({ page }: { page: number }) {
   let posts: any[] = []
-  try { posts = await getPosts() } catch {}
+  let totalPages = 1
+  try { ({ docs: posts, totalPages } = await getPosts(page)) } catch {}
 
   return (
+    <>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {posts.map((post) => {
         const heroImage = post.heroImage as { url?: string | null; alt: string } | null
@@ -63,10 +63,28 @@ async function BlogContent() {
         )
       })}
     </div>
+    {totalPages > 1 && (
+      <nav className="flex items-center justify-center gap-2 mt-10">
+        {page > 1 && (
+          <Link href={`/blog?page=${page - 1}`} className="px-3 py-2 text-sm rounded-lg border border-white/10 hover:border-white/30 transition-colors">← Назад</Link>
+        )}
+        {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+          <Link key={p} href={`/blog?page=${p}`} aria-current={p === page ? 'page' : undefined} className={`px-3 py-2 text-sm rounded-lg border transition-colors ${p === page ? 'border-white/40 text-white' : 'border-white/10 hover:border-white/30 text-white/60'}`}>
+            {p}
+          </Link>
+        ))}
+        {page < totalPages && (
+          <Link href={`/blog?page=${page + 1}`} className="px-3 py-2 text-sm rounded-lg border border-white/10 hover:border-white/30 transition-colors">Напред →</Link>
+        )}
+      </nav>
+    )}
+    </>
   )
 }
 
-export default async function BlogPage() {
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const { page: pageParam } = await searchParams
+  const page = Math.max(1, parseInt(pageParam ?? '1', 10) || 1)
   const d = (await getBlogPage()) as any
   const puckData = d?.puckData as Data | null | undefined
 
@@ -74,7 +92,7 @@ export default async function BlogPage() {
     return <PuckRender data={puckData} />
   }
 
-  const posts = await getPosts()
+  const { docs: posts } = await getPosts(page)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -99,7 +117,7 @@ export default async function BlogPage() {
         <div className="pt-4 pb-20 px-6">
           <div className="max-w-[1440px] mx-auto">
             <Suspense>
-              <BlogContent />
+              <BlogContent page={page} />
             </Suspense>
           </div>
         </div>
