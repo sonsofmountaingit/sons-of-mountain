@@ -6,9 +6,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-export default function VerifyEmailPage({ searchParams }: { searchParams: { verified?: string; error?: string } }) {
-  if (!searchParams.verified && !searchParams.error) redirect('/login')
-  const verified = searchParams.verified === '1'
+export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ verified?: string; error?: string }> }) {
+  const params = await searchParams
+  if (!params.verified && !params.error) redirect('/login')
+  const verified = params.verified === '1'
 
   return (
     <main className="min-h-screen bg-black flex flex-col items-center justify-center px-4 text-center">

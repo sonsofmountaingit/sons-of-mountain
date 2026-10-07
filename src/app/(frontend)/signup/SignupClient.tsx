@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef } from 'react'
 import { z } from 'zod'
+import { toast } from 'sonner'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { SignupSecurity, type SignupSecurityHandle } from '@/components/auth/SignupSecurity'
 import { signUp } from '@/lib/auth-client'
@@ -28,7 +29,8 @@ export function SignupClient() {
       formRenderedAt: extra.formRenderedAt as number,
     })
     if (result.error) return { error: result.error.message ?? 'Грешка при регистрация' }
-    router.push('/verify-email')
+    toast.success('Регистрацията е успешна! Изпратихме ти имейл – потвърди адреса си, за да влезеш.', { duration: 10000 })
+    router.push('/login')
     return {}
   }
 

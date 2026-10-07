@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { z } from 'zod'
+import { toast } from 'sonner'
 import { AuthForm } from './AuthForm'
 import { SignupSecurity, type SignupSecurityHandle } from './SignupSecurity'
 import { signIn, signUp } from '@/lib/auth-client'
@@ -61,6 +62,7 @@ export function AuthModal({ onSuccess, onClose }: Props) {
       formRenderedAt: extra.formRenderedAt as number,
     })
     if (result.error) return { error: result.error.message ?? 'Регистрацията неуспешна' }
+    toast.success('Регистрацията е успешна! Изпратихме ти имейл – потвърди адреса си, за да влезеш.', { duration: 10000 })
     return { success: 'Провери имейла си, за да активираш профила.' }
   }
 
