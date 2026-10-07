@@ -52,14 +52,6 @@ export function AuthModal({ onSuccess, onClose }: Props) {
   }
 
   async function onSignup(values: z.infer<typeof signupSchema>, extra: Record<string, unknown>) {
-    console.log('[AuthModal.onSignup] Form submitted with extra data:', {
-      captchaPayload: (extra.captchaPayload as string)?.substring?.(0, 50),
-      captchaPayloadLength: (extra.captchaPayload as string)?.length,
-      website: extra.website,
-      formRenderedAt: extra.formRenderedAt,
-      captchaVerified
-    })
-
     const result = await signUp.email({
       name: values.name,
       email: values.email,

@@ -17,7 +17,6 @@ export const SignupSecurity = forwardRef<SignupSecurityHandle, SignupSecurityPro
   const [captchaPayload, setCaptchaPayload] = useState('')
 
   const handleCaptchaChange = (payload: string) => {
-    console.log('[SignupSecurity] Captcha payload changed:', { payloadLength: payload.length, isVerified: payload.length > 0 })
     setCaptchaPayload(payload)
     onCaptchaChange?.(payload.length > 0)
   }

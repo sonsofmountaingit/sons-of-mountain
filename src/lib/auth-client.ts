@@ -82,7 +82,6 @@ export const signUp = {
     formRenderedAt: number
   }) => {
     const body = { email, password, name, captchaPayload, website, formRenderedAt }
-    console.log('[signUp] Sending request with:', { ...body, captchaPayloadLength: captchaPayload.length })
     const res = await fetch('/api/auth/signup', {
       method: 'POST',
       credentials: 'include',
