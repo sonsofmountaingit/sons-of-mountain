@@ -25,6 +25,7 @@ const signupSchema = z.object({
 
 export function AuthModal({ onSuccess, onClose }: Props) {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [captchaVerified, setCaptchaVerified] = useState(false)
   const backdropRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const securityRef = useRef<SignupSecurityHandle>(null)
@@ -121,7 +122,8 @@ export function AuthModal({ onSuccess, onClose }: Props) {
             ]}
             submitLabel="СЪЗДАЙ ПРОФИЛ"
             onSubmit={onSignup}
-            extra={<SignupSecurity ref={securityRef} />}
+            isSubmitDisabled={!captchaVerified}
+            extra={<SignupSecurity ref={securityRef} onCaptchaChange={setCaptchaVerified} />}
             getExtraData={() => securityRef.current?.getFields() ?? { captchaPayload: '', website: '', formRenderedAt: Date.now() }}
           />
         )}
