@@ -8,7 +8,7 @@ interface AltchaEventDetail {
 }
 
 interface AltchaWidget extends HTMLElement {
-  getPayload?: () => string | undefined
+  payload?: string | null
 }
 
 export function Altcha({ onToken }: { onToken: (token: string) => void }) {
@@ -24,6 +24,7 @@ export function Altcha({ onToken }: { onToken: (token: string) => void }) {
     const container = containerRef.current
     if (!container) return
 
+    // Get the widget element
     const widget = container.querySelector('altcha-widget') as AltchaWidget | null
     widgetRef.current = widget
 
@@ -31,23 +32,41 @@ export function Altcha({ onToken }: { onToken: (token: string) => void }) {
       const customEvent = event as CustomEvent<AltchaEventDetail>
       const detail = customEvent.detail
 
+      console.log('[Altcha] Event received:', { state: detail?.state, eventPayload: !!detail?.payload })
+
+      // Try multiple methods to get the payload
       let payload = detail?.payload || ''
 
-      // If state is verified but no payload in event, try to get from widget directly
-      if (!payload && detail?.state === 'verified' && widgetRef.current) {
+      // Try widget.payload property
+      if (!payload && widgetRef.current) {
         const widget = widgetRef.current as any
-        try {
-          payload = widget.getPayload?.() || payload
-        } catch (e) {
-          console.warn('[Altcha] Error getting payload from widget:', e)
+        payload = widget.payload || payload
+      }
+
+      // Try to call getPayload method if available
+      if (!payload && widgetRef.current) {
+        const widget = widgetRef.current as any
+        if (typeof widget.getPayload === 'function') {
+          try {
+            payload = widget.getPayload() || payload
+          } catch (e) {
+            console.warn('[Altcha] Error calling getPayload:', e)
+          }
         }
       }
 
-      console.log('[Altcha] State change:', {
+      // Try to access response property (some CAPTCHA widgets store it there)
+      if (!payload && widgetRef.current) {
+        const widget = widgetRef.current as any
+        if (widget.response) {
+          payload = widget.response.payload || widget.response || payload
+        }
+      }
+
+      console.log('[Altcha] Payload resolved:', {
         state: detail?.state,
         payloadLength: payload.length,
-        payload: payload ? `${payload.substring(0, 30)}...` : '(empty)',
-        verified: detail?.state === 'verified',
+        hasPayload: !!payload,
       })
 
       if (detail?.state === 'verified' && payload) {
