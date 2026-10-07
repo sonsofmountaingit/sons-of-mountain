@@ -8576,7 +8576,7 @@
       "./SignupSecurity",
       "@/lib/auth-client"
     ],
-    "lines": 132,
+    "lines": 134,
     "group": "components"
   },
   "src/components/auth/SignupSecurity.tsx": {
@@ -8590,7 +8590,7 @@
       "react",
       "./Altcha"
     ],
-    "lines": 38,
+    "lines": 47,
     "group": "components"
   },
   "src/components/auth/AuthForm.tsx": {
@@ -8605,7 +8605,7 @@
       "zod",
       "gsap"
     ],
-    "lines": 127,
+    "lines": 129,
     "group": "components"
   },
   "src/components/auth/Altcha.tsx": {
@@ -9597,7 +9597,7 @@
       "payload",
       "@payload-config"
     ],
-    "lines": 172,
+    "lines": 175,
     "group": "lib"
   },
   "src/lib/media-url.ts": {
