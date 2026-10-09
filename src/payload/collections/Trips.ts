@@ -6,6 +6,7 @@ import { scheduleStripeSync } from '@/lib/stripe-product-sync'
 import { sendRegistrationFormsFor } from '@/lib/send-registration-forms'
 import { paymentPlanFields } from './shared/paymentPlanFields'
 import { bookingDeadlineField } from './shared/bookingDeadlineField'
+import { departureDatesField } from './shared/departureDatesField'
 import { hasTravelEnded } from '@/lib/travel-status'
 import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
 
@@ -142,6 +143,7 @@ export const Trips: CollectionConfig = {
       type: 'date',
       required: true,
     },
+    departureDatesField,
     // Stripe — auto-managed
     {
       name: 'stripeProductId',

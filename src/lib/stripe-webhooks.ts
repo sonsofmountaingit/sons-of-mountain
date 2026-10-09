@@ -681,7 +681,7 @@ async function finalizePaidOrderCarpool(payload: BasePayload, order: any): Promi
   if (details.participationType === 'join' && details.carpoolRideId) {
     const ride = await payload.findByID({ collection: 'carpool-rides', id: details.carpoolRideId, depth: 0, overrideAccess: true }) as any
     const passengers = ride?.passengers ?? []
-    const alreadyAdded = passengers.some((passenger: any) => String(passenger.order?.id ?? passenger.order) === String(order.id))
+    const alreadyAdded = passengers.some((passenger: any) => String(passenger.orderRef?.id ?? passenger.orderRef) === String(order.id))
     if (alreadyAdded) {
       await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
       return
@@ -695,7 +695,7 @@ async function finalizePaidOrderCarpool(payload: BasePayload, order: any): Promi
       id: ride.id,
       data: {
         passengers: [...passengers, {
-          order: order.id,
+          orderRef: order.id,
           name: `${order.firstName ?? ''} ${order.lastName ?? ''}`.trim(),
           email: order.email ?? '',
           phone: order.phone ?? '',

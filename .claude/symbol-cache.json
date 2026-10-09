@@ -1683,7 +1683,7 @@
       "@payload-config",
       "@/payload/collections/Customers"
     ],
-    "lines": 30,
+    "lines": 36,
     "group": "api"
   },
   "src/app/api/auth/signup/route.ts": {
@@ -3400,11 +3400,12 @@
       "next/navigation",
       "react",
       "zod",
+      "sonner",
       "@/components/auth/AuthForm",
       "@/components/auth/SignupSecurity",
       "@/lib/auth-client"
     ],
-    "lines": 56,
+    "lines": 58,
     "group": "frontend"
   },
   "src/app/(frontend)/signup/page.tsx": {
@@ -4194,14 +4195,14 @@
   "src/app/(frontend)/verify-email/page.tsx": {
     "exports": [
       "metadata",
-      "default:function"
+      "default:async"
     ],
     "types": [],
     "imports": [
       "next",
       "next/navigation"
     ],
-    "lines": 23,
+    "lines": 24,
     "group": "frontend"
   },
   "src/app/(frontend)/programs/page.tsx": {
@@ -8572,11 +8573,12 @@
       "react",
       "gsap",
       "zod",
+      "sonner",
       "./AuthForm",
       "./SignupSecurity",
       "@/lib/auth-client"
     ],
-    "lines": 134,
+    "lines": 136,
     "group": "components"
   },
   "src/components/auth/SignupSecurity.tsx": {

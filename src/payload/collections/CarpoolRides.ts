@@ -139,7 +139,7 @@ export const CarpoolRides: CollectionConfig = {
               admin: { readOnly: true, description: 'Попълва се автоматично при записване' },
               fields: [
                 {
-                  name: 'order',
+                  name: 'orderRef',
                   type: 'relationship',
                   relationTo: 'orders',
                   label: 'Поръчка',

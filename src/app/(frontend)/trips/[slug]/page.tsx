@@ -26,7 +26,7 @@ import { FaqSection } from '@/components/ui/destination-page/FaqSection'
 import { OtherDestinationsSection } from '@/components/ui/destination-page/OtherDestinationsSection'
 import { WhyTravelWithUsSection } from '@/components/ui/destination-page/WhyTravelWithUsSection'
 import { DestinationPageAnimator } from '@/components/ui/destination-page/DestinationPageAnimator'
-import { FloatingBookingBar } from '@/components/ui/destination-page/FloatingBookingBar'
+import { DestinationBookingController } from '@/components/ui/destination-page/DestinationBookingController'
 
 export const dynamic = 'force-dynamic'
 
@@ -203,23 +203,26 @@ async function TripContent({ params }: Props) {
       <DestinationPageAnimator />
       <TrackRecentlyViewed id={String(trip.id)} />
       <ViewItemTracker id={String(trip.id)} name={title} price={trip.price ?? 0} category="trip" currency={(trip.currency ?? 'EUR') as string} />
-      {(trip.status as string) !== 'archived' && !bookingClosed && (
-        <FloatingBookingBar
-          month={trip.startDate ? new Date(trip.startDate as string).toLocaleDateString('bg-BG', { month: 'long' }) : null}
-          maxParticipants={t.maxParticipantsPerRegistration as number | null}
-          durationDays={durationDays}
-          price={trip.price ?? 0}
-          currency={(trip.currency ?? 'EUR') as string}
-          tripId={String(trip.id)}
-          tripTitle={title}
-          spotsAvailable={trip.spotsAvailable as number | null}
-          spotsTotal={trip.spotsTotal as number | null}
-          depositAmount={t.depositAmount as number | null}
-          earlyBirdPrice={t.earlyBirdPrice as number | null}
-          earlyBirdUntil={t.earlyBirdUntil as string | null}
-          earlyBirdSpots={(t.earlyBirdSpotsRemaining ?? t.earlyBirdSpots) as number | null}
-        />
-      )}
+      <DestinationBookingController
+        month={trip.startDate ? new Date(trip.startDate as string).toLocaleDateString('bg-BG', { month: 'long' }) : null}
+        startDate={trip.startDate as string | null}
+        endDate={trip.endDate as string | null}
+        departureDates={(t.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
+        maxParticipants={t.maxParticipantsPerRegistration as number | null}
+        durationDays={durationDays}
+        price={trip.price ?? 0}
+        currency={(trip.currency ?? 'EUR') as string}
+        tripId={String(trip.id)}
+        tripTitle={title}
+        itemType="trip"
+        spotsAvailable={trip.spotsAvailable as number | null}
+        spotsTotal={trip.spotsTotal as number | null}
+        depositAmount={t.depositAmount as number | null}
+        earlyBirdPrice={t.earlyBirdPrice as number | null}
+        earlyBirdUntil={t.earlyBirdUntil as string | null}
+        earlyBirdSpots={(t.earlyBirdSpotsRemaining ?? t.earlyBirdSpots) as number | null}
+        archived={(trip.status as string) === 'archived' || bookingClosed}
+      />
 
       <HeroSection
         title={title}
@@ -236,6 +239,7 @@ async function TripContent({ params }: Props) {
         depositAmount={t.depositAmount as number | null}
         startDate={trip.startDate as string}
         endDate={trip.endDate as string}
+        departureDates={(t.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         durationDays={durationDays}
         difficulty={difficulty}
         archived={(trip.status as string) === 'archived' || bookingClosed}

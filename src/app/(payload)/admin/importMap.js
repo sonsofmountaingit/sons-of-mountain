@@ -22,10 +22,12 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { LinkToDoc as LinkToDoc_2e9be70cd13299dd4a11a5bd739a5a3c } from '@payloadcms/plugin-stripe/client'
+import { HeroImagePositionField as HeroImagePositionField_7d651f0db8adc90cffdd12064d01fb10 } from '@/components/admin/HeroImagePositionField'
+import { CancelOrderButton as CancelOrderButton_0204b7c3ed10e95417c392348e1c0c0d } from '@/components/admin/CancelOrderButton'
 import { MailyEditor as MailyEditor_d784716e0453ecc29f56cf2c78c8042d } from '@/payload/components/MailyEditor'
 import { CampaignSendTestButton as CampaignSendTestButton_eb2f7cf31105e5c1d915a09801db0c46 } from '@/payload/components/CampaignSendTestButton'
 import { FireFlowButton as FireFlowButton_4a3a78d30a213eb3a4e140253cad644d } from '@/payload/components/FireFlowButton'
+import { LinkToDoc as LinkToDoc_2e9be70cd13299dd4a11a5bd739a5a3c } from '@payloadcms/plugin-stripe/client'
 import { TravelStatsView as TravelStatsView_15bc81de632ddf8c8fef76135812ebf2 } from '@/components/admin/TravelStatsView'
 import { NavigationVisualEditorButton as NavigationVisualEditorButton_b9cb51eadd8bf8f36713a101ae714844 } from '@/components/admin/NavigationVisualEditorButton'
 import { FooterVisualEditorButton as FooterVisualEditorButton_8c719505c9cdba2136f714cc4d646569 } from '@/components/admin/FooterVisualEditorButton'
@@ -39,7 +41,6 @@ import { CalendarCtaVisualEditorButton as CalendarCtaVisualEditorButton_88a6d61a
 import { TestimonialsVisualEditorButton as TestimonialsVisualEditorButton_81bf3cd4e881256ecd534cd1725c0801 } from '@/components/admin/TestimonialsVisualEditorButton'
 import { AboutVisualEditorButton as AboutVisualEditorButton_b4d3f89837ae7b094a52f32c2c5ef0e9 } from '@/components/admin/AboutVisualEditorButton'
 import { HeroImageFocalPointField as HeroImageFocalPointField_8e925f134bbc7de6dcfb1afcd3f516b8 } from '@/components/admin/HeroImageFocalPointField'
-import { HeroImagePositionField as HeroImagePositionField_3031fa6 } from '@/components/admin/HeroImagePositionField'
 import { ContactPageVisualEditorButton as ContactPageVisualEditorButton_85959b6af4825e994631260bc583c498 } from '@/components/admin/ContactPageVisualEditorButton'
 import { IndividualProgramsPageVisualEditorButton as IndividualProgramsPageVisualEditorButton_bf8e3ef219ce868290f1612ef311385d } from '@/components/admin/IndividualProgramsPageVisualEditorButton'
 import { BlogPageVisualEditorButton as BlogPageVisualEditorButton_304e7778f5426776f8891497f0b4a995 } from '@/components/admin/BlogPageVisualEditorButton'
@@ -82,10 +83,12 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "@payloadcms/plugin-stripe/client#LinkToDoc": LinkToDoc_2e9be70cd13299dd4a11a5bd739a5a3c,
+  "@/components/admin/HeroImagePositionField#HeroImagePositionField": HeroImagePositionField_7d651f0db8adc90cffdd12064d01fb10,
+  "@/components/admin/CancelOrderButton#CancelOrderButton": CancelOrderButton_0204b7c3ed10e95417c392348e1c0c0d,
   "@/payload/components/MailyEditor#MailyEditor": MailyEditor_d784716e0453ecc29f56cf2c78c8042d,
   "@/payload/components/CampaignSendTestButton#CampaignSendTestButton": CampaignSendTestButton_eb2f7cf31105e5c1d915a09801db0c46,
   "@/payload/components/FireFlowButton#FireFlowButton": FireFlowButton_4a3a78d30a213eb3a4e140253cad644d,
+  "@payloadcms/plugin-stripe/client#LinkToDoc": LinkToDoc_2e9be70cd13299dd4a11a5bd739a5a3c,
   "@/components/admin/TravelStatsView#TravelStatsView": TravelStatsView_15bc81de632ddf8c8fef76135812ebf2,
   "@/components/admin/NavigationVisualEditorButton#NavigationVisualEditorButton": NavigationVisualEditorButton_b9cb51eadd8bf8f36713a101ae714844,
   "@/components/admin/FooterVisualEditorButton#FooterVisualEditorButton": FooterVisualEditorButton_8c719505c9cdba2136f714cc4d646569,
@@ -99,7 +102,6 @@ export const importMap = {
   "@/components/admin/TestimonialsVisualEditorButton#TestimonialsVisualEditorButton": TestimonialsVisualEditorButton_81bf3cd4e881256ecd534cd1725c0801,
   "@/components/admin/AboutVisualEditorButton#AboutVisualEditorButton": AboutVisualEditorButton_b4d3f89837ae7b094a52f32c2c5ef0e9,
   "@/components/admin/HeroImageFocalPointField#HeroImageFocalPointField": HeroImageFocalPointField_8e925f134bbc7de6dcfb1afcd3f516b8,
-  "@/components/admin/HeroImagePositionField#HeroImagePositionField": HeroImagePositionField_3031fa6,
   "@/components/admin/ContactPageVisualEditorButton#ContactPageVisualEditorButton": ContactPageVisualEditorButton_85959b6af4825e994631260bc583c498,
   "@/components/admin/IndividualProgramsPageVisualEditorButton#IndividualProgramsPageVisualEditorButton": IndividualProgramsPageVisualEditorButton_bf8e3ef219ce868290f1612ef311385d,
   "@/components/admin/BlogPageVisualEditorButton#BlogPageVisualEditorButton": BlogPageVisualEditorButton_304e7778f5426776f8891497f0b4a995,

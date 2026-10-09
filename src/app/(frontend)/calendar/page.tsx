@@ -42,6 +42,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const MONTHS_BG = ['Януари', 'Февруари', 'Март', 'Април', 'Май', 'Юни', 'Юли', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември']
 
+// One calendar row per departure. The main start/end date is the initial
+// departure; departureDates rows are additional ones (duplicates of the main
+// date skipped). Past rows are skipped.
+function calendarRows(
+  dates: { startDate?: string; endDate?: string | null }[] | null | undefined,
+  startDate?: string,
+  endDate?: string,
+): { startDate: string; endDate: string | null }[] {
+  const extra = (dates ?? [])
+    .filter((d): d is { startDate: string; endDate?: string | null } => !!d.startDate)
+    .map((d) => ({ startDate: d.startDate, endDate: d.endDate ?? null }))
+    .filter((r) => !hasTravelEnded(r.endDate ?? r.startDate))
+  if (!startDate || hasTravelEnded(endDate ?? startDate)) return extra
+  const main = { startDate, endDate: endDate ?? null }
+  return [main, ...extra.filter((r) => r.startDate !== main.startDate)]
+}
+
 type TripDoc = {
   id: string
   title?: string
@@ -55,6 +72,7 @@ type TripDoc = {
   status?: string
   navSection?: string
   location?: string
+  departureDates?: { startDate?: string; endDate?: string | null }[] | null
   tags?: { tag?: string }[]
   heroImage?: { url?: string; alt?: string } | string
   fitnessRatings?: { label?: string; value?: number }[]
@@ -90,6 +108,7 @@ type DestinationDoc = {
   spotsTotal?: number
   bookingStatus?: string
   type?: string
+  departureDates?: { startDate?: string; endDate?: string | null }[] | null
   tags?: { tag?: string }[]
   heroImage?: { url?: string; alt?: string } | string
   latitude?: number
@@ -120,26 +139,27 @@ const fetchCalendarData = unstable_cache(
   const itemCoords: Record<string, { lat: number; lng: number }> = {}
 
   for (const trip of tripsRes.docs as TripDoc[]) {
-    if (!trip.startDate) continue
-    if (hasTravelEnded(trip.endDate ?? trip.startDate)) trip.status = 'archived'
+    const rows = calendarRows(trip.departureDates, trip.startDate, trip.endDate)
     const heroImg = trip.heroImage && typeof trip.heroImage === 'object' ? trip.heroImage : null
-    items.push({
-      id: trip.id,
-      kind: 'trip',
-      category: trip.navSection === 'bulgaria' ? 'bulgaria' : 'abroad',
-      title: trip.title ?? '',
-      destinationName: trip.location ?? '',
-      destinationSlug: null,
-      imageUrl: mediaUrl(heroImg?.url) ?? null,
-      imageAlt: heroImg?.alt ?? trip.title ?? '',
-      startDate: trip.startDate,
-      endDate: trip.endDate ?? trip.startDate,
-      spotsAvailable: trip.spotsAvailable ?? 0,
-      spotsTotal: trip.spotsTotal ?? 0,
-      status: (trip.status as CalendarItem['status']) ?? 'active',
-      tags: (trip.tags ?? []).map((t) => t.tag ?? '').filter(Boolean),
-      href: trip.slug ? `/trips/${trip.slug}` : '#',
-      difficulty: pickDifficulty(trip.fitnessRatings),
+    rows.forEach((row, i) => {
+      items.push({
+        id: i === 0 ? trip.id : `${trip.id}-${i}`,
+        kind: 'trip',
+        category: trip.navSection === 'bulgaria' ? 'bulgaria' : 'abroad',
+        title: trip.title ?? '',
+        destinationName: trip.location ?? '',
+        destinationSlug: null,
+        imageUrl: mediaUrl(heroImg?.url) ?? null,
+        imageAlt: heroImg?.alt ?? trip.title ?? '',
+        startDate: row.startDate,
+        endDate: row.endDate ?? row.startDate,
+        spotsAvailable: trip.spotsAvailable ?? 0,
+        spotsTotal: trip.spotsTotal ?? 0,
+        status: hasTravelEnded(row.endDate ?? row.startDate) ? 'archived' : ((trip.status as CalendarItem['status']) ?? 'active'),
+        tags: (trip.tags ?? []).map((t) => t.tag ?? '').filter(Boolean),
+        href: trip.slug ? `/trips/${trip.slug}` : '#',
+        difficulty: pickDifficulty(trip.fitnessRatings),
+      })
     })
   }
 
@@ -169,26 +189,28 @@ const fetchCalendarData = unstable_cache(
   }
 
   for (const dest of destinationsRes.docs as DestinationDoc[]) {
-    if (!dest.startDate) continue
+    const rows = calendarRows(dest.departureDates, dest.startDate, dest.endDate)
     const heroImg = dest.heroImage && typeof dest.heroImage === 'object' ? dest.heroImage : null
     const type = dest.type ?? 'abroad'
-    items.push({
-      id: `dest-${dest.id}`,
-      kind: 'destination',
-      category: type === 'bulgaria' ? 'bulgaria' : 'abroad',
-      title: dest.name ?? '',
-      destinationName: dest.name ?? '',
-      destinationSlug: dest.slug ?? null,
-      imageUrl: mediaUrl(heroImg?.url) ?? null,
-      imageAlt: heroImg?.alt ?? dest.name ?? '',
-      startDate: dest.startDate,
-      endDate: dest.endDate ?? dest.startDate,
-      spotsAvailable: dest.spotsAvailable ?? 0,
-      spotsTotal: dest.spotsTotal ?? 0,
-      status: (dest.bookingStatus === 'archived' ? 'archived' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active') as CalendarItem['status'],
-      tags: (dest.tags ?? []).map((t) => (t as unknown as { label?: string }).label ?? '').filter(Boolean),
-      href: dest.slug ? `/destinations/${dest.slug}` : '#',
-      difficulty: pickDifficulty(dest.fitnessRatings),
+    rows.forEach((row, i) => {
+      items.push({
+        id: i === 0 ? `dest-${dest.id}` : `dest-${dest.id}-${i}`,
+        kind: 'destination',
+        category: type === 'bulgaria' ? 'bulgaria' : 'abroad',
+        title: dest.name ?? '',
+        destinationName: dest.name ?? '',
+        destinationSlug: dest.slug ?? null,
+        imageUrl: mediaUrl(heroImg?.url) ?? null,
+        imageAlt: heroImg?.alt ?? dest.name ?? '',
+        startDate: row.startDate,
+        endDate: row.endDate ?? row.startDate,
+        spotsAvailable: dest.spotsAvailable ?? 0,
+        spotsTotal: dest.spotsTotal ?? 0,
+        status: (dest.bookingStatus === 'archived' ? 'archived' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active') as CalendarItem['status'],
+        tags: (dest.tags ?? []).map((t) => (t as unknown as { label?: string }).label ?? '').filter(Boolean),
+        href: dest.slug ? `/destinations/${dest.slug}` : '#',
+        difficulty: pickDifficulty(dest.fitnessRatings),
+      })
     })
     if (dest.latitude && dest.longitude) {
       itemCoords[`dest-${dest.id}`] = { lat: dest.latitude, lng: dest.longitude }

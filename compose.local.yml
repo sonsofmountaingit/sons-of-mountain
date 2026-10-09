@@ -1,0 +1,14 @@
+# Local Docker Desktop run — overrides .env.production service hosts
+services:
+  migrate:
+    image: sons-of-mountains:migrator
+    environment:
+      DATABASE_URI: postgresql://stanchito@host.docker.internal:5432/sonsofmountains
+  app:
+    image: sons-of-mountains:latest
+    environment:
+      DATABASE_URI: postgresql://stanchito@host.docker.internal:5432/sonsofmountains
+      REDIS_URL: redis://redis:6379
+  redis:
+    ports:
+      - "6379:6379"

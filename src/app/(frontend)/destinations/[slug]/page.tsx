@@ -206,6 +206,7 @@ async function DestinationContent({ params }: Props) {
         month={(d.month as string | null) ?? (d.startDate ? new Date(d.startDate as string).toLocaleDateString('bg-BG', { month: 'long' }) : null)}
         startDate={d.startDate as string | null}
         endDate={d.endDate as string | null}
+        departureDates={(d.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         maxParticipants={(d.maxParticipantsPerRegistration as number | null) ?? (d.maxParticipants as number | null)}
         durationDays={durationDays}
         price={(d.price as number | null) ?? 0}
@@ -246,6 +247,7 @@ async function DestinationContent({ params }: Props) {
         weather={weather}
         startDate={d.startDate as string | null}
         endDate={d.endDate as string | null}
+        departureDates={(d.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         tripId={String(destination.id)}
         tripTitle={destination.name}
         itemType="destination"

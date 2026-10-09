@@ -244,7 +244,7 @@ export default function TripsPage() {
     <div className="pt-16 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 min-h-screen">
       <div className="max-w-[1440px] mx-auto">
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-3 sm:mb-4">Пътувания</h1>
-        <p className="text-white/50 mb-8 sm:mb-12 text-base sm:text-lg">Групови пътувания с организиран транспорт и настаняване</p>
+        <p className="text-white/50 mb-8 sm:mb-12 text-base sm:text-lg">Групови пътувания</p>
         <Suspense fallback={null}>
           <TripsContent />
         </Suspense>

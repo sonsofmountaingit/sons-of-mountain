@@ -18,6 +18,7 @@ interface Props {
   depositAmount?: number | null
   startDate?: string | null
   endDate?: string | null
+  departureDates?: { startDate: string; endDate?: string | null }[] | null
   durationDays?: number | null
   month?: string | null
   itemType?: 'trip' | 'program' | 'destination'
@@ -28,13 +29,23 @@ interface Props {
 
 export function BookingDrawer({
   open, onClose, tripId, tripTitle, price, currency,
-  spotsAvailable, depositAmount, startDate, endDate,
+  spotsAvailable, depositAmount, startDate, endDate, departureDates,
   durationDays, month, itemType = 'trip',
   earlyBirdPrice, earlyBirdUntil, earlyBirdSpots,
 }: Props) {
   const { t, language } = useTranslations()
   const locale = language === 'EN' ? 'en-US' : 'bg-BG'
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+  const formatDateShort = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  // Main start/end date is the initial departure; array rows are extra ones.
+  const dates = [
+    ...(startDate ? [{ startDate, endDate: endDate ?? null }] : []),
+    ...(departureDates ?? []).filter((d) => d.startDate && d.startDate !== startDate),
+  ]
+  const [dateIdx, setDateIdx] = useState(0)
+  const selectedDate = dates.length ? dates[Math.min(dateIdx, dates.length - 1)] : null
+  const effStart = selectedDate?.startDate ?? startDate
+  const effEnd = selectedDate ? (selectedDate.endDate ?? selectedDate.startDate) : endDate
   const isEarlyBird = !!(
     earlyBirdPrice &&
     earlyBirdUntil &&
@@ -88,6 +99,8 @@ export function BookingDrawer({
       destinationId: itemType === 'destination' ? tripId : undefined,
       spotsAvailable: spotsAvailable ?? undefined,
       depositAmount: depositAmount ?? undefined,
+      startDate: effStart ?? undefined,
+      endDate: effEnd ?? undefined,
     })
     gtagEvent('add_to_cart', {
       currency,
@@ -132,18 +145,41 @@ export function BookingDrawer({
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
 
+          {/* Date picker — shown when the admin set more than one departure date */}
+          {dates.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {dates.map((d, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setDateIdx(i)}
+                  aria-pressed={i === dateIdx}
+                  className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${
+                    i === (dateIdx < dates.length ? dateIdx : 0)
+                      ? 'border-orange-700 bg-orange-50 text-orange-700'
+                      : 'border-neutral-200 text-black hover:border-neutral-400'
+                  }`}
+                >
+                  {d.endDate && d.endDate !== d.startDate
+                    ? `${formatDateShort(d.startDate)} – ${formatDateShort(d.endDate)}`
+                    : formatDateShort(d.startDate)}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Trip summary */}
           <div className="bg-neutral-50 rounded-lg p-3 sm:p-4 flex flex-col gap-1.5 sm:gap-2 text-xs sm:text-sm">
             <p className="font-black text-sm sm:text-base text-black uppercase tracking-tight mb-1">{tripTitle}</p>
-            {(startDate || month) && (
+            {(effStart || month) && (
               <div className="flex items-center gap-2 text-black">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                 </svg>
                 <span>
-                  {startDate && endDate
-                    ? `${formatDate(startDate)} – ${formatDate(endDate)}`
-                    : startDate ? formatDate(startDate) : month}
+                  {effStart && effEnd
+                    ? `${formatDate(effStart)} – ${formatDate(effEnd)}`
+                    : effStart ? formatDate(effStart) : month}
                 </span>
               </div>
             )}

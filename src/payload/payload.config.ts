@@ -240,6 +240,10 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
+    // Schema is managed by migrations (npm run migrate). Dev push re-flags
+    // migration-created columns every start and generates invalid SQL like
+    // ALTER COLUMN "id" SET DATA TYPE serial (serial is not a real type).
+    push: false,
     pool: {
       connectionString: process.env.DATABASE_URI ?? '',
       max: 8,

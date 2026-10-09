@@ -32,6 +32,7 @@ interface Props {
   location?: string | null
   startDate?: string | null
   endDate?: string | null
+  departureDates?: { startDate: string; endDate?: string | null }[] | null
   tripId?: string
   tripTitle?: string
   price?: number
@@ -110,7 +111,7 @@ export function HeroSection({
   avgRating, reviewCount, weather, location, startDate, endDate,
   tripId, tripTitle, price = 0, currency = 'EUR',
   depositAmount, durationDays, month, itemType = 'trip', archived = false,
-  earlyBirdPrice, earlyBirdUntil, earlyBirdSpots, tags,
+  earlyBirdPrice, earlyBirdUntil, earlyBirdSpots, tags, departureDates,
 }: Props) {
   const thumbs = heroGallery?.filter(g => g.url).slice(0, 5) ?? []
   const [activeImage, setActiveImage] = useState<string | null>(null)
@@ -395,6 +396,7 @@ export function HeroSection({
         depositAmount={depositAmount}
         startDate={startDate}
         endDate={endDate}
+        departureDates={departureDates}
         durationDays={durationDays}
         month={month}
         itemType={itemType}

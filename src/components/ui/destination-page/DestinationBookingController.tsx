@@ -8,6 +8,7 @@ interface Props {
   month?: string | null
   startDate?: string | null
   endDate?: string | null
+  departureDates?: { startDate: string; endDate?: string | null }[] | null
   maxParticipants?: number | null
   durationDays?: number | null
   price: number
@@ -51,6 +52,7 @@ export function DestinationBookingController(props: Props) {
         depositAmount={props.depositAmount}
         startDate={props.startDate}
         endDate={props.endDate}
+        departureDates={props.departureDates}
         durationDays={props.durationDays}
         month={props.month}
         itemType={props.itemType}
