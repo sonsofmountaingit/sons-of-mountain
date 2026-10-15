@@ -45,14 +45,6 @@ function getSeasonLabel(t: Translations, season: SeasonKey): string {
     fall: t.destination_page.season_fall,
   }[season]
 }
-function getSeasonStartLabel(t: Translations, key: 'winter' | 'spring' | 'summer' | 'fall'): string {
-  return {
-    spring: t.destination_page.season_start_spring,
-    summer: t.destination_page.season_start_summer,
-    fall: t.destination_page.season_start_fall,
-    winter: t.destination_page.season_start_winter,
-  }[key]
-}
 const SEASON_COLORS: Record<string, string> = {
   winter: 'text-blue-500',
   spring: 'text-green-600',
@@ -163,7 +155,7 @@ function CompareDrawer({ items, onClose }: { items: CalendarItem[]; onClose: () 
 }
 
 // Season banner with GSAP entrance
-function SeasonBanner({ season, startLabel, year, colorClass }: { season: string; startLabel: string; year: number; colorClass: string }) {
+function SeasonBanner({ season, year, colorClass }: { season: string; year: number; colorClass: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!ref.current) return
@@ -185,7 +177,7 @@ function SeasonBanner({ season, startLabel, year, colorClass }: { season: string
   }, [])
   return (
     <div ref={ref} className={`text-[9px] tracking-[0.35em] font-semibold mb-5 ${colorClass}`}>
-      — {season} {year} · {startLabel} —
+      — {season} {year} —
     </div>
   )
 }
@@ -787,7 +779,6 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
               <section key={`${seasonKey}-${seasonGroups[0].year}`}>
                 <SeasonBanner
                   season={getSeasonLabel(t, seasonKey)}
-                  startLabel={getSeasonStartLabel(t, seasonKey)}
                   year={seasonGroups[0].year}
                   colorClass={SEASON_COLORS[seasonKey] ?? 'text-zinc-400'}
                 />

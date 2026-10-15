@@ -195,9 +195,9 @@ export function ItinerarySection({ itinerary, minParticipants, cancellationNotic
 
           <div className="px-12 py-8 border-t border-black/8">
             {minParticipantsNotice && (
-              <p className="text-[10px] text-black/40 leading-relaxed max-w-lg mb-4 whitespace-pre-line">{minParticipantsNotice}</p>
+              <p className="text-[10px] text-black/40 leading-relaxed mb-4 whitespace-pre-line">{minParticipantsNotice}</p>
             )}
-            <p className="text-[10px] text-black/20 leading-relaxed max-w-lg">
+            <p className="text-[10px] text-black/20 leading-relaxed">
               {t.destination_page.itinerary_disclaimer}
             </p>
           </div>
