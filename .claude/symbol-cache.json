@@ -4372,7 +4372,7 @@
     "types": [],
     "imports": [
       "next",
-      "next/font/google",
+      "@/fonts",
       "react",
       "next/headers",
       "@/lib/language-context",
@@ -4383,7 +4383,7 @@
       "@/components/analytics/CookieConsentBanner",
       "sonner"
     ],
-    "lines": 86,
+    "lines": 68,
     "group": "frontend"
   },
   "src/app/(frontend)/vouchers/[code]/page.tsx": {
@@ -4939,10 +4939,10 @@
       "@payload-config",
       "@payloadcms/next/layouts",
       "react",
-      "next/font/google",
+      "@/fonts",
       "./admin/importMap"
     ],
-    "lines": 45,
+    "lines": 36,
     "group": "payload-app"
   },
   "src/app/(payload)/api/[...slug]/route.ts": {
@@ -9994,6 +9994,18 @@
     ],
     "lines": 39,
     "group": "lib"
+  },
+  "src/fonts/index.ts": {
+    "exports": [
+      "spaceGrotesk",
+      "dancingScript"
+    ],
+    "types": [],
+    "imports": [
+      "next/font/local"
+    ],
+    "lines": 18,
+    "group": "other"
   },
   "src/puck/customFields.tsx": {
     "exports": [

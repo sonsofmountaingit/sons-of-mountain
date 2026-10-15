@@ -4219,6 +4219,12 @@
       "size": 8
     },
     {
+      "id": "src/fonts/index.ts",
+      "label": "fonts/index.ts",
+      "group": "other",
+      "size": 8
+    },
+    {
       "id": "src/puck/customFields.tsx",
       "label": "puck/customFields.tsx",
       "group": "other",
@@ -6426,6 +6432,10 @@
     },
     {
       "source": "src/app/(frontend)/layout.tsx",
+      "target": "src/fonts/index.ts"
+    },
+    {
+      "source": "src/app/(frontend)/layout.tsx",
       "target": "src/lib/language-context.tsx"
     },
     {
@@ -6943,6 +6953,10 @@
     {
       "source": "src/app/(payload)/layout.tsx",
       "target": "src/payload/payload.config.ts"
+    },
+    {
+      "source": "src/app/(payload)/layout.tsx",
+      "target": "src/fonts/index.ts"
     },
     {
       "source": "src/app/(payload)/layout.tsx",
@@ -9589,6 +9603,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-10-09T11:35:21.999Z",
-  "fileCount": 717
+  "builtAt": "2026-10-09T12:55:08.354Z",
+  "fileCount": 718
 }

@@ -19,6 +19,7 @@ import { unstable_cache } from 'next/cache'
 import { CalendarHeroBlock } from '@/components/blocks/calendar/CalendarHeroBlock'
 import { buildStaticMetadata } from '@/lib/metadata'
 import { hasTravelEnded } from '@/lib/travel-status'
+import { getSeasonForDate } from '@/lib/seasons'
 
 export const dynamic = 'force-dynamic'
 
@@ -219,10 +220,13 @@ const fetchCalendarData = unstable_cache(
 
   items.sort((a, b) => a.startDate.localeCompare(b.startDate))
 
+  // A month can span a season boundary (e.g. March 1–19 is winter, March 20+
+  // is spring), so the group key includes the season derived from each item's
+  // exact start date.
   const byMonth = new Map<string, CalendarItem[]>()
   for (const item of items) {
     const d = new Date(item.startDate)
-    const key = `${d.getFullYear()}-${d.getMonth()}`
+    const key = `${d.getFullYear()}-${d.getMonth()}-${getSeasonForDate(item.startDate)}`
     if (!byMonth.has(key)) byMonth.set(key, [])
     byMonth.get(key)!.push(item)
   }
@@ -230,7 +234,7 @@ const fetchCalendarData = unstable_cache(
   const groups: MonthGroup[] = []
   for (const [key, monthItems] of byMonth) {
     const [yr, mo] = key.split('-').map(Number)
-    groups.push({ year: yr, month: mo, label: `${MONTHS_BG[mo]} ${yr}`, items: monthItems })
+    groups.push({ year: yr, month: mo, seasonKey: getSeasonForDate(monthItems[0].startDate), label: `${MONTHS_BG[mo]} ${yr}`, items: monthItems })
   }
 
   const firstImage = items[0]?.imageUrl ?? null

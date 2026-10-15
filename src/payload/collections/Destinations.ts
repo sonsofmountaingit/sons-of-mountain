@@ -108,6 +108,18 @@ export const Destinations: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'minParticipants',
+      type: 'number',
+      min: 0,
+      admin: { position: 'sidebar', description: 'Минимален брой записани участници за провеждане (празно = не се показва на сайта)' },
+    },
+    {
+      name: 'cancellationNoticeDays',
+      type: 'number',
+      min: 0,
+      admin: { position: 'sidebar', description: 'Дни преди началото, за които участниците се уведомяват при несъбрана група' },
+    },
+    {
       name: 'priceIncludes',
       type: 'textarea',
       admin: { description: 'Short subtitle under price, e.g. "Включва самолетни билети, всички нощувки..."' },

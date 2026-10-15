@@ -6,6 +6,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { CalendarTripCard, type CalendarItem } from './CalendarTripCard'
 import { useTranslations } from '@/lib/use-translations'
 import type { Translations } from '@/lib/translations'
+import type { SeasonKey } from '@/lib/seasons'
 
 const CalendarMap = lazy(() => import('./CalendarMap').then((m) => ({ default: m.CalendarMap })))
 
@@ -13,6 +14,7 @@ export type MonthGroup = {
   year: number
   month: number
   label: string
+  seasonKey: SeasonKey
   items: CalendarItem[]
 }
 
@@ -35,19 +37,20 @@ function getDifficultyLabels(t: Translations): Record<number, string> {
   }
 }
 
-const SEASON_KEY: Record<number, 'winter' | 'spring' | 'summer' | 'fall'> = {
-  0: 'winter', 1: 'winter', 11: 'winter',
-  2: 'spring', 3: 'spring', 4: 'spring',
-  5: 'summer', 6: 'summer', 7: 'summer',
-  8: 'fall', 9: 'fall', 10: 'fall',
-}
-function getSeasonLabel(t: Translations, month: number): string {
-  const key = SEASON_KEY[month]
+function getSeasonLabel(t: Translations, season: SeasonKey): string {
   return {
     winter: t.destination_page.season_winter,
     spring: t.destination_page.season_spring,
     summer: t.destination_page.season_summer,
     fall: t.destination_page.season_fall,
+  }[season]
+}
+function getSeasonStartLabel(t: Translations, key: 'winter' | 'spring' | 'summer' | 'fall'): string {
+  return {
+    spring: t.destination_page.season_start_spring,
+    summer: t.destination_page.season_start_summer,
+    fall: t.destination_page.season_start_fall,
+    winter: t.destination_page.season_start_winter,
   }[key]
 }
 const SEASON_COLORS: Record<string, string> = {
@@ -160,7 +163,7 @@ function CompareDrawer({ items, onClose }: { items: CalendarItem[]; onClose: () 
 }
 
 // Season banner with GSAP entrance
-function SeasonBanner({ season, year, colorClass }: { season: string; year: number; colorClass: string }) {
+function SeasonBanner({ season, startLabel, year, colorClass }: { season: string; startLabel: string; year: number; colorClass: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!ref.current) return
@@ -182,7 +185,7 @@ function SeasonBanner({ season, year, colorClass }: { season: string; year: numb
   }, [])
   return (
     <div ref={ref} className={`text-[9px] tracking-[0.35em] font-semibold mb-5 ${colorClass}`}>
-      — {season} {year} —
+      — {season} {year} · {startLabel} —
     </div>
   )
 }
@@ -552,7 +555,7 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     const sections: SeasonSection[] = []
 
     for (const group of filteredGroups) {
-      const seasonKey = SEASON_KEY[group.month]
+      const seasonKey = group.seasonKey
       const section = sections[sections.length - 1]
       if (section?.seasonKey === seasonKey) section.groups.push(group)
       else sections.push({ seasonKey, groups: [group] })
@@ -783,7 +786,8 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
             {seasonSections.map(({ groups: seasonGroups, seasonKey }) => (
               <section key={`${seasonKey}-${seasonGroups[0].year}`}>
                 <SeasonBanner
-                  season={getSeasonLabel(t, seasonGroups[0].month)}
+                  season={getSeasonLabel(t, seasonKey)}
+                  startLabel={getSeasonStartLabel(t, seasonKey)}
                   year={seasonGroups[0].year}
                   colorClass={SEASON_COLORS[seasonKey] ?? 'text-zinc-400'}
                 />

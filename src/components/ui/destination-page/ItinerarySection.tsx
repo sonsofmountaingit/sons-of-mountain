@@ -33,6 +33,8 @@ export interface ItineraryDay {
 
 interface Props {
   itinerary: ItineraryDay[]
+  minParticipants?: number | null
+  cancellationNoticeDays?: number | null
 }
 
 function getStatItems(t: Translations) {
@@ -78,8 +80,13 @@ export function DayContentBlock({ day }: { day: ItineraryDay }) {
   )
 }
 
-export function ItinerarySection({ itinerary }: Props) {
+export function ItinerarySection({ itinerary, minParticipants, cancellationNoticeDays }: Props) {
   const { t } = useTranslations()
+  const minParticipantsNotice = minParticipants != null && minParticipants > 0 && cancellationNoticeDays != null
+    ? t.destination_page.itinerary_min_participants_notice
+        .replace('{min}', String(minParticipants))
+        .replace('{days}', String(cancellationNoticeDays))
+    : null
   const imagesColRef = useRef<HTMLDivElement>(null)
   const contentColRef = useRef<HTMLDivElement>(null)
   const navColRef = useRef<HTMLDivElement>(null)
@@ -116,6 +123,9 @@ export function ItinerarySection({ itinerary }: Props) {
         <p className="text-[10px] font-bold tracking-[0.25em] text-black/30 uppercase mb-1">{t.destination_page.itinerary_detailed}</p>
         <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 tracking-tight">{t.destination_page.itinerary_program}</h2>
         <ItineraryAccordion itinerary={itinerary} />
+        {minParticipantsNotice && (
+          <p className="text-[10px] text-black/40 mt-8 leading-relaxed whitespace-pre-line">{minParticipantsNotice}</p>
+        )}
         <p className="text-[9px] sm:text-[10px] text-black/25 mt-8 sm:mt-10 leading-relaxed">
           {t.destination_page.itinerary_disclaimer}
         </p>
@@ -184,6 +194,9 @@ export function ItinerarySection({ itinerary }: Props) {
           ))}
 
           <div className="px-12 py-8 border-t border-black/8">
+            {minParticipantsNotice && (
+              <p className="text-[10px] text-black/40 leading-relaxed max-w-lg mb-4 whitespace-pre-line">{minParticipantsNotice}</p>
+            )}
             <p className="text-[10px] text-black/20 leading-relaxed max-w-lg">
               {t.destination_page.itinerary_disclaimer}
             </p>

@@ -53,6 +53,7 @@ import * as migration_20260921_hero_image_positions from './20260921_hero_image_
 import * as migration_20260921b_hero_image_positions_versions from './20260921b_hero_image_positions_versions'
 import * as migration_20260923_campaign_resend_message_ids from './20260923_campaign_resend_message_ids'
 import * as migration_20260924_departure_dates from './20260924_departure_dates'
+import * as migration_20261015_min_participants from './20261015_min_participants'
 
 export const migrations = [
   {
@@ -329,5 +330,10 @@ export const migrations = [
     up: migration_20260924_departure_dates.up,
     down: migration_20260924_departure_dates.down,
     name: '20260924_departure_dates',
+  },
+  {
+    up: migration_20261015_min_participants.up,
+    down: migration_20261015_min_participants.down,
+    name: '20261015_min_participants',
   },
 ]

@@ -299,7 +299,7 @@ async function DestinationContent({ params }: Props) {
         travelImageAlt={travelImage?.alt}
       />
 
-      <ItinerarySection itinerary={itinerary ?? []} />
+      <ItinerarySection itinerary={itinerary ?? []} minParticipants={(d.minParticipants as number | null)} cancellationNoticeDays={(d.cancellationNoticeDays as number | null)} />
       <section className="bg-black text-white py-10 sm:py-20">
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 divide-white/10">
           <EquipmentSection items={(equipmentList ?? []).map(e => e.item)} fullWidth={!(readinessChecklist ?? []).length} />
@@ -326,6 +326,7 @@ async function DestinationContent({ params }: Props) {
         priceIncludes={d.priceIncludes as string | null}
         communityPhotos={communityPhotos}
         registeredCustomerCount={registeredCustomerCount}
+        minParticipants={(d.minParticipants as number | null)}
         earlyBirdPrice={d.earlyBirdPrice as number | null}
         earlyBirdUntil={d.earlyBirdUntil as string | null}
         earlyBirdSpots={(d.earlyBirdSpotsRemaining ?? d.earlyBirdSpots) as number | null}
