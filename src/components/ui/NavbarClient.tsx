@@ -97,7 +97,10 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
 
   useEffect(() => {
     function measure() {
-      if (headerRef.current) setNavHeight(headerRef.current.getBoundingClientRect().height + (scrolled ? 0 : 8))
+      // rAF: reading layout right after React's commit (which writes styles) forces a sync reflow
+      requestAnimationFrame(() => {
+        if (headerRef.current) setNavHeight(headerRef.current.getBoundingClientRect().height + (scrolled ? 0 : 8))
+      })
     }
     measure()
     window.addEventListener('resize', measure)
