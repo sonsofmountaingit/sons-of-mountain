@@ -63,7 +63,7 @@ function Counter({ target, label }: { target: string; label: string }) {
       }}>
         {display}
       </span>
-      <span style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)' }}>
+      <span style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>
         {label}
       </span>
     </div>

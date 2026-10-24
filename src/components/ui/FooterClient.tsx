@@ -93,7 +93,7 @@ export function FooterClient({
 
           {/* Column 1: Travel links */}
           <div data-reveal>
-            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
+            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
               {travelSectionHeading}
             </p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -101,7 +101,7 @@ export function FooterClient({
                 <li key={i} data-reveal>
                   <FooterShakingLink href={link.href} style={{ textDecoration: 'none', display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
                     <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#ffffff' }}>{link.name}</span>
-                    {link.month && <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.35)' }}>{link.month}</span>}
+                    {link.month && <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.55)' }}>{link.month}</span>}
                   </FooterShakingLink>
                 </li>
               ))}
@@ -110,7 +110,7 @@ export function FooterClient({
 
           {/* Column 2: Navigation */}
           <div data-reveal>
-            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
+            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
               {navSectionHeading}
             </p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -126,10 +126,10 @@ export function FooterClient({
 
           {/* Column 3: Follow / Social */}
           <div data-reveal>
-            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
+            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
               {followHeading}
             </p>
-            <p style={{ fontSize: '0.825rem', color: 'rgba(255,255,255,0.45)', margin: '0 0 1.25rem 0', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.825rem', color: 'rgba(255,255,255,0.55)', margin: '0 0 1.25rem 0', lineHeight: 1.6 }}>
               {followSubtext}
             </p>
             <FooterSocialCounter
@@ -144,10 +144,10 @@ export function FooterClient({
 
           {/* Column 4: Subscribe + description */}
           <div className="footer-desc-col" data-reveal>
-            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
+            <p style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', margin: '0 0 1.25rem 0' }}>
               {subscribeHeading}
             </p>
-            <p style={{ fontSize: '0.825rem', color: 'rgba(255,255,255,0.45)', margin: '0 0 1.25rem 0', lineHeight: 1.7 }}>
+            <p style={{ fontSize: '0.825rem', color: 'rgba(255,255,255,0.55)', margin: '0 0 1.25rem 0', lineHeight: 1.7 }}>
               {subscribeSubtext}
             </p>
             <FooterForm
@@ -186,22 +186,22 @@ export function FooterClient({
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
             <FooterLogo logoUrl={logoUrl} logoColoredUrl={logoColoredUrl} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-              <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>{copyright}</p>
-              <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{licenseText}</p>
-              <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{insuranceText}</p>
+              <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.55)', margin: 0 }}>{copyright}</p>
+              <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>{licenseText}</p>
+              <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>{insuranceText}</p>
             </div>
           </div>
 
           <div className="footer-bottom-right" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.4rem' }}>
             <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <Link href={termsUrl} style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>
+              <Link href={termsUrl} style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.55)', textDecoration: 'none' }}>
                 {t.footer.terms}
               </Link>
-              <Link href={privacyUrl} style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>
+              <Link href={privacyUrl} style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.55)', textDecoration: 'none' }}>
                 {t.footer.privacy}
               </Link>
             </div>
-            <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+            <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>
               {creditPrefix}{' '}
               <ShakingCredit name={creditName} href={creditUrl} />
             </p>
