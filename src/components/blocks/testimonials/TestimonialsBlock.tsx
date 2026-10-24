@@ -104,7 +104,6 @@ function SignatureName({ name, instagramHandle }: { name: string; instagramHandl
 
   return (
     <>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap');`}</style>
       {instagramHandle ? (
         <a
           href={`https://instagram.com/${instagramHandle.replace(/^@/, '')}`}
