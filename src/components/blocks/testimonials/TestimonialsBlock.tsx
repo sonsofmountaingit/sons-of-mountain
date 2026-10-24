@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
+import Image from 'next/image'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLanguage } from '@/lib/language-context'
 import { getDefaultStrings } from '@/lib/get-default-strings'
 import { useTranslations } from '@/lib/use-translations'
+import { mediaUrl } from '@/lib/media-url'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -35,13 +37,12 @@ function Avatar({ t, size = 52 }: { t: Testimonial; size?: number }) {
 
   if (t.avatar?.url) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={t.avatar.url}
+      <Image
+        src={mediaUrl(t.avatar.url)!}
         alt={t.authorName}
+        width={size}
+        height={size}
         style={{
-          width: size,
-          height: size,
           borderRadius: '50%',
           objectFit: 'cover',
           flexShrink: 0,
@@ -311,11 +312,12 @@ function Card({ t, onReadMore }: { t: Testimonial; onReadMore: (t: Testimonial) 
           marginBottom: '1rem',
           flexShrink: 0,
         }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={t.cardImage.url}
+          <Image
+            src={mediaUrl(t.cardImage.url)!}
             alt={t.cardImage.alt ?? ''}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            fill
+            sizes="280px"
+            className="object-cover"
           />
           <div style={{
             position: 'absolute',
