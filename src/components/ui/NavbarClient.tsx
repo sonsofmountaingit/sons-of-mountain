@@ -141,12 +141,12 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
             <button
               data-megamenu-trigger
               onClick={() => { setMegaOpen((v) => !v); setSearchOpen(false); setLangOpen(false) }}
-              className={`text-sm font-medium tracking-wider transition-colors duration-200 ${megaOpen ? 'text-white' : textBase}`}
+              className={`inline-block py-0.5 text-sm font-medium tracking-wider transition-colors duration-200 ${megaOpen ? 'text-white' : textBase}`}
             >
               {t.nav.programs}
             </button>
             {translatedLinksLeft.map((link, i) => (
-              <Link key={`left-${i}`} href={link.href} className={`text-sm font-medium tracking-wider transition-colors duration-200 ${textBase}`}>
+              <Link key={`left-${i}`} href={link.href} className={`inline-block py-0.5 text-sm font-medium tracking-wider transition-colors duration-200 ${textBase}`}>
                 {link.label}
               </Link>
             ))}
@@ -156,7 +156,7 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
 
           <div className="hidden lg:flex items-center gap-4 flex-1 justify-end">
             {translatedLinksRight.map((link, i) => (
-              <Link key={`right-${i}`} href={link.href} className={`text-sm font-medium tracking-wider transition-colors duration-200 ${textBase}`}>
+              <Link key={`right-${i}`} href={link.href} className={`inline-block py-0.5 text-sm font-medium tracking-wider transition-colors duration-200 ${textBase}`}>
                 {link.label}
               </Link>
             ))}
@@ -205,7 +205,7 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
             <div className={`flex items-center gap-2.5 pl-3 border-l ${isLightPage && !scrolled ? 'border-zinc-200' : 'border-white/20'}`}>
               <button
                 onClick={() => setCartOpen(true)}
-                className={`relative transition-colors ${isLightPage && !scrolled ? 'text-zinc-500 hover:text-zinc-900' : 'text-white/70 hover:text-white'}`}
+                className={`relative p-1 transition-colors ${isLightPage && !scrolled ? 'text-zinc-500 hover:text-zinc-900' : 'text-white/70 hover:text-white'}`}
                 aria-label={t.navbar.cart}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -223,7 +223,7 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
               <div data-panel="search">
                 <button
                   onClick={() => { setSearchOpen((v) => !v); setLangOpen(false) }}
-                  className={['transition-colors', searchOpen ? (isLightPage && !scrolled ? 'text-zinc-900' : 'text-white') : (isLightPage && !scrolled ? 'text-zinc-500 hover:text-zinc-900' : 'text-white/70 hover:text-white')].join(' ')}
+                  className={['p-1 transition-colors', searchOpen ? (isLightPage && !scrolled ? 'text-zinc-900' : 'text-white') : (isLightPage && !scrolled ? 'text-zinc-500 hover:text-zinc-900' : 'text-white/70 hover:text-white')].join(' ')}
                   aria-label={t.navbar.search}
                 >
                   <AnimatePresence mode="wait" initial={false}>
