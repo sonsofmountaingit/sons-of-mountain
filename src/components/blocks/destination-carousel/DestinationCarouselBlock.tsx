@@ -78,7 +78,7 @@ function DestCard({
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 p-3">
-        <h3 className="text-sm font-bold text-white leading-tight">{dest.name}</h3>
+        <h2 className="text-sm font-bold text-white leading-tight">{dest.name}</h2>
         {dest.month && <p className="text-xs text-white/60 lowercase mt-0.5">{dest.month}</p>}
         <div className="flex items-center justify-between mt-2 gap-2">
           {dest.price != null && (
@@ -192,6 +192,7 @@ export function DestinationCarouselBlock({
               <button
                 key={i}
                 onClick={() => handleSelect(i)}
+                aria-label={destinations[i]?.name || `${i + 1}`}
                 className={`rounded-full transition-all duration-300 focus:outline-none ${
                   i === activeIndex ? 'w-1.5 h-8 bg-white' : 'w-1.5 h-1.5 bg-white/35 hover:bg-white/60'
                 }`}
@@ -207,6 +208,7 @@ export function DestinationCarouselBlock({
               <button
                 key={i}
                 onClick={() => handleSelect(i)}
+                aria-label={destinations[i]?.name || `${i + 1}`}
                 className={`rounded-full transition-all duration-300 focus:outline-none ${
                   i === activeIndex ? 'w-8 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/35'
                 }`}
@@ -227,7 +229,7 @@ export function DestinationCarouselBlock({
             .dc-intro-cards > div { padding: 0 1.25rem !important; }
             .dc-intro-card { width: 150px !important; aspect-ratio: 9/15 !important; }
             .dc-intro-card.dc-intro-card--active { width: 178px !important; }
-            .dc-intro-card h3 { font-size: 0.8rem !important; }
+            .dc-intro-card h2 { font-size: 0.8rem !important; }
             .dc-intro-section { min-height: 0 !important; height: auto !important; padding-top: 140px !important; padding-bottom: 2.5rem !important; }
             .dc-intro-section .dc-text-panel { position: relative !important; top: auto !important; padding-top: 0 !important; }
           }
@@ -312,6 +314,7 @@ export function DestinationCarouselBlock({
                     <button
                       key={i}
                       onClick={() => handleSelect(i)}
+                      aria-label={destinations[i]?.name || `${i + 1}`}
                       className="w-1.5 h-1.5 rounded-full bg-white/35"
                     />
                   ))}
