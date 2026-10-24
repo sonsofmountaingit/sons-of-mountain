@@ -11,7 +11,7 @@ export async function GoogleAnalytics() {
 
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="afterInteractive" />
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="lazyOnload" />
       <Script id="ga-init" strategy="beforeInteractive">
         {`
           window.dataLayer = window.dataLayer || [];

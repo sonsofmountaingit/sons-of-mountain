@@ -1,7 +1,6 @@
 'use client'
 
 import type { Config } from '@puckeditor/core'
-import { Slot } from '@puckeditor/core'
 
 import { HeroBlockRenderer } from '@/components/blocks/HeroBlockRenderer'
 import { TextBlockRenderer } from '@/components/blocks/TextBlockRenderer'
