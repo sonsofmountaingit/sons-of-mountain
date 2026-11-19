@@ -56,6 +56,7 @@ export type VideoCard = {
   posterUrl: string | null
   earlyBirdPrice: number | null
   earlyBirdUntil: string | null
+  earlyBirdSpotsRemaining: number | null
 }
 
 interface TripPriceData {
@@ -67,6 +68,7 @@ interface TripPriceData {
   endDate: string | null
   earlyBirdPrice: number | null
   earlyBirdUntil: string | null
+  earlyBirdSpotsRemaining: number | null
 }
 
 const getData = unstable_cache(
@@ -100,6 +102,7 @@ const getData = unstable_cache(
           endDate: (record.endDate as string | null) ?? null,
           earlyBirdPrice: (record.earlyBirdPrice as number | null) ?? null,
           earlyBirdUntil: (record.earlyBirdUntil as string | null) ?? null,
+          earlyBirdSpotsRemaining: (record.earlyBirdSpotsRemaining as number | null) ?? null,
         }
       }))
 
@@ -155,6 +158,7 @@ export async function WhyTravelWithUs() {
         posterUrl: c.poster?.url ? mediaUrl(c.poster.url) : null,
         earlyBirdPrice: trip?.earlyBirdPrice ?? null,
         earlyBirdUntil: trip?.earlyBirdUntil ?? null,
+        earlyBirdSpotsRemaining: trip?.earlyBirdSpotsRemaining ?? null,
       }
     })
 

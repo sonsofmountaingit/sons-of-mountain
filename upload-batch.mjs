@@ -27,9 +27,39 @@ fs.mkdirSync(PROGRESS_DIR, { recursive: true })
 // sourceDirs: list of folders to pull images from (supports multiple, e.g. subfolders).
 const JOBS = [
   {
-    title: 'Мраморното било 1.08',
-    slug: 'mramornoto-bilo-1-08',
-    sourceDirs: [path.join(DOWNLOADS, 'Мраморното било 1.08')],
+    title: 'Синаница 12-13.09.2026',
+    slug: 'sinanitsa-12-13-09-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Синаница 12-13.09.2026')],
+  },
+  {
+    title: 'Синаница 12-13.09.2026 — Едуард Венев',
+    slug: 'sinanitsa-12-13-09-2026-eduard-venev',
+    sourceDirs: [path.join(DOWNLOADS, 'Синаница 12-13.09.2026-Фотограф- Едуард Венев')],
+  },
+  {
+    title: 'Есенния Балкан 24-25.10.2026',
+    slug: 'esenniya-balkan-24-25-10-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Есенния Балкан 24-25.10.2026')],
+  },
+  {
+    title: 'Есенния Балкан 24-25.10.2026 — Едуард Венев',
+    slug: 'esenniya-balkan-24-25-10-2026-eduard-venev',
+    sourceDirs: [path.join(DOWNLOADS, 'Есенния Балкан 24-25.10.2026-Фотограф- Едуард Венев')],
+  },
+  {
+    title: 'Есенния Балкан 24-25.10.2026 — Радина Петрова',
+    slug: 'esenniya-balkan-24-25-10-2026-radina-petrova',
+    sourceDirs: [path.join(DOWNLOADS, 'Есенния Балкан 24-25.10.2026-Фотограф- Радина Петрова')],
+  },
+  {
+    title: 'Мечи върхове 10-11.10.2026',
+    slug: 'mechi-varhove-10-11-10-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Мечи върхове 10-11.10.2026')],
+  },
+  {
+    title: 'Полежан 26-27.09.2026',
+    slug: 'polezhan-26-27-09-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Полежан 26-27.09.2026')],
   },
 ]
 
