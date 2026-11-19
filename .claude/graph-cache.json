@@ -91,6 +91,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20261015_min_participants.ts",
+      "label": "migrations/20261015_min_participants.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260714c_seo_meta_keywords_versions_tables.ts",
       "label": "migrations/20260714c_seo_meta_keywords_versions_tables.ts",
       "group": "other",
@@ -4045,6 +4051,12 @@
       "size": 6
     },
     {
+      "id": "src/lib/seasons.ts",
+      "label": "lib/seasons.ts",
+      "group": "lib",
+      "size": 8
+    },
+    {
       "id": "src/lib/lexical-internal-link.ts",
       "label": "lib/lexical-internal-link.ts",
       "group": "lib",
@@ -4529,6 +4541,10 @@
     {
       "source": "src/migrations/index.ts",
       "target": "src/migrations/20260924_departure_dates.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261015_min_participants.ts"
     },
     {
       "source": "src/seed/gallery.ts",
@@ -5697,6 +5713,10 @@
     {
       "source": "src/app/(frontend)/calendar/page.tsx",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/app/(frontend)/calendar/page.tsx",
+      "target": "src/lib/seasons.ts"
     },
     {
       "source": "src/app/(frontend)/destinations/page.tsx",
@@ -7703,6 +7723,10 @@
       "target": "src/lib/use-translations.ts"
     },
     {
+      "source": "src/components/blocks/testimonials/TestimonialsBlock.tsx",
+      "target": "src/lib/media-url.ts"
+    },
+    {
       "source": "src/components/blocks/EmbedBlockRenderer.tsx",
       "target": "src/puck/BlockWrapper.tsx"
     },
@@ -8573,6 +8597,10 @@
     {
       "source": "src/components/ui/CalendarGrid.tsx",
       "target": "src/lib/translations.ts"
+    },
+    {
+      "source": "src/components/ui/CalendarGrid.tsx",
+      "target": "src/lib/seasons.ts"
     },
     {
       "source": "src/components/ui/CalendarGrid.tsx",
@@ -9603,6 +9631,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-10-09T12:55:08.354Z",
-  "fileCount": 718
+  "builtAt": "2026-11-19T08:26:41.024Z",
+  "fileCount": 720
 }

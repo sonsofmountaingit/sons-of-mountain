@@ -179,6 +179,18 @@
     "lines": 26,
     "group": "other"
   },
+  "src/migrations/20261015_min_participants.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 30,
+    "group": "other"
+  },
   "src/migrations/20260714c_seo_meta_keywords_versions_tables.ts": {
     "exports": [
       "up",
@@ -599,9 +611,10 @@
       "./20260921_hero_image_positions",
       "./20260921b_hero_image_positions_versions",
       "./20260923_campaign_resend_message_ids",
-      "./20260924_departure_dates"
+      "./20260924_departure_dates",
+      "./20261015_min_participants"
     ],
-    "lines": 334,
+    "lines": 340,
     "group": "other"
   },
   "src/migrations/20260719b_email_marketing_platform.ts": {
@@ -3348,9 +3361,10 @@
       "next/cache",
       "@/components/blocks/calendar/CalendarHeroBlock",
       "@/lib/metadata",
-      "@/lib/travel-status"
+      "@/lib/travel-status",
+      "@/lib/seasons"
     ],
-    "lines": 287,
+    "lines": 291,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/page.tsx": {
@@ -3412,7 +3426,7 @@
       "@/components/ui/destination-page/DestinationPageAnimator",
       "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 388,
+    "lines": 389,
     "group": "frontend"
   },
   "src/app/(frontend)/signup/SignupClient.tsx": {
@@ -4697,7 +4711,7 @@
       "@/components/ui/destination-page/DestinationPageAnimator",
       "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 380,
+    "lines": 381,
     "group": "frontend"
   },
   "src/app/(frontend)/page.tsx": {
@@ -5804,7 +5818,7 @@
       "@/lib/travel-status",
       "../hooks/normalizeFitnessRatings"
     ],
-    "lines": 595,
+    "lines": 607,
     "group": "collections"
   },
   "src/payload/collections/EmailTemplates.ts": {
@@ -6318,7 +6332,7 @@
       "./shared/departureDatesField",
       "../hooks/normalizeFitnessRatings"
     ],
-    "lines": 608,
+    "lines": 620,
     "group": "collections"
   },
   "src/payload/collections/Waitlist.ts": {
@@ -6505,11 +6519,10 @@
       "next/image",
       "motion/react",
       "@/lib/media-url",
-      "gsap",
       "@/lib/language-context",
       "@/lib/get-default-strings"
     ],
-    "lines": 430,
+    "lines": 414,
     "group": "blocks"
   },
   "src/components/blocks/contact/ContactGuidesBlock.tsx": {
@@ -6613,13 +6626,15 @@
     "types": [],
     "imports": [
       "react",
+      "next/image",
       "gsap",
       "gsap/ScrollTrigger",
       "@/lib/language-context",
       "@/lib/get-default-strings",
-      "@/lib/use-translations"
+      "@/lib/use-translations",
+      "@/lib/media-url"
     ],
-    "lines": 545,
+    "lines": 546,
     "group": "blocks"
   },
   "src/components/blocks/EmbedBlockRenderer.tsx": {
@@ -6826,7 +6841,7 @@
       "@/lib/currency",
       "@/lib/use-translations"
     ],
-    "lines": 472,
+    "lines": 475,
     "group": "blocks"
   },
   "src/components/blocks/why-travel-with-us/icons/GlobeIcon.tsx": {
@@ -7096,11 +7111,11 @@
     ],
     "types": [],
     "imports": [
-      "@puckeditor/core",
+      "@puckeditor/core/rsc",
       "@/puck/config",
       "@puckeditor/core"
     ],
-    "lines": 10,
+    "lines": 13,
     "group": "blocks"
   },
   "src/components/blocks/DestinationCarouselRenderer.tsx": {
@@ -7267,10 +7282,9 @@
     "types": [],
     "imports": [
       "react",
-      "next/image",
-      "@puckeditor/core"
+      "next/image"
     ],
-    "lines": 75,
+    "lines": 76,
     "group": "blocks"
   },
   "src/components/blocks/hero/HeroHeadlineBlock.tsx": {
@@ -7844,7 +7858,7 @@
       "@/lib/use-translations",
       "@/lib/translations"
     ],
-    "lines": 202,
+    "lines": 215,
     "group": "ui"
   },
   "src/components/ui/destination-page/WhySection.tsx": {
@@ -7898,7 +7912,7 @@
       "@/lib/use-translations",
       "@/lib/booking-deadline"
     ],
-    "lines": 201,
+    "lines": 205,
     "group": "ui"
   },
   "src/components/ui/destination-page/ReadinessChecklistSection.tsx": {
@@ -7962,7 +7976,7 @@
       "@/lib/translations",
       "@/lib/translations"
     ],
-    "lines": 522,
+    "lines": 525,
     "group": "ui"
   },
   "src/components/ui/DestinationCarousel.tsx": {
@@ -8011,7 +8025,7 @@
       "@/lib/media-url",
       "@/lib/translations"
     ],
-    "lines": 174,
+    "lines": 178,
     "group": "ui"
   },
   "src/components/ui/ScrollReveal.tsx": {
@@ -8078,9 +8092,10 @@
       "next/navigation",
       "./CalendarTripCard",
       "@/lib/use-translations",
-      "@/lib/translations"
+      "@/lib/translations",
+      "@/lib/seasons"
     ],
-    "lines": 826,
+    "lines": 821,
     "group": "ui"
   },
   "src/components/ui/Footer.tsx": {
@@ -9549,7 +9564,7 @@
       "Translations"
     ],
     "imports": [],
-    "lines": 2156,
+    "lines": 2168,
     "group": "lib"
   },
   "src/lib/send-registration-forms.ts": {
@@ -9600,6 +9615,17 @@
     "types": [],
     "imports": [],
     "lines": 49,
+    "group": "lib"
+  },
+  "src/lib/seasons.ts": {
+    "exports": [
+      "getSeasonForDate"
+    ],
+    "types": [
+      "SeasonKey"
+    ],
+    "imports": [],
+    "lines": 15,
     "group": "lib"
   },
   "src/lib/lexical-internal-link.ts": {
@@ -10095,7 +10121,6 @@
     ],
     "imports": [
       "@puckeditor/core",
-      "@puckeditor/core",
       "@/components/blocks/HeroBlockRenderer",
       "@/components/blocks/TextBlockRenderer",
       "@/components/blocks/CTABlockRenderer",
@@ -10164,7 +10189,7 @@
       "@/components/blocks/vouchers/VouchersRedeemBlock",
       "@/components/blocks/vouchers/VouchersMineBlock"
     ],
-    "lines": 2161,
+    "lines": 2160,
     "group": "other"
   },
   "src/puck/puckAI.ts": {
