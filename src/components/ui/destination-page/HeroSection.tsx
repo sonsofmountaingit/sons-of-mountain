@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { BookingDrawer } from './BookingDrawer'
-import { docEarlyBirdSpotsRemaining, docSpotsRemaining } from '@/lib/early-bird'
+import { docSpotsRemaining } from '@/lib/early-bird'
 import { useTranslations } from '@/lib/use-translations'
 import type { Translations } from '@/lib/translations'
 
@@ -210,10 +210,10 @@ export function HeroSection({
   const urgentSpots = displaySpots != null && displaySpots > 0 && displaySpots <= 3
   const soldOut = displaySpots === 0
   const isEarlyBirdActive = !!(earlyBirdPrice && earlyBirdUntil && new Date(earlyBirdUntil) > new Date())
-  // Badge advertises the best remaining early-bird allocation across all dates;
-  // the drawer below resolves per selected date.
-  const earlyBirdSpotsLeft = isEarlyBirdActive && docEarlyBirdSpotsRemaining({ earlyBirdSpotsRemaining: earlyBirdSpots, departureDates, startDate }) != null
-    ? docEarlyBirdSpotsRemaining({ earlyBirdSpotsRemaining: earlyBirdSpots, departureDates, startDate })
+  // Badge reflects the main date only (the hero shows the main date); the drawer
+  // below resolves per selected date.
+  const earlyBirdSpotsLeft = isEarlyBirdActive && earlyBirdSpots != null && earlyBirdSpots > 0
+    ? earlyBirdSpots
     : null
 
   return (

@@ -6,7 +6,6 @@ import { WaitlistFormModal, type WaitlistItemType } from '@/components/forms/Wai
 import { useTranslations } from '@/lib/use-translations'
 import { getSpotsLabel, isSpotsLow } from '@/lib/spots'
 import { docSpotsRemaining } from '@/lib/early-bird'
-import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 
 interface Props {
   month?: string | null
@@ -51,17 +50,16 @@ export function FloatingBookingBar({
   footerSelector = 'footer',
   onBook,
 }: Props) {
-  // Bar badge advertises the best remaining early-bird allocation across dates;
+  // Bar badge reflects the main date only (the bar shows the main date label);
   // the drawer resolves per selected date.
-  const ebSpotsMax = docEarlyBirdSpotsRemaining({ earlyBirdSpotsRemaining: earlyBirdSpots, departureDates, startDate })
   const isEarlyBird = !!(
     earlyBirdPrice &&
     earlyBirdUntil &&
     new Date(earlyBirdUntil) > new Date() &&
-    (ebSpotsMax == null || ebSpotsMax > 0)
+    (earlyBirdSpots == null || earlyBirdSpots > 0)
   )
-  const earlyBirdSpotsLeft = isEarlyBird && ebSpotsMax != null && ebSpotsMax > 0
-    ? ebSpotsMax
+  const earlyBirdSpotsLeft = isEarlyBird && earlyBirdSpots != null && earlyBirdSpots > 0
+    ? earlyBirdSpots
     : null
   const [visible, setVisible] = useState(false)
   const [waitlistOpen, setWaitlistOpen] = useState(false)
