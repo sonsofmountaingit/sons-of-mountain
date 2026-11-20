@@ -166,7 +166,8 @@ const fetchCalendarData = unstable_cache(
 
   for (const prog of programsRes.docs as ProgramDoc[]) {
     if (!prog.startDate) continue
-    if (hasTravelEnded(prog.endDate ?? prog.startDate)) prog.status = 'archived'
+    // Past programs are hidden from the calendar, like past trips/destinations.
+    if (hasTravelEnded(prog.endDate ?? prog.startDate)) continue
     const heroImg = prog.heroImage && typeof prog.heroImage === 'object' ? prog.heroImage : null
     items.push({
       id: prog.id,
