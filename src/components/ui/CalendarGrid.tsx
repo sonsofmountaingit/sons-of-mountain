@@ -538,18 +538,9 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     [groups, filterItem]
   )
 
-  // Distribute month groups into 3 balanced columns (greedy, keeps reading
-  // order per column). Season banners attach to each season's first group.
-  const columns = useMemo<MonthGroup[][]>(() => {
-    const cols: MonthGroup[][] = [[], [], []]
-    const counts = [0, 0, 0]
-    for (const g of filteredGroups) {
-      const i = counts.indexOf(Math.min(...counts))
-      cols[i].push(g)
-      counts[i] += g.items.length + 1
-    }
-    return cols
-  }, [filteredGroups])
+  // Month groups render directly as grid children in chronological order —
+  // the grid fills row by row, so desktop rows and the single mobile column
+  // both read chronologically. Season banners attach to each season's first group.
 
   const seasonStarts = useMemo(() => {
     const starts = new Set<string>()
@@ -780,40 +771,36 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
       {!mapView && (
         <div ref={gridRef}>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 sm:gap-10 items-start">
-            {columns.map((colGroups, colIdx) => (
-              <div key={`col-${colIdx}`} className="space-y-8">
-                {colGroups.map((group) => {
-                  const monthKey = `${group.year}-${group.month}`
-                  return (
-                    <div key={monthKey}>
-                      {seasonStarts.has(monthKey) && (
-                        <SeasonBanner
-                          season={getSeasonLabel(t, group.seasonKey)}
-                          year={group.year}
-                          colorClass={SEASON_COLORS[group.seasonKey] ?? 'text-zinc-400'}
-                        />
-                      )}
-                      <MonthColumn
-                        group={group}
-                        collapsed={collapsedMonths.has(monthKey)}
-                        onToggle={() => setCollapsedMonths((prev) => {
-                          const next = new Set(prev)
-                          if (next.has(monthKey)) next.delete(monthKey)
-                          else next.add(monthKey)
-                          return next
-                        })}
-                        wishlistIds={wishlistIds}
-                        loggedIn={isLoggedIn}
-                        onWishlistToggle={toggleWishlist}
-                        compareIds={compareIds}
-                        onCompareToggle={toggleCompare}
-                        staggerDelay={colIdx * 0.1}
-                      />
-                    </div>
-                  )
-                })}
-              </div>
-            ))}
+            {filteredGroups.map((group, groupIdx) => {
+              const monthKey = `${group.year}-${group.month}`
+              return (
+                <div key={monthKey}>
+                  {seasonStarts.has(monthKey) && (
+                    <SeasonBanner
+                      season={getSeasonLabel(t, group.seasonKey)}
+                      year={group.year}
+                      colorClass={SEASON_COLORS[group.seasonKey] ?? 'text-zinc-400'}
+                    />
+                  )}
+                  <MonthColumn
+                    group={group}
+                    collapsed={collapsedMonths.has(monthKey)}
+                    onToggle={() => setCollapsedMonths((prev) => {
+                      const next = new Set(prev)
+                      if (next.has(monthKey)) next.delete(monthKey)
+                      else next.add(monthKey)
+                      return next
+                    })}
+                    wishlistIds={wishlistIds}
+                    loggedIn={isLoggedIn}
+                    onWishlistToggle={toggleWishlist}
+                    compareIds={compareIds}
+                    onCompareToggle={toggleCompare}
+                    staggerDelay={(groupIdx % 3) * 0.1}
+                  />
+                </div>
+              )
+            })}
           </div>
         </div>
       )}
