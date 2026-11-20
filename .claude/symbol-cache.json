@@ -455,6 +455,18 @@
     "lines": 59,
     "group": "other"
   },
+  "src/migrations/20261110b_per_date_spots.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 33,
+    "group": "other"
+  },
   "src/migrations/20260803_footer_tiktok_followers.ts": {
     "exports": [
       "up",
@@ -613,9 +625,10 @@
       "./20260923_campaign_resend_message_ids",
       "./20260924_departure_dates",
       "./20261015_min_participants",
-      "./20261110_per_date_early_bird"
+      "./20261110_per_date_early_bird",
+      "./20261110b_per_date_spots"
     ],
-    "lines": 346,
+    "lines": 352,
     "group": "other"
   },
   "src/migrations/20260719b_email_marketing_platform.ts": {
@@ -2242,7 +2255,7 @@
       "@/lib/travel-status",
       "@/lib/early-bird"
     ],
-    "lines": 102,
+    "lines": 105,
     "group": "api"
   },
   "src/app/api/cart/abandoned/route.ts": {
@@ -3379,7 +3392,7 @@
       "@/lib/travel-status",
       "@/lib/seasons"
     ],
-    "lines": 292,
+    "lines": 300,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/page.tsx": {
@@ -6022,7 +6035,7 @@
     "imports": [
       "payload"
     ],
-    "lines": 38,
+    "lines": 47,
     "group": "collections"
   },
   "src/payload/collections/shared/bookingDeadlineField.ts": {
@@ -7633,9 +7646,10 @@
       "@/components/forms/WaitlistFormModal",
       "@/lib/use-translations",
       "@/lib/spots",
+      "@/lib/early-bird",
       "@/lib/early-bird"
     ],
-    "lines": 203,
+    "lines": 207,
     "group": "ui"
   },
   "src/components/ui/destination-page/BookingDrawer.tsx": {
@@ -7652,7 +7666,7 @@
       "@/lib/gtag",
       "@/lib/early-bird"
     ],
-    "lines": 293,
+    "lines": 301,
     "group": "ui"
   },
   "src/components/ui/destination-page/ItinerarySectionClient.tsx": {
@@ -7817,7 +7831,7 @@
       "@/lib/use-translations",
       "@/lib/translations"
     ],
-    "lines": 413,
+    "lines": 416,
     "group": "ui"
   },
   "src/components/ui/destination-page/IsThisForYouSection.tsx": {
@@ -9346,7 +9360,7 @@
       "@/lib/security/rate-limit",
       "@/lib/early-bird"
     ],
-    "lines": 1499,
+    "lines": 1521,
     "group": "lib"
   },
   "src/lib/security/altcha.ts": {
@@ -9561,13 +9575,15 @@
       "sameDate",
       "departureRowForDate",
       "earlyBirdSpotsForDate",
-      "docEarlyBirdSpotsRemaining"
+      "spotsForDate",
+      "docEarlyBirdSpotsRemaining",
+      "docSpotsRemaining"
     ],
     "types": [
       "DepartureDateRow"
     ],
     "imports": [],
-    "lines": 54,
+    "lines": 85,
     "group": "lib"
   },
   "src/lib/cart-store.ts": {
@@ -9972,7 +9988,7 @@
       "@/lib/travel-status",
       "@/lib/early-bird"
     ],
-    "lines": 155,
+    "lines": 165,
     "group": "lib"
   },
   "src/lib/cron/reconcile-checkout-payments.ts": {

@@ -5,6 +5,7 @@ export type DepartureDateRow = {
   startDate?: string | null
   endDate?: string | null
   spotsRemaining?: number | null
+  earlyBirdUntil?: string | null
   earlyBirdSpotsRemaining?: number | null
 } | null | undefined
 
@@ -51,6 +52,19 @@ export function spotsForDate(
 ): number | null {
   const row = departureRowForDate(departureDates, selectedStartDate, mainStartDate)
   if (row?.spotsRemaining != null) return row.spotsRemaining
+  return docLevel ?? null
+}
+
+// Early-bird deadline for the selected date: the row's own deadline when set,
+// otherwise the doc-level deadline.
+export function earlyBirdUntilForDate(
+  departureDates: DepartureDateRow[] | null | undefined,
+  selectedStartDate: string | null | undefined,
+  docLevel: string | null | undefined,
+  mainStartDate?: string | null,
+): string | null {
+  const row = departureRowForDate(departureDates, selectedStartDate, mainStartDate)
+  if (row?.earlyBirdUntil) return row.earlyBirdUntil
   return docLevel ?? null
 }
 

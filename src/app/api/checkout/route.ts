@@ -8,7 +8,7 @@ import { isBookingDeadlinePassed } from '@/lib/booking-deadline'
 import { z } from 'zod'
 import { claimIdempotencyKey, completeIdempotencyKey, enforceRateLimit, getClientIp, getIdempotencyValue, releaseIdempotencyKey } from '@/lib/security/rate-limit'
 import { releaseCheckoutPromotions, reserveCheckoutPromotions } from '@/lib/checkout-promotions'
-import { earlyBirdSpotsForDate, spotsForDate } from '@/lib/early-bird'
+import { earlyBirdSpotsForDate, earlyBirdUntilForDate, spotsForDate } from '@/lib/early-bird'
 
 const cartItemSchema = z.object({
   id: z.string().max(200),
@@ -267,7 +267,7 @@ export async function POST(req: NextRequest) {
               item.quantity,
               basePrice,
               (doc as any)?.earlyBirdPrice,
-              (doc as any)?.earlyBirdUntil,
+              earlyBirdUntilForDate((doc as any)?.departureDates, item.startDate, (doc as any)?.earlyBirdUntil, (doc as any)?.startDate),
               earlyBirdSpotsForDate((doc as any)?.departureDates, item.startDate, (doc as any)?.earlyBirdSpotsRemaining, (doc as any)?.startDate),
             )
             item.unitPrice = breakdown.totalPrice / item.quantity

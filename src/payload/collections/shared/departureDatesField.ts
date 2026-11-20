@@ -35,6 +35,16 @@ export const departureDatesField: Field = {
       },
     },
     {
+      name: 'earlyBirdUntil',
+      type: 'date',
+      label: 'Ранни резервации – до (за тази дата)',
+      admin: {
+        date: { pickerAppearance: 'dayOnly' },
+        description:
+          'Краен срок за ранно записване само за тази дата. Ако е попълнено, цената за ранно записване за тази дата важи до този срок независимо от общия; оставете празно, за да се използва общият срок.',
+      },
+    },
+    {
       name: 'earlyBirdSpotsRemaining',
       type: 'number',
       label: 'Ранни резервации – оставащи за тази дата',

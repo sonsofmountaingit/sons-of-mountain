@@ -5,7 +5,7 @@ import type { CartItem } from '@/lib/cart-store'
 import { getDynamicPrice, getPriceBreakdown } from '@/lib/pricing/dynamic'
 import { isBookingDeadlinePassed } from '@/lib/booking-deadline'
 import { isTravelBookable } from '@/lib/travel-status'
-import { departureRowForDate, earlyBirdSpotsForDate, spotsForDate } from '@/lib/early-bird'
+import { departureRowForDate, earlyBirdSpotsForDate, earlyBirdUntilForDate, spotsForDate } from '@/lib/early-bird'
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
           continue
         }
         const dynamicPrice = getDynamicPrice(trip.price, trip.spotsTotal, trip.spotsAvailable)
-        const breakdown = getPriceBreakdown(item.quantity, dynamicPrice, trip.earlyBirdPrice, trip.earlyBirdUntil, earlyBirdSpotsForDate(trip.departureDates as any, item.startDate, trip.earlyBirdSpotsRemaining, trip.startDate))
+        const breakdown = getPriceBreakdown(item.quantity, dynamicPrice, trip.earlyBirdPrice, earlyBirdUntilForDate(trip.departureDates as any, item.startDate, trip.earlyBirdUntil, trip.startDate), earlyBirdSpotsForDate(trip.departureDates as any, item.startDate, trip.earlyBirdSpotsRemaining, trip.startDate))
         validated.push({ ...item, unitPrice: breakdown.totalPrice / item.quantity, priceBreakdown: breakdown, spotsAvailable: tripSpotsLeft ?? undefined })
 
       } else if (item.type === 'program' && item.programId) {
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
           validated.push({ ...item, outOfStock: true, warning: 'Booking deadline has passed' })
           continue
         }
-        const breakdown = getPriceBreakdown(item.quantity, (destination as any).price, (destination as any).earlyBirdPrice, (destination as any).earlyBirdUntil, earlyBirdSpotsForDate((destination as any).departureDates, item.startDate, (destination as any).earlyBirdSpotsRemaining, (destination as any).startDate))
+        const breakdown = getPriceBreakdown(item.quantity, (destination as any).price, (destination as any).earlyBirdPrice, earlyBirdUntilForDate((destination as any).departureDates, item.startDate, (destination as any).earlyBirdUntil, (destination as any).startDate), earlyBirdSpotsForDate((destination as any).departureDates, item.startDate, (destination as any).earlyBirdSpotsRemaining, (destination as any).startDate))
         validated.push({ ...item, unitPrice: breakdown.totalPrice / item.quantity, priceBreakdown: breakdown, spotsAvailable: spotsAvailable ?? undefined })
 
       } else if (item.type === 'product' && item.productId) {

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { formatPrice } from '@/lib/currency'
 import { useTranslations } from '@/lib/use-translations'
 import { gtagEvent } from '@/lib/gtag'
-import { earlyBirdSpotsForDate, spotsForDate } from '@/lib/early-bird'
+import { earlyBirdSpotsForDate, earlyBirdUntilForDate, spotsForDate } from '@/lib/early-bird'
 
 interface Props {
   open: boolean
@@ -19,7 +19,7 @@ interface Props {
   depositAmount?: number | null
   startDate?: string | null
   endDate?: string | null
-  departureDates?: { startDate: string; endDate?: string | null; earlyBirdSpotsRemaining?: number | null }[] | null
+  departureDates?: { startDate: string; endDate?: string | null; earlyBirdUntil?: string | null; earlyBirdSpotsRemaining?: number | null }[] | null
   durationDays?: number | null
   month?: string | null
   itemType?: 'trip' | 'program' | 'destination'
@@ -50,13 +50,16 @@ export function BookingDrawer({
   // Early-bird allocation is per departure date: a row with its own counter
   // overrides the doc-level counter for that date.
   const ebSpotsForDate = earlyBirdSpotsForDate(departureDates, selectedDate?.startDate, earlyBirdSpots, startDate)
+  // Early-bird deadline is per departure date: a row with its own deadline
+  // overrides the doc-level deadline for that date.
+  const ebUntilForDate = earlyBirdUntilForDate(departureDates, selectedDate?.startDate, earlyBirdUntil, startDate)
   // Availability is per departure date: a row with its own counter overrides the
   // doc-level counter for that date.
   const spotsForSelectedDate = spotsForDate(departureDates, selectedDate?.startDate, spotsAvailable, startDate)
   const isEarlyBird = !!(
     earlyBirdPrice &&
-    earlyBirdUntil &&
-    new Date(earlyBirdUntil) > new Date() &&
+    ebUntilForDate &&
+    new Date(ebUntilForDate) > new Date() &&
     (ebSpotsForDate == null || ebSpotsForDate > 0)
   )
   const effectivePrice = isEarlyBird ? earlyBirdPrice! : price
@@ -67,7 +70,7 @@ export function BookingDrawer({
   const router = useRouter()
   const drawerRef = useRef<HTMLDivElement>(null)
   const [qty, setQty] = useState(1)
-  const maxQty = spotsAvailable ?? 99
+  const maxQty = spotsForSelectedDate ?? 99
   const earlyBirdCount = earlyBirdSpotsLeft != null ? Math.min(qty, earlyBirdSpotsLeft) : 0
   const regularCount = qty - earlyBirdCount
   const totalPrice = earlyBirdCount * effectivePrice + regularCount * price
@@ -104,7 +107,7 @@ export function BookingDrawer({
       tripId: itemType === 'trip' ? tripId : undefined,
       programId: itemType === 'program' ? tripId : undefined,
       destinationId: itemType === 'destination' ? tripId : undefined,
-      spotsAvailable: spotsAvailable ?? undefined,
+      spotsAvailable: spotsForSelectedDate ?? undefined,
       depositAmount: depositAmount ?? undefined,
       startDate: effStart ?? undefined,
       endDate: effEnd ?? undefined,
@@ -221,7 +224,7 @@ export function BookingDrawer({
               <div className="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-md px-3 py-2">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ea580c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 <span className="text-xs font-semibold text-orange-700">
-                  {t.destination_page.early_bird_pricing_until} {new Date(earlyBirdUntil!).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
+                  {t.destination_page.early_bird_pricing_until} {new Date(ebUntilForDate!).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
                   {earlyBirdSpotsLeft != null && (
                     <> · <span className="text-orange-600">{earlyBirdSpotsLeft} {earlyBirdSpotsLeft === 1 ? t.destination_page.spot_left : t.destination_page.spots_left}</span></>
                   )}

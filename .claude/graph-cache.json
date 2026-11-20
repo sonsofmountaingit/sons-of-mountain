@@ -229,6 +229,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20261110b_per_date_spots.ts",
+      "label": "migrations/20261110b_per_date_spots.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260803_footer_tiktok_followers.ts",
       "label": "migrations/20260803_footer_tiktok_followers.ts",
       "group": "other",
@@ -4561,6 +4567,10 @@
     {
       "source": "src/migrations/index.ts",
       "target": "src/migrations/20261110_per_date_early_bird.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261110b_per_date_spots.ts"
     },
     {
       "source": "src/seed/gallery.ts",
@@ -9695,6 +9705,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-11-20T06:37:48.457Z",
-  "fileCount": 722
+  "builtAt": "2026-11-20T11:11:41.787Z",
+  "fileCount": 723
 }

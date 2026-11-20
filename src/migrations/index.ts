@@ -56,6 +56,7 @@ import * as migration_20260924_departure_dates from './20260924_departure_dates'
 import * as migration_20261015_min_participants from './20261015_min_participants'
 import * as migration_20261110_per_date_early_bird from './20261110_per_date_early_bird'
 import * as migration_20261110b_per_date_spots from './20261110b_per_date_spots'
+import * as migration_20261110c_per_date_eb_deadline from './20261110c_per_date_eb_deadline'
 
 export const migrations = [
   {
@@ -347,5 +348,10 @@ export const migrations = [
     up: migration_20261110b_per_date_spots.up,
     down: migration_20261110b_per_date_spots.down,
     name: '20261110b_per_date_spots',
+  },
+  {
+    up: migration_20261110c_per_date_eb_deadline.up,
+    down: migration_20261110c_per_date_eb_deadline.down,
+    name: '20261110c_per_date_eb_deadline',
   },
 ]
