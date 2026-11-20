@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { formatPrice } from '@/lib/currency'
 import { useTranslations } from '@/lib/use-translations'
 import { gtagEvent } from '@/lib/gtag'
-import { earlyBirdSpotsForDate } from '@/lib/early-bird'
+import { earlyBirdSpotsForDate, spotsForDate } from '@/lib/early-bird'
 
 interface Props {
   open: boolean
@@ -50,6 +50,9 @@ export function BookingDrawer({
   // Early-bird allocation is per departure date: a row with its own counter
   // overrides the doc-level counter for that date.
   const ebSpotsForDate = earlyBirdSpotsForDate(departureDates, selectedDate?.startDate, earlyBirdSpots, startDate)
+  // Availability is per departure date: a row with its own counter overrides the
+  // doc-level counter for that date.
+  const spotsForSelectedDate = spotsForDate(departureDates, selectedDate?.startDate, spotsAvailable, startDate)
   const isEarlyBird = !!(
     earlyBirdPrice &&
     earlyBirdUntil &&
@@ -156,7 +159,12 @@ export function BookingDrawer({
                 <button
                   key={i}
                   type="button"
-                  onClick={() => setDateIdx(i)}
+                  onClick={() => {
+                    setDateIdx(i)
+                    // Keep qty within the newly selected date's availability.
+                    const nextMax = spotsForDate(departureDates, dates[i].startDate, spotsAvailable, startDate) ?? 99
+                    setQty(q => Math.min(q, nextMax))
+                  }}
                   aria-pressed={i === dateIdx}
                   className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${
                     i === (dateIdx < dates.length ? dateIdx : 0)
@@ -195,13 +203,13 @@ export function BookingDrawer({
                 <span>{durationDays} {durationDays === 1 ? t.destination_page.trip_summary_day : t.destination_page.trip_summary_days}</span>
               </div>
             )}
-            {spotsAvailable != null && (
+            {spotsForSelectedDate != null && (
               <div className="flex items-center gap-2 text-black">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
                 </svg>
-                <span className={spotsAvailable <= 3 ? 'text-orange-600 font-semibold' : ''}>
-                  {spotsAvailable} {t.destination_page.available_spots}
+                <span className={spotsForSelectedDate <= 3 ? 'text-orange-600 font-semibold' : ''}>
+                  {spotsForSelectedDate} {t.destination_page.available_spots}
                 </span>
               </div>
             )}

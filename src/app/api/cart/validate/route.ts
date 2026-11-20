@@ -5,7 +5,7 @@ import type { CartItem } from '@/lib/cart-store'
 import { getDynamicPrice, getPriceBreakdown } from '@/lib/pricing/dynamic'
 import { isBookingDeadlinePassed } from '@/lib/booking-deadline'
 import { isTravelBookable } from '@/lib/travel-status'
-import { earlyBirdSpotsForDate } from '@/lib/early-bird'
+import { departureRowForDate, earlyBirdSpotsForDate, spotsForDate } from '@/lib/early-bird'
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,8 +23,9 @@ export async function POST(req: NextRequest) {
           validated.push({ ...item, outOfStock: true, warning: 'This trip is no longer available' })
           continue
         }
-        if (trip.spotsAvailable < item.quantity) {
-          validated.push({ ...item, outOfStock: true, warning: `Only ${trip.spotsAvailable} spots left` })
+        const tripSpotsLeft = spotsForDate(trip.departureDates as any, item.startDate, trip.spotsAvailable, trip.startDate)
+        if (tripSpotsLeft != null && tripSpotsLeft < item.quantity) {
+          validated.push({ ...item, outOfStock: true, warning: `Only ${tripSpotsLeft} spots left` })
           continue
         }
         if (isBookingDeadlinePassed((trip as any).bookingDeadline)) {
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
         }
         const dynamicPrice = getDynamicPrice(trip.price, trip.spotsTotal, trip.spotsAvailable)
         const breakdown = getPriceBreakdown(item.quantity, dynamicPrice, trip.earlyBirdPrice, trip.earlyBirdUntil, earlyBirdSpotsForDate(trip.departureDates as any, item.startDate, trip.earlyBirdSpotsRemaining, trip.startDate))
-        validated.push({ ...item, unitPrice: breakdown.totalPrice / item.quantity, priceBreakdown: breakdown, spotsAvailable: trip.spotsAvailable })
+        validated.push({ ...item, unitPrice: breakdown.totalPrice / item.quantity, priceBreakdown: breakdown, spotsAvailable: tripSpotsLeft ?? undefined })
 
       } else if (item.type === 'program' && item.programId) {
         const program = await payload.findByID({ collection: 'programs', id: item.programId }).catch(() => null)
@@ -56,8 +57,10 @@ export async function POST(req: NextRequest) {
       } else if (item.type === 'destination' && item.destinationId) {
         const destination = await payload.findByID({ collection: 'destinations', id: item.destinationId }).catch(() => null)
         if (!destination) { validated.push({ ...item, outOfStock: true, warning: 'Destination not found' }); continue }
-        const spotsAvailable = (destination as any).spotsAvailable
-        if ((destination as any).bookingStatus === 'soldOut' || (destination as any).bookingStatus === 'archived' || (spotsAvailable != null && spotsAvailable < item.quantity)) {
+        const spotsAvailable = spotsForDate((destination as any).departureDates, item.startDate, (destination as any).spotsAvailable, (destination as any).startDate)
+        // Doc-level soldOut only blocks booking when the selected date has no own counter.
+        const dateHasOwnCounter = departureRowForDate((destination as any).departureDates, item.startDate, (destination as any).startDate)?.spotsRemaining != null
+        if ((!dateHasOwnCounter && (destination as any).bookingStatus === 'soldOut') || (destination as any).bookingStatus === 'archived' || (spotsAvailable != null && spotsAvailable < item.quantity)) {
           validated.push({ ...item, outOfStock: true, warning: `Only ${spotsAvailable ?? 0} spots left` })
           continue
         }
@@ -66,7 +69,7 @@ export async function POST(req: NextRequest) {
           continue
         }
         const breakdown = getPriceBreakdown(item.quantity, (destination as any).price, (destination as any).earlyBirdPrice, (destination as any).earlyBirdUntil, earlyBirdSpotsForDate((destination as any).departureDates, item.startDate, (destination as any).earlyBirdSpotsRemaining, (destination as any).startDate))
-        validated.push({ ...item, unitPrice: breakdown.totalPrice / item.quantity, priceBreakdown: breakdown, spotsAvailable })
+        validated.push({ ...item, unitPrice: breakdown.totalPrice / item.quantity, priceBreakdown: breakdown, spotsAvailable: spotsAvailable ?? undefined })
 
       } else if (item.type === 'product' && item.productId) {
         const product = await payload.findByID({ collection: 'products', id: item.productId }).catch(() => null)

@@ -46,17 +46,19 @@ const MONTHS_BG = ['Януари', 'Февруари', 'Март', 'Април',
 // One calendar row per departure. The main start/end date is the initial
 // departure; departureDates rows are additional ones (duplicates of the main
 // date skipped). Past rows are skipped.
+type DepartureRow = { startDate?: string; endDate?: string | null; spotsRemaining?: number | null; earlyBirdSpotsRemaining?: number | null } | null | undefined
+
 function calendarRows(
-  dates: { startDate?: string; endDate?: string | null }[] | null | undefined,
+  dates: DepartureRow[] | null | undefined,
   startDate?: string,
   endDate?: string,
-): { startDate: string; endDate: string | null }[] {
+): { startDate: string; endDate: string | null; row: DepartureRow }[] {
   const extra = (dates ?? [])
-    .filter((d): d is { startDate: string; endDate?: string | null } => !!d.startDate)
-    .map((d) => ({ startDate: d.startDate, endDate: d.endDate ?? null }))
+    .filter((d): d is DepartureRow & { startDate: string } => !!d?.startDate)
+    .map((d) => ({ startDate: d.startDate, endDate: d.endDate ?? null, row: d as DepartureRow }))
     .filter((r) => !hasTravelEnded(r.endDate ?? r.startDate))
   if (!startDate || hasTravelEnded(endDate ?? startDate)) return extra
-  const main = { startDate, endDate: endDate ?? null }
+  const main = { startDate, endDate: endDate ?? null, row: undefined as DepartureRow }
   return [main, ...extra.filter((r) => r.startDate !== main.startDate)]
 }
 
@@ -73,7 +75,7 @@ type TripDoc = {
   status?: string
   navSection?: string
   location?: string
-  departureDates?: { startDate?: string; endDate?: string | null }[] | null
+  departureDates?: DepartureRow[] | null
   tags?: { tag?: string }[]
   heroImage?: { url?: string; alt?: string } | string
   fitnessRatings?: { label?: string; value?: number }[]
@@ -109,7 +111,7 @@ type DestinationDoc = {
   spotsTotal?: number
   bookingStatus?: string
   type?: string
-  departureDates?: { startDate?: string; endDate?: string | null }[] | null
+  departureDates?: DepartureRow[] | null
   tags?: { tag?: string }[]
   heroImage?: { url?: string; alt?: string } | string
   latitude?: number
@@ -143,6 +145,9 @@ const fetchCalendarData = unstable_cache(
     const rows = calendarRows(trip.departureDates, trip.startDate, trip.endDate)
     const heroImg = trip.heroImage && typeof trip.heroImage === 'object' ? trip.heroImage : null
     rows.forEach((row, i) => {
+      // Availability is per departure date: a row with its own counter overrides
+      // the doc-level counter for that date.
+      const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (trip.spotsAvailable ?? 0)
       items.push({
         id: i === 0 ? trip.id : `${trip.id}-${i}`,
         kind: 'trip',
@@ -154,9 +159,9 @@ const fetchCalendarData = unstable_cache(
         imageAlt: heroImg?.alt ?? trip.title ?? '',
         startDate: row.startDate,
         endDate: row.endDate ?? row.startDate,
-        spotsAvailable: trip.spotsAvailable ?? 0,
+        spotsAvailable: rowSpots,
         spotsTotal: trip.spotsTotal ?? 0,
-        status: hasTravelEnded(row.endDate ?? row.startDate) ? 'archived' : ((trip.status as CalendarItem['status']) ?? 'active'),
+        status: hasTravelEnded(row.endDate ?? row.startDate) ? 'archived' : rowSpots <= 0 ? 'soldOut' : (row.row?.spotsRemaining != null ? 'active' : ((trip.status as CalendarItem['status']) ?? 'active')),
         tags: (trip.tags ?? []).map((t) => t.tag ?? '').filter(Boolean),
         href: trip.slug ? `/trips/${trip.slug}` : '#',
         difficulty: pickDifficulty(trip.fitnessRatings),
@@ -195,6 +200,9 @@ const fetchCalendarData = unstable_cache(
     const heroImg = dest.heroImage && typeof dest.heroImage === 'object' ? dest.heroImage : null
     const type = dest.type ?? 'abroad'
     rows.forEach((row, i) => {
+      // Availability is per departure date: a row with its own counter overrides
+      // the doc-level counter for that date.
+      const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (dest.spotsAvailable ?? 0)
       items.push({
         id: i === 0 ? `dest-${dest.id}` : `dest-${dest.id}-${i}`,
         kind: 'destination',
@@ -206,9 +214,9 @@ const fetchCalendarData = unstable_cache(
         imageAlt: heroImg?.alt ?? dest.name ?? '',
         startDate: row.startDate,
         endDate: row.endDate ?? row.startDate,
-        spotsAvailable: dest.spotsAvailable ?? 0,
+        spotsAvailable: rowSpots,
         spotsTotal: dest.spotsTotal ?? 0,
-        status: (dest.bookingStatus === 'archived' ? 'archived' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active') as CalendarItem['status'],
+        status: (dest.bookingStatus === 'archived' ? 'archived' : rowSpots <= 0 ? 'soldOut' : (row.row?.spotsRemaining != null ? 'active' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active')) as CalendarItem['status'],
         tags: (dest.tags ?? []).map((t) => (t as unknown as { label?: string }).label ?? '').filter(Boolean),
         href: dest.slug ? `/destinations/${dest.slug}` : '#',
         difficulty: pickDifficulty(dest.fitnessRatings),

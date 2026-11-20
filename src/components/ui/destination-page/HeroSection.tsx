@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { BookingDrawer } from './BookingDrawer'
-import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
+import { docEarlyBirdSpotsRemaining, docSpotsRemaining } from '@/lib/early-bird'
 import { useTranslations } from '@/lib/use-translations'
 import type { Translations } from '@/lib/translations'
 
@@ -204,8 +204,11 @@ export function HeroSection({
   const showImageAlt = !activeImage ? (heroImageAlt ?? title) : (activeGalleryItem?.alt ?? title)
   const showPosition = activeGalleryItem?.position ?? heroImagePosition ?? undefined
   const position = (mode: 'desktop' | 'mobile') => `${showPosition?.[mode]?.x ?? 50}% ${showPosition?.[mode]?.y ?? 50}%`
-  const urgentSpots = spotsAvailable != null && spotsAvailable > 0 && spotsAvailable <= 3
-  const soldOut = spotsAvailable === 0
+  // Hero badges show the best remaining allocation across all dates; the drawer
+  // resolves availability per selected date.
+  const displaySpots = docSpotsRemaining({ spotsAvailable, departureDates, startDate })
+  const urgentSpots = displaySpots != null && displaySpots > 0 && displaySpots <= 3
+  const soldOut = displaySpots === 0
   const isEarlyBirdActive = !!(earlyBirdPrice && earlyBirdUntil && new Date(earlyBirdUntil) > new Date())
   // Badge advertises the best remaining early-bird allocation across all dates;
   // the drawer below resolves per selected date.
@@ -255,8 +258,8 @@ export function HeroSection({
                 ) : urgentSpots ? (
                   <span className="flex items-center gap-1.5 sm:gap-2 bg-orange-600/90 backdrop-blur-sm text-white text-xs font-bold uppercase tracking-widest px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs">
                     <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                    <span className="hidden sm:inline">{t.destination_page.only_spots} {spotsAvailable} {spotsAvailable === 1 ? (t.destination_page.spot_word_lower ?? 'място') : t.destination_page.spots_word_lower}</span>
-                    <span className="sm:hidden">{spotsAvailable} {spotsAvailable === 1 ? (t.destination_page.spot_word_lower ?? 'място') : t.destination_page.spots_word_lower}</span>
+                    <span className="hidden sm:inline">{t.destination_page.only_spots} {displaySpots} {displaySpots === 1 ? (t.destination_page.spot_word_lower ?? 'място') : t.destination_page.spots_word_lower}</span>
+                    <span className="sm:hidden">{displaySpots} {displaySpots === 1 ? (t.destination_page.spot_word_lower ?? 'място') : t.destination_page.spots_word_lower}</span>
                   </span>
                 ) : null}
                 {earlyBirdSpotsLeft != null && (

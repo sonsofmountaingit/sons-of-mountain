@@ -26,6 +26,15 @@ export const departureDatesField: Field = {
       admin: { date: { pickerAppearance: 'dayOnly' }, description: 'Само ако е многодневно' },
     },
     {
+      name: 'spotsRemaining',
+      type: 'number',
+      label: 'Свободни места за тази дата',
+      admin: {
+        description:
+          'Свободни места само за тази дата. Ако е попълнено, наличността се води по тази дата независимо от общата; оставете празно, за да се използва общата наличност на дестинацията/пътуването.',
+      },
+    },
+    {
       name: 'earlyBirdSpotsRemaining',
       type: 'number',
       label: 'Ранни резервации – оставащи за тази дата',

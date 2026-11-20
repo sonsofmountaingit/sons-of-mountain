@@ -612,9 +612,10 @@
       "./20260921b_hero_image_positions_versions",
       "./20260923_campaign_resend_message_ids",
       "./20260924_departure_dates",
-      "./20261015_min_participants"
+      "./20261015_min_participants",
+      "./20261110_per_date_early_bird"
     ],
-    "lines": 340,
+    "lines": 346,
     "group": "other"
   },
   "src/migrations/20260719b_email_marketing_platform.ts": {
@@ -663,6 +664,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 16,
+    "group": "other"
+  },
+  "src/migrations/20261110_per_date_early_bird.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 36,
     "group": "other"
   },
   "src/migrations/20260720b_email_marketing_tables.ts": {
@@ -1962,9 +1975,10 @@
       "@/lib/booking-deadline",
       "zod",
       "@/lib/security/rate-limit",
-      "@/lib/checkout-promotions"
+      "@/lib/checkout-promotions",
+      "@/lib/early-bird"
     ],
-    "lines": 680,
+    "lines": 682,
     "group": "api"
   },
   "src/app/api/calendar-participants/route.ts": {
@@ -2225,9 +2239,10 @@
       "@/lib/cart-store",
       "@/lib/pricing/dynamic",
       "@/lib/booking-deadline",
-      "@/lib/travel-status"
+      "@/lib/travel-status",
+      "@/lib/early-bird"
     ],
-    "lines": 101,
+    "lines": 102,
     "group": "api"
   },
   "src/app/api/cart/abandoned/route.ts": {
@@ -3364,7 +3379,7 @@
       "@/lib/travel-status",
       "@/lib/seasons"
     ],
-    "lines": 291,
+    "lines": 292,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/page.tsx": {
@@ -3382,9 +3397,10 @@
       "next/cache",
       "react",
       "@/lib/metadata",
+      "@/lib/early-bird",
       "@/components/analytics/ViewItemListTracker"
     ],
-    "lines": 219,
+    "lines": 220,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/[slug]/page.tsx": {
@@ -3395,6 +3411,7 @@
     ],
     "types": [],
     "imports": [
+      "@/lib/early-bird",
       "payload",
       "@payload-config",
       "next/navigation",
@@ -3426,7 +3443,7 @@
       "@/components/ui/destination-page/DestinationPageAnimator",
       "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 389,
+    "lines": 390,
     "group": "frontend"
   },
   "src/app/(frontend)/signup/SignupClient.tsx": {
@@ -4667,10 +4684,11 @@
       "next/image",
       "@/lib/media-url",
       "@/lib/metadata",
+      "@/lib/early-bird",
       "@/components/analytics/SelectItemLink",
       "@/components/analytics/ViewItemListTracker"
     ],
-    "lines": 255,
+    "lines": 256,
     "group": "frontend"
   },
   "src/app/(frontend)/trips/[slug]/page.tsx": {
@@ -4681,6 +4699,7 @@
     ],
     "types": [],
     "imports": [
+      "@/lib/early-bird",
       "payload",
       "@payload-config",
       "next/navigation",
@@ -4711,7 +4730,7 @@
       "@/components/ui/destination-page/DestinationPageAnimator",
       "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 381,
+    "lines": 382,
     "group": "frontend"
   },
   "src/app/(frontend)/page.tsx": {
@@ -6003,7 +6022,7 @@
     "imports": [
       "payload"
     ],
-    "lines": 29,
+    "lines": 38,
     "group": "collections"
   },
   "src/payload/collections/shared/bookingDeadlineField.ts": {
@@ -6065,7 +6084,7 @@
       "../hooks/decrementSpotsOnPaid",
       "../hooks/purchaseConfirmation"
     ],
-    "lines": 702,
+    "lines": 703,
     "group": "collections"
   },
   "src/payload/collections/Stories.ts": {
@@ -6945,7 +6964,7 @@
       "gsap",
       "gsap/ScrollTrigger"
     ],
-    "lines": 220,
+    "lines": 203,
     "group": "blocks"
   },
   "src/components/blocks/about/AboutPartnersBlock.tsx": {
@@ -7613,9 +7632,10 @@
       "@/lib/currency",
       "@/components/forms/WaitlistFormModal",
       "@/lib/use-translations",
-      "@/lib/spots"
+      "@/lib/spots",
+      "@/lib/early-bird"
     ],
-    "lines": 197,
+    "lines": 203,
     "group": "ui"
   },
   "src/components/ui/destination-page/BookingDrawer.tsx": {
@@ -7629,9 +7649,10 @@
       "next/navigation",
       "@/lib/currency",
       "@/lib/use-translations",
-      "@/lib/gtag"
+      "@/lib/gtag",
+      "@/lib/early-bird"
     ],
-    "lines": 289,
+    "lines": 293,
     "group": "ui"
   },
   "src/components/ui/destination-page/ItinerarySectionClient.tsx": {
@@ -7792,10 +7813,11 @@
       "gsap",
       "gsap/ScrollTrigger",
       "./BookingDrawer",
+      "@/lib/early-bird",
       "@/lib/use-translations",
       "@/lib/translations"
     ],
-    "lines": 410,
+    "lines": 413,
     "group": "ui"
   },
   "src/components/ui/destination-page/IsThisForYouSection.tsx": {
@@ -8016,6 +8038,7 @@
       "VideoCard"
     ],
     "imports": [
+      "@/lib/early-bird",
       "payload",
       "@payload-config",
       "next/cache",
@@ -8025,7 +8048,7 @@
       "@/lib/media-url",
       "@/lib/translations"
     ],
-    "lines": 178,
+    "lines": 179,
     "group": "ui"
   },
   "src/components/ui/ScrollReveal.tsx": {
@@ -8095,7 +8118,7 @@
       "@/lib/translations",
       "@/lib/seasons"
     ],
-    "lines": 821,
+    "lines": 827,
     "group": "ui"
   },
   "src/components/ui/Footer.tsx": {
@@ -9320,9 +9343,10 @@
       "@/lib/escape-html",
       "@/lib/ga4-measurement-protocol",
       "@/lib/checkout-promotions",
-      "@/lib/security/rate-limit"
+      "@/lib/security/rate-limit",
+      "@/lib/early-bird"
     ],
-    "lines": 1481,
+    "lines": 1499,
     "group": "lib"
   },
   "src/lib/security/altcha.ts": {
@@ -9530,6 +9554,20 @@
     ],
     "imports": [],
     "lines": 35,
+    "group": "lib"
+  },
+  "src/lib/early-bird.ts": {
+    "exports": [
+      "sameDate",
+      "departureRowForDate",
+      "earlyBirdSpotsForDate",
+      "docEarlyBirdSpotsRemaining"
+    ],
+    "types": [
+      "DepartureDateRow"
+    ],
+    "imports": [],
+    "lines": 54,
     "group": "lib"
   },
   "src/lib/cart-store.ts": {
@@ -9931,9 +9969,10 @@
     "imports": [
       "payload",
       "@payload-config",
-      "@/lib/travel-status"
+      "@/lib/travel-status",
+      "@/lib/early-bird"
     ],
-    "lines": 148,
+    "lines": 155,
     "group": "lib"
   },
   "src/lib/cron/reconcile-checkout-payments.ts": {

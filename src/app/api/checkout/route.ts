@@ -8,7 +8,7 @@ import { isBookingDeadlinePassed } from '@/lib/booking-deadline'
 import { z } from 'zod'
 import { claimIdempotencyKey, completeIdempotencyKey, enforceRateLimit, getClientIp, getIdempotencyValue, releaseIdempotencyKey } from '@/lib/security/rate-limit'
 import { releaseCheckoutPromotions, reserveCheckoutPromotions } from '@/lib/checkout-promotions'
-import { earlyBirdSpotsForDate } from '@/lib/early-bird'
+import { earlyBirdSpotsForDate, spotsForDate } from '@/lib/early-bird'
 
 const cartItemSchema = z.object({
   id: z.string().max(200),
@@ -246,7 +246,7 @@ export async function POST(req: NextRequest) {
         }
 
         if (bookableCollectionMap[item.type]) {
-            const spotsAvailable = (doc as any)?.spotsAvailable
+            const spotsAvailable = spotsForDate((doc as any)?.departureDates, item.startDate, (doc as any)?.spotsAvailable, (doc as any)?.startDate)
             if (spotsAvailable != null && spotsAvailable < item.quantity) {
               return NextResponse.json({
                 error: `Only ${spotsAvailable} spots left for "${item.title}".`,

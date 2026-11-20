@@ -7,7 +7,7 @@ import { escapeHtml } from '@/lib/escape-html'
 import { sendGa4Refund, sendGa4Purchase } from '@/lib/ga4-measurement-protocol'
 import { consumeCheckoutPromotions } from '@/lib/checkout-promotions'
 import { claimIdempotencyKey, releaseIdempotencyKey } from '@/lib/security/rate-limit'
-import { departureRowForDate } from '@/lib/early-bird'
+import { departureRowForDate, sameDate, spotsForDate } from '@/lib/early-bird'
 
 function ga4ItemTitle(item: any): string {
   return (
@@ -498,20 +498,42 @@ export async function decrementRegistrationSpots(
   })
 }
 
-// Early-bird decrement target: the booked date's own row counter when the doc
-// uses per-date allocation, otherwise the doc-level counter (main-date allocation).
-function applyEarlyBirdDecrement(doc: any, item: any, decrement: number): { earlyBirdSpotsRemaining: number; departureDates?: any[] } {
-  const docLevel = doc.earlyBirdSpotsRemaining ?? 0
-  const row = departureRowForDate(doc.departureDates, item.startDate, doc.startDate)
-  if (row?.earlyBirdSpotsRemaining == null) {
-    return { earlyBirdSpotsRemaining: Math.max(0, docLevel - decrement) }
+// Decrement targets: the booked date's own row counters when the doc uses
+// per-date allocation, otherwise the doc-level counters (main-date allocation).
+function applyDateDecrement(doc: any, item: any, spotsDecrement: number, ebDecrement: number): { spotsAvailable: number; earlyBirdSpotsRemaining: number; departureDates?: any[] } {
+  const docSpots = doc.spotsAvailable ?? 0
+  const docEb = doc.earlyBirdSpotsRemaining ?? 0
+  const row = departureRowForDate(doc.departureDates, item.startDate, doc.startDate) as { spotsRemaining?: number | null; earlyBirdSpotsRemaining?: number | null } | undefined
+  const rowHasSpots = row?.spotsRemaining != null
+  const rowHasEb = row?.earlyBirdSpotsRemaining != null
+  if (!rowHasSpots && !rowHasEb) {
+    return {
+      spotsAvailable: Math.max(0, docSpots - spotsDecrement),
+      earlyBirdSpotsRemaining: Math.max(0, docEb - ebDecrement),
+    }
   }
   return {
-    earlyBirdSpotsRemaining: docLevel,
+    spotsAvailable: rowHasSpots ? docSpots : Math.max(0, docSpots - spotsDecrement),
+    earlyBirdSpotsRemaining: rowHasEb ? docEb : Math.max(0, docEb - ebDecrement),
     departureDates: doc.departureDates.map((r: any) =>
-      r === row ? { ...r, earlyBirdSpotsRemaining: Math.max(0, r.earlyBirdSpotsRemaining - decrement) } : r,
+      r === row
+        ? {
+            ...r,
+            spotsRemaining: rowHasSpots ? Math.max(0, r.spotsRemaining - spotsDecrement) : r.spotsRemaining,
+            earlyBirdSpotsRemaining: rowHasEb ? Math.max(0, r.earlyBirdSpotsRemaining - ebDecrement) : r.earlyBirdSpotsRemaining,
+          }
+        : r,
     ),
   }
+}
+
+// Total remaining across the doc-level (main date) and all per-date rows —
+// used for the soldOut status so other dates stay bookable when one date fills.
+function totalSpotsRemaining(doc: any, spotsAvailable: number, departureDates?: any[]): number {
+  const rowSum = (departureDates ?? doc.departureDates ?? [])
+    .filter((r: any) => r?.startDate && !sameDate(r.startDate, doc.startDate) && r.spotsRemaining != null)
+    .reduce((s: number, r: any) => s + r.spotsRemaining, 0)
+  return spotsAvailable + rowSum
 }
 
 async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, items: any[]) {
@@ -534,12 +556,12 @@ async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, it
       const trip = await payload.findByID({ collection: 'trips', id: tId })
       {
         const participantCount = item.quantity ?? item.participantCount ?? 1
-        if (!Number.isFinite(Number((trip as any).spotsAvailable)) || Number((trip as any).spotsAvailable) < participantCount) throw new Error(`Not enough spots remain for trip ${tId}`)
-        const newSpots = Math.max(0, (trip as any).spotsAvailable - participantCount)
+        const tripSpotsForDate = spotsForDate(trip.departureDates, item.startDate, (trip as any).spotsAvailable, (trip as any).startDate)
+        if (tripSpotsForDate != null && tripSpotsForDate < participantCount) throw new Error(`Not enough spots remain for trip ${tId}`)
         const earlyBirdDecrement = item.earlyBirdCount ?? Math.min(participantCount, (trip as any).earlyBirdSpotsRemaining ?? 0)
-        const eb = applyEarlyBirdDecrement(trip, item, earlyBirdDecrement)
-        await payload.update({ collection: 'trips', id: tId, data: { spotsAvailable: newSpots, earlyBirdSpotsRemaining: eb.earlyBirdSpotsRemaining, ...(eb.departureDates ? { departureDates: eb.departureDates } : {}), status: newSpots === 0 ? 'soldOut' : 'active' } })
-        if (newSpots > 0) await notifyWaitlist(payload, 'trip', String(tId))
+        const dec = applyDateDecrement(trip, item, participantCount, earlyBirdDecrement)
+        await payload.update({ collection: 'trips', id: tId, data: { spotsAvailable: dec.spotsAvailable, earlyBirdSpotsRemaining: dec.earlyBirdSpotsRemaining, ...(dec.departureDates ? { departureDates: dec.departureDates } : {}), status: totalSpotsRemaining(trip, dec.spotsAvailable, dec.departureDates) === 0 ? 'soldOut' : 'active' } })
+        if (dec.spotsAvailable > 0) await notifyWaitlist(payload, 'trip', String(tId))
       }
     }
     if (item.itemType === 'product' && item.product) {
@@ -583,22 +605,22 @@ async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, it
       const destination = await payload.findByID({ collection: 'destinations', id: dId })
       {
         const participantCount = item.quantity ?? item.participantCount ?? 1
-        if (!Number.isFinite(Number((destination as any).spotsAvailable)) || Number((destination as any).spotsAvailable) < participantCount) throw new Error(`Not enough spots remain for destination ${dId}`)
-        const newSpots = Math.max(0, (destination as any).spotsAvailable - participantCount)
+        const destSpotsForDate = spotsForDate(destination.departureDates, item.startDate, (destination as any).spotsAvailable, (destination as any).startDate)
+        if (destSpotsForDate != null && destSpotsForDate < participantCount) throw new Error(`Not enough spots remain for destination ${dId}`)
         const earlyBirdDecrement = item.earlyBirdCount ?? Math.min(participantCount, (destination as any).earlyBirdSpotsRemaining ?? 0)
-        const eb = applyEarlyBirdDecrement(destination, item, earlyBirdDecrement)
+        const dec = applyDateDecrement(destination, item, participantCount, earlyBirdDecrement)
         await payload.update({
           collection: 'destinations',
           id: dId,
           data: {
-            spotsAvailable: newSpots,
-            availableSpots: newSpots,
-            earlyBirdSpotsRemaining: eb.earlyBirdSpotsRemaining,
-            ...(eb.departureDates ? { departureDates: eb.departureDates } : {}),
-            bookingStatus: newSpots === 0 ? 'soldOut' : 'active',
+            spotsAvailable: dec.spotsAvailable,
+            availableSpots: dec.spotsAvailable,
+            earlyBirdSpotsRemaining: dec.earlyBirdSpotsRemaining,
+            ...(dec.departureDates ? { departureDates: dec.departureDates } : {}),
+            bookingStatus: totalSpotsRemaining(destination, dec.spotsAvailable, dec.departureDates) === 0 ? 'soldOut' : 'active',
           },
         })
-        if (newSpots > 0) await notifyWaitlist(payload, 'destination', String(dId))
+        if (dec.spotsAvailable > 0) await notifyWaitlist(payload, 'destination', String(dId))
       }
     }
     if (item.itemType === 'bundle' && item.bundle) {

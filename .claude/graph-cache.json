@@ -307,6 +307,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20261110_per_date_early_bird.ts",
+      "label": "migrations/20261110_per_date_early_bird.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260720b_email_marketing_tables.ts",
       "label": "migrations/20260720b_email_marketing_tables.ts",
       "group": "other",
@@ -4015,6 +4021,12 @@
       "size": 6
     },
     {
+      "id": "src/lib/early-bird.ts",
+      "label": "lib/early-bird.ts",
+      "group": "lib",
+      "size": 20
+    },
+    {
       "id": "src/lib/cart-store.ts",
       "label": "lib/cart-store.ts",
       "group": "lib",
@@ -4547,6 +4559,10 @@
       "target": "src/migrations/20261015_min_participants.ts"
     },
     {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261110_per_date_early_bird.ts"
+    },
+    {
       "source": "src/seed/gallery.ts",
       "target": "src/payload/payload.config.ts"
     },
@@ -5024,6 +5040,10 @@
     },
     {
       "source": "src/app/api/checkout/route.ts",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/app/api/checkout/route.ts",
       "target": "src/lib/stripe.ts"
     },
     {
@@ -5117,6 +5137,10 @@
     {
       "source": "src/app/api/cart/validate/route.ts",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/app/api/cart/validate/route.ts",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/app/api/cart/abandoned/route.ts",
@@ -5732,7 +5756,15 @@
     },
     {
       "source": "src/app/(frontend)/destinations/page.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/app/(frontend)/destinations/page.tsx",
       "target": "src/components/analytics/ViewItemListTracker.tsx"
+    },
+    {
+      "source": "src/app/(frontend)/destinations/[slug]/page.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/app/(frontend)/destinations/[slug]/page.tsx",
@@ -6612,11 +6644,19 @@
     },
     {
       "source": "src/app/(frontend)/trips/page.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/app/(frontend)/trips/page.tsx",
       "target": "src/components/analytics/SelectItemLink.tsx"
     },
     {
       "source": "src/app/(frontend)/trips/page.tsx",
       "target": "src/components/analytics/ViewItemListTracker.tsx"
+    },
+    {
+      "source": "src/app/(frontend)/trips/[slug]/page.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/app/(frontend)/trips/[slug]/page.tsx",
@@ -8335,6 +8375,10 @@
       "target": "src/lib/spots.ts"
     },
     {
+      "source": "src/components/ui/destination-page/FloatingBookingBar.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
       "source": "src/components/ui/destination-page/BookingDrawer.tsx",
       "target": "src/lib/cart-store.ts"
     },
@@ -8349,6 +8393,10 @@
     {
       "source": "src/components/ui/destination-page/BookingDrawer.tsx",
       "target": "src/lib/gtag.ts"
+    },
+    {
+      "source": "src/components/ui/destination-page/BookingDrawer.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/components/ui/destination-page/ItinerarySectionClient.tsx",
@@ -8417,6 +8465,10 @@
     {
       "source": "src/components/ui/destination-page/HeroSection.tsx",
       "target": "src/components/ui/destination-page/BookingDrawer.tsx"
+    },
+    {
+      "source": "src/components/ui/destination-page/HeroSection.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/components/ui/destination-page/HeroSection.tsx",
@@ -8557,6 +8609,10 @@
     {
       "source": "src/components/ui/TripCard.tsx",
       "target": "src/lib/booking-deadline.ts"
+    },
+    {
+      "source": "src/components/ui/WhyTravelWithUs.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/components/ui/WhyTravelWithUs.tsx",
@@ -9016,6 +9072,10 @@
     },
     {
       "source": "src/lib/stripe-webhooks.ts",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/lib/stripe-webhooks.ts",
       "target": "src/lib/stripe.ts"
     },
     {
@@ -9229,6 +9289,10 @@
     {
       "source": "src/lib/cron/sync-sold-out.ts",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/lib/cron/sync-sold-out.ts",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/lib/cron/reconcile-checkout-payments.ts",
@@ -9631,6 +9695,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-11-19T08:26:41.024Z",
-  "fileCount": 720
+  "builtAt": "2026-11-20T06:37:48.457Z",
+  "fileCount": 722
 }
