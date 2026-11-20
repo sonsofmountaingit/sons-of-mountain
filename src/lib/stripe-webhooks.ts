@@ -7,6 +7,7 @@ import { escapeHtml } from '@/lib/escape-html'
 import { sendGa4Refund, sendGa4Purchase } from '@/lib/ga4-measurement-protocol'
 import { consumeCheckoutPromotions } from '@/lib/checkout-promotions'
 import { claimIdempotencyKey, releaseIdempotencyKey } from '@/lib/security/rate-limit'
+import { departureRowForDate } from '@/lib/early-bird'
 
 function ga4ItemTitle(item: any): string {
   return (
@@ -497,6 +498,22 @@ export async function decrementRegistrationSpots(
   })
 }
 
+// Early-bird decrement target: the booked date's own row counter when the doc
+// uses per-date allocation, otherwise the doc-level counter (main-date allocation).
+function applyEarlyBirdDecrement(doc: any, item: any, decrement: number): { earlyBirdSpotsRemaining: number; departureDates?: any[] } {
+  const docLevel = doc.earlyBirdSpotsRemaining ?? 0
+  const row = departureRowForDate(doc.departureDates, item.startDate, doc.startDate)
+  if (row?.earlyBirdSpotsRemaining == null) {
+    return { earlyBirdSpotsRemaining: Math.max(0, docLevel - decrement) }
+  }
+  return {
+    earlyBirdSpotsRemaining: docLevel,
+    departureDates: doc.departureDates.map((r: any) =>
+      r === row ? { ...r, earlyBirdSpotsRemaining: Math.max(0, r.earlyBirdSpotsRemaining - decrement) } : r,
+    ),
+  }
+}
+
 async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, items: any[]) {
   // Payload relationship fields can be returned as a populated object, a string,
   // or a numeric database ID (the usual value in an afterChange hook at depth 0).
@@ -520,8 +537,8 @@ async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, it
         if (!Number.isFinite(Number((trip as any).spotsAvailable)) || Number((trip as any).spotsAvailable) < participantCount) throw new Error(`Not enough spots remain for trip ${tId}`)
         const newSpots = Math.max(0, (trip as any).spotsAvailable - participantCount)
         const earlyBirdDecrement = item.earlyBirdCount ?? Math.min(participantCount, (trip as any).earlyBirdSpotsRemaining ?? 0)
-        const newEarlyBirdSpots = Math.max(0, ((trip as any).earlyBirdSpotsRemaining ?? 0) - earlyBirdDecrement)
-        await payload.update({ collection: 'trips', id: tId, data: { spotsAvailable: newSpots, earlyBirdSpotsRemaining: newEarlyBirdSpots, status: newSpots === 0 ? 'soldOut' : 'active' } })
+        const eb = applyEarlyBirdDecrement(trip, item, earlyBirdDecrement)
+        await payload.update({ collection: 'trips', id: tId, data: { spotsAvailable: newSpots, earlyBirdSpotsRemaining: eb.earlyBirdSpotsRemaining, ...(eb.departureDates ? { departureDates: eb.departureDates } : {}), status: newSpots === 0 ? 'soldOut' : 'active' } })
         if (newSpots > 0) await notifyWaitlist(payload, 'trip', String(tId))
       }
     }
@@ -569,14 +586,15 @@ async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, it
         if (!Number.isFinite(Number((destination as any).spotsAvailable)) || Number((destination as any).spotsAvailable) < participantCount) throw new Error(`Not enough spots remain for destination ${dId}`)
         const newSpots = Math.max(0, (destination as any).spotsAvailable - participantCount)
         const earlyBirdDecrement = item.earlyBirdCount ?? Math.min(participantCount, (destination as any).earlyBirdSpotsRemaining ?? 0)
-        const newEarlyBirdSpots = Math.max(0, ((destination as any).earlyBirdSpotsRemaining ?? 0) - earlyBirdDecrement)
+        const eb = applyEarlyBirdDecrement(destination, item, earlyBirdDecrement)
         await payload.update({
           collection: 'destinations',
           id: dId,
           data: {
             spotsAvailable: newSpots,
             availableSpots: newSpots,
-            earlyBirdSpotsRemaining: newEarlyBirdSpots,
+            earlyBirdSpotsRemaining: eb.earlyBirdSpotsRemaining,
+            ...(eb.departureDates ? { departureDates: eb.departureDates } : {}),
             bookingStatus: newSpots === 0 ? 'soldOut' : 'active',
           },
         })

@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { hasTravelEnded } from '@/lib/travel-status'
+import { sameDate } from '@/lib/early-bird'
 
 type OrderItem = {
   itemType?: string
@@ -64,6 +65,7 @@ async function bookedEarlyBirdSpots(
   payload: Awaited<ReturnType<typeof getPayload>>,
   itemType: 'trip' | 'program' | 'destination',
   itemId: string,
+  rowStartDates?: string[],
 ): Promise<number> {
   const { docs } = await payload.find({
     collection: 'orders',
@@ -75,6 +77,9 @@ async function bookedEarlyBirdSpots(
 
   return (docs as PaidOrder[]).reduce((total, order) => total + (order.items ?? []).reduce((itemTotal, item) => {
     if (item.itemType !== itemType || relatedId(item[itemType]) !== itemId) return itemTotal
+    // Bookings on a per-date departure row belong to that row's allocation, not
+    // the doc-level (main-date) counter — only the webhook decrements rows.
+    if (rowStartDates?.length && (item as OrderItem & { startDate?: string }).startDate && rowStartDates.some((d) => sameDate(d, (item as OrderItem & { startDate?: string }).startDate))) return itemTotal
     return itemTotal + ((item as OrderItem & { earlyBirdCount?: number }).earlyBirdCount ?? 0)
   }, 0), 0)
 }
@@ -91,11 +96,12 @@ export async function runSyncSoldOut(): Promise<{ ok: true; updated: number }> {
 
   let updated = 0
   for (const trip of trips) {
-    const t = trip as { id: string; spotsAvailable?: number; spotsTotal?: number; earlyBirdSpots?: number | null; earlyBirdSpotsRemaining?: number | null; endDate?: string | null }
+    const t = trip as { id: string; spotsAvailable?: number; spotsTotal?: number; earlyBirdSpots?: number | null; earlyBirdSpotsRemaining?: number | null; endDate?: string | null; startDate?: string | null; departureDates?: { startDate?: string | null }[] | null }
     const spotsAvailable = Math.max(0, (t.spotsTotal ?? 0) - await bookedSpots(payload, 'trip', String(t.id)))
+    const tripRowDates = (t.departureDates ?? []).map((r) => r?.startDate).filter((s): s is string => !!s && !sameDate(s, t.startDate))
     const earlyBirdSpotsRemaining = t.earlyBirdSpots == null
       ? null
-      : Math.max(0, t.earlyBirdSpots - await bookedEarlyBirdSpots(payload, 'trip', String(t.id)))
+      : Math.max(0, t.earlyBirdSpots - await bookedEarlyBirdSpots(payload, 'trip', String(t.id), tripRowDates))
     const status = hasTravelEnded(t.endDate) ? 'archived' : spotsAvailable === 0 ? 'soldOut' : 'active'
     if (t.spotsAvailable !== spotsAvailable || t.earlyBirdSpotsRemaining !== earlyBirdSpotsRemaining || (trip as { status?: string }).status !== status) {
       await payload.update({ collection: 'trips', id: t.id, data: { spotsAvailable, earlyBirdSpotsRemaining, status } })
@@ -131,11 +137,12 @@ export async function runSyncSoldOut(): Promise<{ ok: true; updated: number }> {
   })
 
   for (const destination of destinations) {
-    const d = destination as { id: string; spotsAvailable?: number; availableSpots?: number; spotsTotal?: number; earlyBirdSpots?: number | null; earlyBirdSpotsRemaining?: number | null; endDate?: string | null }
+    const d = destination as { id: string; spotsAvailable?: number; availableSpots?: number; spotsTotal?: number; earlyBirdSpots?: number | null; earlyBirdSpotsRemaining?: number | null; endDate?: string | null; startDate?: string | null; departureDates?: { startDate?: string | null }[] | null }
     const spotsAvailable = Math.max(0, (d.spotsTotal ?? 0) - await bookedSpots(payload, 'destination', String(d.id)))
+    const destRowDates = (d.departureDates ?? []).map((r) => r?.startDate).filter((s): s is string => !!s && !sameDate(s, d.startDate))
     const earlyBirdSpotsRemaining = d.earlyBirdSpots == null
       ? null
-      : Math.max(0, d.earlyBirdSpots - await bookedEarlyBirdSpots(payload, 'destination', String(d.id)))
+      : Math.max(0, d.earlyBirdSpots - await bookedEarlyBirdSpots(payload, 'destination', String(d.id), destRowDates))
     const bookingStatus = hasTravelEnded(d.endDate) ? 'archived' : spotsAvailable === 0 ? 'soldOut' : 'active'
     if (d.spotsAvailable !== spotsAvailable || d.availableSpots !== spotsAvailable || d.earlyBirdSpotsRemaining !== earlyBirdSpotsRemaining || (destination as { bookingStatus?: string }).bookingStatus !== bookingStatus) {
       await payload.update({ collection: 'destinations', id: d.id, data: { spotsAvailable, availableSpots: spotsAvailable, earlyBirdSpotsRemaining, bookingStatus } })

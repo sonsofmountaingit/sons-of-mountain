@@ -6,6 +6,7 @@ import { Suspense } from 'react'
 import Image from 'next/image'
 import { mediaUrl } from '@/lib/media-url'
 import { buildStaticMetadata } from '@/lib/metadata'
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { SelectItemLink } from '@/components/analytics/SelectItemLink'
 import { ViewItemListTracker } from '@/components/analytics/ViewItemListTracker'
 
@@ -56,7 +57,7 @@ function TripCard({ trip }: { trip: Record<string, unknown> }) {
   const status = trip.status as string
   const earlyBirdPrice = trip.earlyBirdPrice as number | null
   const earlyBirdUntil = trip.earlyBirdUntil as string | null
-  const earlyBirdSpotsRemaining = (trip.earlyBirdSpotsRemaining ?? trip.earlyBirdSpots) as number | null
+  const earlyBirdSpotsRemaining = docEarlyBirdSpotsRemaining(trip) as number | null
   const isEarlyBird = earlyBirdPrice && earlyBirdUntil && new Date(earlyBirdUntil) > new Date() && (earlyBirdSpotsRemaining == null || earlyBirdSpotsRemaining > 0)
   const earlyBirdSpotsLeft = isEarlyBird && earlyBirdSpotsRemaining != null && earlyBirdSpotsRemaining > 0
     ? earlyBirdSpotsRemaining

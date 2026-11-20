@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { BookingDrawer } from './BookingDrawer'
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { useTranslations } from '@/lib/use-translations'
 import type { Translations } from '@/lib/translations'
 
@@ -32,7 +33,7 @@ interface Props {
   location?: string | null
   startDate?: string | null
   endDate?: string | null
-  departureDates?: { startDate: string; endDate?: string | null }[] | null
+  departureDates?: { startDate: string; endDate?: string | null; earlyBirdSpotsRemaining?: number | null }[] | null
   tripId?: string
   tripTitle?: string
   price?: number
@@ -206,8 +207,10 @@ export function HeroSection({
   const urgentSpots = spotsAvailable != null && spotsAvailable > 0 && spotsAvailable <= 3
   const soldOut = spotsAvailable === 0
   const isEarlyBirdActive = !!(earlyBirdPrice && earlyBirdUntil && new Date(earlyBirdUntil) > new Date())
-  const earlyBirdSpotsLeft = isEarlyBirdActive && earlyBirdSpots != null && earlyBirdSpots > 0
-    ? earlyBirdSpots
+  // Badge advertises the best remaining early-bird allocation across all dates;
+  // the drawer below resolves per selected date.
+  const earlyBirdSpotsLeft = isEarlyBirdActive && docEarlyBirdSpotsRemaining({ earlyBirdSpotsRemaining: earlyBirdSpots, departureDates, startDate }) != null
+    ? docEarlyBirdSpotsRemaining({ earlyBirdSpotsRemaining: earlyBirdSpots, departureDates, startDate })
     : null
 
   return (

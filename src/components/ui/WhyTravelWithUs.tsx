@@ -1,3 +1,4 @@
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
@@ -102,7 +103,7 @@ const getData = unstable_cache(
           endDate: (record.endDate as string | null) ?? null,
           earlyBirdPrice: (record.earlyBirdPrice as number | null) ?? null,
           earlyBirdUntil: (record.earlyBirdUntil as string | null) ?? null,
-          earlyBirdSpotsRemaining: (record.earlyBirdSpotsRemaining as number | null) ?? null,
+          earlyBirdSpotsRemaining: docEarlyBirdSpotsRemaining(record as any) ?? null,
         }
       }))
 

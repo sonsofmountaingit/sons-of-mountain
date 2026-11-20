@@ -5,6 +5,7 @@ import { formatPrice } from '@/lib/currency'
 import { WaitlistFormModal, type WaitlistItemType } from '@/components/forms/WaitlistFormModal'
 import { useTranslations } from '@/lib/use-translations'
 import { getSpotsLabel, isSpotsLow } from '@/lib/spots'
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 
 interface Props {
   month?: string | null
@@ -23,6 +24,7 @@ interface Props {
   earlyBirdPrice?: number | null
   earlyBirdUntil?: string | null
   earlyBirdSpots?: number | null
+  departureDates?: { startDate: string; endDate?: string | null; earlyBirdSpotsRemaining?: number | null }[] | null
   footerSelector?: string
   onBook?: () => void
 }
@@ -44,17 +46,21 @@ export function FloatingBookingBar({
   earlyBirdPrice,
   earlyBirdUntil,
   earlyBirdSpots,
+  departureDates,
   footerSelector = 'footer',
   onBook,
 }: Props) {
+  // Bar badge advertises the best remaining early-bird allocation across dates;
+  // the drawer resolves per selected date.
+  const ebSpotsMax = docEarlyBirdSpotsRemaining({ earlyBirdSpotsRemaining: earlyBirdSpots, departureDates, startDate })
   const isEarlyBird = !!(
     earlyBirdPrice &&
     earlyBirdUntil &&
     new Date(earlyBirdUntil) > new Date() &&
-    (earlyBirdSpots == null || earlyBirdSpots > 0)
+    (ebSpotsMax == null || ebSpotsMax > 0)
   )
-  const earlyBirdSpotsLeft = isEarlyBird && earlyBirdSpots != null && earlyBirdSpots > 0
-    ? earlyBirdSpots
+  const earlyBirdSpotsLeft = isEarlyBird && ebSpotsMax != null && ebSpotsMax > 0
+    ? ebSpotsMax
     : null
   const [visible, setVisible] = useState(false)
   const [waitlistOpen, setWaitlistOpen] = useState(false)

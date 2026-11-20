@@ -434,6 +434,7 @@ export const Orders: CollectionConfig = {
         { name: 'destination', type: 'relationship', relationTo: 'destinations', admin: { condition: (_, s) => s?.itemType === 'destination' } },
         { name: 'bundle', type: 'relationship', relationTo: 'bundles', admin: { condition: (_, s) => s?.itemType === 'bundle' } },
         { name: 'variantId', type: 'text', admin: { description: 'Product variant ID if applicable' } },
+        { name: 'startDate', type: 'date', admin: { description: 'Selected departure date for bookable items' } },
         { name: 'quantity', type: 'number', defaultValue: 1 },
         { name: 'unitPrice', type: 'number' },
         { name: 'earlyBirdCount', type: 'number', admin: { description: 'Spots charged at early bird price' } },

@@ -8,7 +8,7 @@ interface Props {
   month?: string | null
   startDate?: string | null
   endDate?: string | null
-  departureDates?: { startDate: string; endDate?: string | null }[] | null
+  departureDates?: { startDate: string; endDate?: string | null; earlyBirdSpotsRemaining?: number | null }[] | null
   maxParticipants?: number | null
   durationDays?: number | null
   price: number

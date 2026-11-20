@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { formatPrice } from '@/lib/currency'
 import { useTranslations } from '@/lib/use-translations'
 import { gtagEvent } from '@/lib/gtag'
+import { earlyBirdSpotsForDate } from '@/lib/early-bird'
 
 interface Props {
   open: boolean
@@ -18,7 +19,7 @@ interface Props {
   depositAmount?: number | null
   startDate?: string | null
   endDate?: string | null
-  departureDates?: { startDate: string; endDate?: string | null }[] | null
+  departureDates?: { startDate: string; endDate?: string | null; earlyBirdSpotsRemaining?: number | null }[] | null
   durationDays?: number | null
   month?: string | null
   itemType?: 'trip' | 'program' | 'destination'
@@ -46,15 +47,18 @@ export function BookingDrawer({
   const selectedDate = dates.length ? dates[Math.min(dateIdx, dates.length - 1)] : null
   const effStart = selectedDate?.startDate ?? startDate
   const effEnd = selectedDate ? (selectedDate.endDate ?? selectedDate.startDate) : endDate
+  // Early-bird allocation is per departure date: a row with its own counter
+  // overrides the doc-level counter for that date.
+  const ebSpotsForDate = earlyBirdSpotsForDate(departureDates, selectedDate?.startDate, earlyBirdSpots, startDate)
   const isEarlyBird = !!(
     earlyBirdPrice &&
     earlyBirdUntil &&
     new Date(earlyBirdUntil) > new Date() &&
-    (earlyBirdSpots == null || earlyBirdSpots > 0)
+    (ebSpotsForDate == null || ebSpotsForDate > 0)
   )
   const effectivePrice = isEarlyBird ? earlyBirdPrice! : price
-  const earlyBirdSpotsLeft = isEarlyBird && earlyBirdSpots != null && earlyBirdSpots > 0
-    ? earlyBirdSpots
+  const earlyBirdSpotsLeft = isEarlyBird && ebSpotsForDate != null && ebSpotsForDate > 0
+    ? ebSpotsForDate
     : null
   const addItem = useCartStore(s => s.addItem)
   const router = useRouter()

@@ -1,3 +1,4 @@
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { notFound } from 'next/navigation'
@@ -320,7 +321,7 @@ async function TripContent({ params }: Props) {
         minParticipants={(trip.minParticipants as number | null)}
         earlyBirdPrice={t.earlyBirdPrice as number | null}
         earlyBirdUntil={t.earlyBirdUntil as string | null}
-        earlyBirdSpots={(t.earlyBirdSpotsRemaining ?? t.earlyBirdSpots) as number | null}
+        earlyBirdSpots={docEarlyBirdSpotsRemaining(t) as number | null}
         spotsAvailable={trip.spotsAvailable as number | null}
         bookingDeadline={trip.bookingDeadline as string | null}
         itemType="trip"
