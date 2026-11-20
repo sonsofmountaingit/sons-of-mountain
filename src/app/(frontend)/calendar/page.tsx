@@ -279,8 +279,8 @@ export default async function CalendarPage() {
   return (
     <div className="min-h-screen bg-white">
       <CalendarHeroBlock heading={d?.heading} subheading={d?.subheading} />
-      <div className="pb-14 px-4 sm:pb-20 sm:px-6">
-        <div className="max-w-7xl mx-auto">
+      <div className="pb-14 px-4 sm:pb-20 sm:px-6 lg:px-10 w-full">
+        <div className="w-full">
           <Suspense fallback={<div className="text-white/30 text-sm">Зареждане...</div>}>
             <CalendarContent />
           </Suspense>

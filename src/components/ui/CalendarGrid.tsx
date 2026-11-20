@@ -61,11 +61,6 @@ function getMonthLabel(t: Translations, month: number): string {
   return labels[month] ?? ''
 }
 
-type SeasonSection = {
-  groups: MonthGroup[]
-  seasonKey: 'winter' | 'spring' | 'summer' | 'fall'
-}
-
 type Props = {
   groups: MonthGroup[]
   initialWishlist: string[]
@@ -543,17 +538,27 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     [groups, filterItem]
   )
 
-  const seasonSections = useMemo<SeasonSection[]>(() => {
-    const sections: SeasonSection[] = []
-
-    for (const group of filteredGroups) {
-      const seasonKey = group.seasonKey
-      const section = sections[sections.length - 1]
-      if (section?.seasonKey === seasonKey) section.groups.push(group)
-      else sections.push({ seasonKey, groups: [group] })
+  // Distribute month groups into 3 balanced columns (greedy, keeps reading
+  // order per column). Season banners attach to each season's first group.
+  const columns = useMemo<MonthGroup[][]>(() => {
+    const cols: MonthGroup[][] = [[], [], []]
+    const counts = [0, 0, 0]
+    for (const g of filteredGroups) {
+      const i = counts.indexOf(Math.min(...counts))
+      cols[i].push(g)
+      counts[i] += g.items.length + 1
     }
+    return cols
+  }, [filteredGroups])
 
-    return sections
+  const seasonStarts = useMemo(() => {
+    const starts = new Set<string>()
+    let prev: string | null = null
+    for (const g of filteredGroups) {
+      if (g.seasonKey !== prev) starts.add(`${g.year}-${g.month}`)
+      prev = g.seasonKey
+    }
+    return starts
   }, [filteredGroups])
 
   const compareItems = allItems.filter((i) => compareIds.has(i.id))
@@ -774,20 +779,21 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
 
       {!mapView && (
         <div ref={gridRef}>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 items-start">
-            {seasonSections.map(({ groups: seasonGroups, seasonKey }) => (
-              <section key={`${seasonKey}-${seasonGroups[0].year}`}>
-                <SeasonBanner
-                  season={getSeasonLabel(t, seasonKey)}
-                  year={seasonGroups[0].year}
-                  colorClass={SEASON_COLORS[seasonKey] ?? 'text-zinc-400'}
-                />
-                <div className="space-y-8">
-                  {seasonGroups.map((group, colIdx) => {
-                    const monthKey = `${group.year}-${group.month}`
-                    return (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 sm:gap-10 items-start">
+            {columns.map((colGroups, colIdx) => (
+              <div key={`col-${colIdx}`} className="space-y-8">
+                {colGroups.map((group) => {
+                  const monthKey = `${group.year}-${group.month}`
+                  return (
+                    <div key={monthKey}>
+                      {seasonStarts.has(monthKey) && (
+                        <SeasonBanner
+                          season={getSeasonLabel(t, group.seasonKey)}
+                          year={group.year}
+                          colorClass={SEASON_COLORS[group.seasonKey] ?? 'text-zinc-400'}
+                        />
+                      )}
                       <MonthColumn
-                        key={monthKey}
                         group={group}
                         collapsed={collapsedMonths.has(monthKey)}
                         onToggle={() => setCollapsedMonths((prev) => {
@@ -803,10 +809,10 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
                         onCompareToggle={toggleCompare}
                         staggerDelay={colIdx * 0.1}
                       />
-                    )
-                  })}
-                </div>
-              </section>
+                    </div>
+                  )
+                })}
+              </div>
             ))}
           </div>
         </div>
