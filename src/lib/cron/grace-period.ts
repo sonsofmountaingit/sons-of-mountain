@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { escapeHtml } from '@/lib/escape-html'
 import { notifyWaitlist } from '@/lib/stripe-webhooks'
+import { applyDateIncrement, totalSpotsRemaining } from '@/lib/spots'
 
 type BasePayload = ReturnType<typeof getPayload> extends Promise<infer T> ? T : never
 
@@ -30,37 +31,54 @@ async function getGracePeriodDays(payload: BasePayload, doc: any, collection: 'o
   }
 }
 
+// Releases the allocation the way the checkout webhook consumed it: a booking
+// on a per-departure-date row gives its spots back to that row's counters via
+// applyDateIncrement, a main-date booking back to the doc-level counters.
+// Early-bird give-back mirrors the webhook's decrement rule: the booking's
+// own earlyBirdCount when known, otherwise the same Math.min(participants,
+// remaining EB) fallback the webhook applied. Registrations never consume EB
+// (decrementRegistrationSpots is doc-level regular-only), so their release
+// gives back regular spots only.
 export async function freeSpotAndNotifyWaitlist(payload: BasePayload, doc: any, collection: 'orders' | 'registrations') {
   const relId = (rel: any) => (typeof rel === 'string' ? rel : rel?.id)
-  const bump = async (bookableCollection: 'trips' | 'programs' | 'destinations', id: string, participantCount: number) => {
+  const bump = async (bookableCollection: 'trips' | 'programs' | 'destinations', id: string, item: any, participantCount: number, ebCount: number | null) => {
     const record = await payload.findByID({ collection: bookableCollection, id }).catch(() => null)
     if (!record) return
-    const newSpots = ((record as any).spotsAvailable ?? 0) + participantCount
+    // ebCount === null means "unknown": mirror the webhook's fallback heuristic
+    // instead of inventing (or withholding) early-bird give-back.
+    const ebGiveBack = ebCount ?? Math.min(participantCount, (record as any).earlyBirdSpotsRemaining ?? 0)
+    const inc = applyDateIncrement(record, item, participantCount, ebGiveBack)
     const statusField = bookableCollection === 'destinations' ? 'bookingStatus' : 'status'
-    const activeValue = 'active'
     await payload.update({
       collection: bookableCollection,
       id,
       data: {
-        spotsAvailable: newSpots,
-        ...(bookableCollection === 'destinations' ? { availableSpots: newSpots } : {}),
-        [statusField]: activeValue,
+        spotsAvailable: inc.spotsAvailable,
+        earlyBirdSpotsRemaining: inc.earlyBirdSpotsRemaining,
+        ...(inc.departureDates ? { departureDates: inc.departureDates } : {}),
+        ...(bookableCollection === 'destinations' ? { availableSpots: inc.spotsAvailable } : {}),
+        [statusField]: totalSpotsRemaining(record, inc.spotsAvailable, inc.departureDates) === 0 ? 'soldOut' : 'active',
       } as any,
     })
     await notifyWaitlist(payload, bookableCollection === 'trips' ? 'trip' : bookableCollection === 'programs' ? 'program' : 'destination', id)
   }
 
   if (collection === 'registrations') {
+    // Registrations never consume per-date rows (no startDate on the collection,
+    // decrementRegistrationSpots is doc-level only), so their release must stay
+    // doc-level and regular-spots only.
     const participantCount = doc.participantCount ?? 1
-    if (doc.trip) await bump('trips', relId(doc.trip), participantCount)
-    else if (doc.program) await bump('programs', relId(doc.program), participantCount)
-    else if (doc.destination) await bump('destinations', relId(doc.destination), participantCount)
+    const emptyItem = {}
+    if (doc.trip) await bump('trips', relId(doc.trip), emptyItem, participantCount, 0)
+    else if (doc.program) await bump('programs', relId(doc.program), emptyItem, participantCount, 0)
+    else if (doc.destination) await bump('destinations', relId(doc.destination), emptyItem, participantCount, 0)
   } else {
     for (const item of (doc.items ?? []) as any[]) {
       if (!(item.itemType in BOOKABLE_COLLECTIONS)) continue
       const id = relId(item[item.itemType])
       if (!id) continue
-      await bump((BOOKABLE_COLLECTIONS as any)[item.itemType], id, item.participantCount ?? item.quantity ?? 1)
+      // null EB = unknown → bump mirrors the webhook's Math.min fallback
+      await bump((BOOKABLE_COLLECTIONS as any)[item.itemType], id, item, item.quantity ?? item.participantCount ?? 1, item.earlyBirdCount ?? null)
     }
   }
 }
