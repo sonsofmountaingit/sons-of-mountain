@@ -7,7 +7,8 @@ import { escapeHtml } from '@/lib/escape-html'
 import { sendGa4Refund, sendGa4Purchase } from '@/lib/ga4-measurement-protocol'
 import { consumeCheckoutPromotions } from '@/lib/checkout-promotions'
 import { claimIdempotencyKey, releaseIdempotencyKey } from '@/lib/security/rate-limit'
-import { departureRowForDate, sameDate, spotsForDate } from '@/lib/early-bird'
+import { spotsForDate } from '@/lib/early-bird'
+import { applyDateDecrement, totalSpotsRemaining } from '@/lib/spots'
 
 function ga4ItemTitle(item: any): string {
   return (
@@ -498,45 +499,10 @@ export async function decrementRegistrationSpots(
   })
 }
 
-// Decrement targets: the booked date's own row counters when the doc uses
-// per-date allocation, otherwise the doc-level counters (main-date allocation).
-function applyDateDecrement(doc: any, item: any, spotsDecrement: number, ebDecrement: number): { spotsAvailable: number; earlyBirdSpotsRemaining: number; departureDates?: any[] } {
-  const docSpots = doc.spotsAvailable ?? 0
-  const docEb = doc.earlyBirdSpotsRemaining ?? 0
-  const row = departureRowForDate(doc.departureDates, item.startDate, doc.startDate) as { spotsRemaining?: number | null; earlyBirdSpotsRemaining?: number | null } | undefined
-  const rowHasSpots = row?.spotsRemaining != null
-  const rowHasEb = row?.earlyBirdSpotsRemaining != null
-  if (!rowHasSpots && !rowHasEb) {
-    return {
-      spotsAvailable: Math.max(0, docSpots - spotsDecrement),
-      earlyBirdSpotsRemaining: Math.max(0, docEb - ebDecrement),
-    }
-  }
-  return {
-    spotsAvailable: rowHasSpots ? docSpots : Math.max(0, docSpots - spotsDecrement),
-    earlyBirdSpotsRemaining: rowHasEb ? docEb : Math.max(0, docEb - ebDecrement),
-    departureDates: doc.departureDates.map((r: any) =>
-      r === row
-        ? {
-            ...r,
-            spotsRemaining: rowHasSpots ? Math.max(0, r.spotsRemaining - spotsDecrement) : r.spotsRemaining,
-            earlyBirdSpotsRemaining: rowHasEb ? Math.max(0, r.earlyBirdSpotsRemaining - ebDecrement) : r.earlyBirdSpotsRemaining,
-          }
-        : r,
-    ),
-  }
-}
+// applyDateDecrement / totalSpotsRemaining / spotsForDate now live in
+// '@/lib/spots' so the admin order-transfer path shares the same inventory rules.
 
-// Total remaining across the doc-level (main date) and all per-date rows —
-// used for the soldOut status so other dates stay bookable when one date fills.
-function totalSpotsRemaining(doc: any, spotsAvailable: number, departureDates?: any[]): number {
-  const rowSum = (departureDates ?? doc.departureDates ?? [])
-    .filter((r: any) => r?.startDate && !sameDate(r.startDate, doc.startDate) && r.spotsRemaining != null)
-    .reduce((s: number, r: any) => s + r.spotsRemaining, 0)
-  return spotsAvailable + rowSum
-}
-
-async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, items: any[]) {
+export async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, items: any[]) {
   // Payload relationship fields can be returned as a populated object, a string,
   // or a numeric database ID (the usual value in an afterChange hook at depth 0).
   // Normalise every form before loading the related record.
