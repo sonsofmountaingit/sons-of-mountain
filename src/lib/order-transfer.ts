@@ -1,7 +1,7 @@
 import type { BasePayload } from 'payload'
 import { claimIdempotencyKey, releaseIdempotencyKey } from '@/lib/security/rate-limit'
 import { applyDateIncrement, spotsForDate, totalSpotsRemaining } from '@/lib/spots'
-import { earlyBirdSpotsForDate, earlyBirdUntilForDate } from '@/lib/early-bird'
+import { earlyBirdSpotsForDate, earlyBirdUntilForDate, sameDate } from '@/lib/early-bird'
 import { getDynamicPrice, getPriceBreakdown } from '@/lib/pricing/dynamic'
 import { decrementOrderItemsSpotsAndStockUnlocked, notifyWaitlist } from '@/lib/stripe-webhooks'
 
@@ -101,16 +101,29 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
     throw new Error(`The selected ${spec.label} is ${targetStatus === 'soldOut' ? 'sold out' : targetStatus} and cannot accept a transfer.`)
   }
 
-  // Choose the transferred item's startDate: keep the old one if the target has
-  // a matching departure row; otherwise the target's first upcoming departure
+  // Choose the transferred item's startDate. The admin may pick it explicitly
+  // via `transferItemToStartDate`; it must exactly match the target's main
+  // startDate or one of its departure rows (sameDate semantics from early-bird).
+  // When unset, keep the old auto-pick: the old date if the target has a
+  // matching departure row; otherwise the target's first upcoming departure
   // row; otherwise the target's main startDate.
-  const oldStartDate: string | null = oldItem.startDate ?? null
   const targetMain: string | null = (targetDoc as any).startDate ?? null
-  const same = (a?: string | null, b?: string | null) => (a && b ? new Date(a).getTime() === new Date(b).getTime() : false)
+  const rowDates: string[] = ((targetDoc as any).departureDates ?? [])
+    .map((r: any) => r?.startDate)
+    .filter((d: any): d is string => typeof d === 'string')
+  const validDates = [...(targetMain ? [targetMain] : []), ...rowDates]
+  const oldStartDate: string | null = oldItem.startDate ?? null
   const matchingRow = oldStartDate
-    ? (targetDoc as any).departureDates?.find((r: any) => r?.startDate && same(r.startDate, oldStartDate) && !same(r.startDate, targetMain))
+    ? (targetDoc as any).departureDates?.find((r: any) => r?.startDate && sameDate(r.startDate, oldStartDate) && !sameDate(r.startDate, targetMain))
     : null
-  const newStartDate: string | null = matchingRow ? oldStartDate : (firstUpcomingDeparture(targetDoc) ?? targetMain)
+  const chosenStartDate = typeof data.transferItemToStartDate === 'string' && data.transferItemToStartDate.trim() ? data.transferItemToStartDate.trim() : null
+  if (chosenStartDate && !validDates.some((d) => sameDate(d, chosenStartDate))) {
+    throw new Error(
+      `transferItemToStartDate "${chosenStartDate}" is not a bookable date of the selected ${spec.label}. Valid dates: ` +
+      (validDates.length ? validDates.map((d) => d.slice(0, 10)).join(', ') : 'none'),
+    )
+  }
+  const newStartDate: string | null = chosenStartDate ?? (matchingRow ? oldStartDate : (firstUpcomingDeparture(targetDoc) ?? targetMain))
 
   const participantCount = itemQuantity(oldItem)
   const spotsAtDate = spotsForDate((targetDoc as any).departureDates, newStartDate, (targetDoc as any).spotsAvailable, targetMain)
@@ -204,7 +217,8 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
 
   const delta = Math.round((breakdown.totalPrice - itemTotal(oldItem)) * 100) / 100
   data.transferNote = `Transferred ${spec.label} #${oldId} → ${spec.label} #${target.id} on ${new Date().toISOString()}; participants ${participantCount}; price delta ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`
-  // Clear the dropdown so the transfer is one-shot per save.
+  // Clear the dropdown (and its chosen date) so the transfer is one-shot per save.
   data.transferItemTo = null
+  data.transferItemToStartDate = null
 }
 

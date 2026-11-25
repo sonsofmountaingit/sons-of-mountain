@@ -58,6 +58,7 @@ import * as migration_20261110_per_date_early_bird from './20261110_per_date_ear
 import * as migration_20261110b_per_date_spots from './20261110b_per_date_spots'
 import * as migration_20261110c_per_date_eb_deadline from './20261110c_per_date_eb_deadline'
 import * as migration_20261122_order_transfer_fields from './20261122_order_transfer_fields'
+import * as migration_20261125_order_transfer_start_date from './20261125_order_transfer_start_date'
 
 export const migrations = [
   {
@@ -359,5 +360,10 @@ export const migrations = [
     up: migration_20261122_order_transfer_fields.up,
     down: migration_20261122_order_transfer_fields.down,
     name: '20261122_order_transfer_fields',
+  },
+  {
+    up: migration_20261125_order_transfer_start_date.up,
+    down: migration_20261125_order_transfer_start_date.down,
+    name: '20261125_order_transfer_start_date',
   },
 ]
