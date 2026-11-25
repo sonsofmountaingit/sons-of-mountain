@@ -71,6 +71,17 @@ export const Orders: CollectionConfig = {
       admin: { position: 'sidebar', description: 'Pick a new trip/program/destination and save to transfer this order\'s matching line item' },
     },
     {
+      name: 'transferItemToStartDate',
+      type: 'text',
+      label: 'Transfer date',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean((data as any)?.transferItemTo),
+        description: 'Exact start date on the selected offering — leave empty for the automatic date',
+        components: { Field: '@/components/admin/TransferTargetDateField#TransferTargetDateField' },
+      },
+    },
+    {
       name: 'transferNote',
       type: 'text',
       admin: { readOnly: true, position: 'sidebar', description: 'Record of the last item transfer' },

@@ -38,6 +38,7 @@ async function main() {
   const { decrementOrderItemsSpotsAndStockUnlocked } = await import('../src/lib/stripe-webhooks')
   const { freeSpotAndNotifyWaitlist } = await import('../src/lib/cron/grace-period')
   const { runSyncSoldOut } = await import('../src/lib/cron/sync-sold-out')
+  const { transferOrderItem } = await import('../src/lib/order-transfer')
 
   const ROW_DATE = '2027-08-15T00:00:00.000Z'
   const MAIN_DATE = '2027-07-01T00:00:00.000Z'
@@ -209,6 +210,133 @@ async function main() {
   const afterRegRelease = await payload.findByID({ collection: 'trips', id: regTrip.id, overrideAccess: true }) as any
   assert(afterRegRelease.spotsAvailable === 12, 'registration release: doc-level 10→12', afterRegRelease.spotsAvailable)
   assert(eq(afterRegRelease.departureDates[0].spotsRemaining, 12), 'registration release: row untouched (12)', afterRegRelease.departureDates)
+
+  // --- 6. Admin order-item transfer with an admin-chosen transferItemToStartDate
+  // (paid order → spots consumed): the item must land on the SECOND departure
+  // row, that row's counters must pay for it (not row 1), repricing must use
+  // that row's early-bird settings, and both transfer fields must clear.
+  const SECOND_DATE = '2027-10-20T00:00:00.000Z'
+  const transferSource = await payload.create({
+    collection: 'trips',
+    data: {
+      title: `Self-check transfer-src ${DB_TAG}`,
+      slug: `self-check-transfer-src-${DB_TAG}`,
+      price: 100,
+      startDate: MAIN_DATE,
+      endDate: '2027-07-05T00:00:00.000Z',
+      spotsTotal: 12,
+      spotsAvailable: 12,
+      earlyBirdSpotsRemaining: 2,
+      status: 'active',
+    } as any,
+    overrideAccess: true,
+  }) as any
+  const transferTarget = await payload.create({
+    collection: 'trips',
+    data: {
+      title: `Self-check transfer-tgt ${DB_TAG}`,
+      slug: `self-check-transfer-tgt-${DB_TAG}`,
+      price: 100,
+      earlyBirdPrice: 80,
+      earlyBirdUntil: '2026-01-01T00:00:00.000Z', // doc-level EB expired — rows carry their own
+      startDate: MAIN_DATE,
+      endDate: '2027-07-05T00:00:00.000Z',
+      spotsTotal: 12,
+      spotsAvailable: 12,
+      earlyBirdSpotsRemaining: 2,
+      status: 'active',
+      departureDates: [
+        // Row 1: EB deadline 2027-01-01 with 2 EB spots — must NOT be used
+        { startDate: ROW_DATE, endDate: '2027-08-19T00:00:00.000Z', spotsRemaining: 10, earlyBirdUntil: '2027-01-01T00:00:00.000Z', earlyBirdSpotsRemaining: 2 },
+        // Row 2 (the chosen one): only 1 EB spot → earlyBirdCount must be 1, not 2
+        { startDate: SECOND_DATE, endDate: '2027-10-24T00:00:00.000Z', spotsRemaining: 5, earlyBirdUntil: '2027-02-01T00:00:00.000Z', earlyBirdSpotsRemaining: 1 },
+      ],
+    } as any,
+    overrideAccess: true,
+  }) as any
+  const targetRow1 = transferTarget.departureDates.find((r: any) => r.startDate === ROW_DATE)
+  const targetRow2 = transferTarget.departureDates.find((r: any) => r.startDate === SECOND_DATE)
+  const transferOrder = await payload.create({
+    collection: 'orders',
+    data: {
+      status: 'pending', email: `${DB_TAG}-transfer@t.test`, firstName: 'T', lastName: 'R', phone: '1',
+      currency: 'EUR', totalAmount: 200, paymentMode: 'full', participationType: 'solo',
+      items: [{ itemType: 'trip', trip: transferSource.id, quantity: 2, participantCount: 2, earlyBirdCount: 2, startDate: MAIN_DATE }],
+    } as any,
+    overrideAccess: true,
+  }) as any
+  // Flip to paid via raw SQL — bypasses checkout hooks; the transfer hook only
+  // reads the status from the stored doc.
+  const raw2 = new Client({ connectionString: process.env.DATABASE_URI })
+  await raw2.connect()
+  await raw2.query('UPDATE orders SET status = \'paid\', spots_decremented_at = now() WHERE id = $1', [transferOrder.id])
+  await raw2.end()
+
+  await payload.update({
+    collection: 'orders', id: transferOrder.id, overrideAccess: true,
+    data: { transferItemTo: { relationTo: 'trips', value: transferTarget.id }, transferItemToStartDate: SECOND_DATE },
+  })
+  const transferred = await payload.findByID({ collection: 'orders', id: transferOrder.id, overrideAccess: true }) as any
+  const targetAfterTransfer = await payload.findByID({ collection: 'trips', id: transferTarget.id, overrideAccess: true }) as any
+  const sourceAfterTransfer = await payload.findByID({ collection: 'trips', id: transferSource.id, overrideAccess: true }) as any
+  const transferredItem = transferred.items.find((it: any) => it.itemType === 'trip')
+  const row1After = targetAfterTransfer.departureDates.find((r: any) => r.id === targetRow1.id)
+  const row2After = targetAfterTransfer.departureDates.find((r: any) => r.id === targetRow2.id)
+  assert((transferredItem.trip?.id ?? transferredItem.trip) === transferTarget.id, 'transfer: item points at the target trip', transferredItem?.trip)
+  assert(transferredItem.startDate === SECOND_DATE, 'transfer: item startDate is the CHOSEN second row date', transferredItem?.startDate)
+  assert(row2After.spotsRemaining === 3, 'transfer: spot decrement hit the second row (5→3)', row2After)
+  assert(row1After.spotsRemaining === 10, 'transfer: first row untouched (10)', row1After)
+  assert(row2After.earlyBirdSpotsRemaining === 0, 'transfer: row2 EB 1→0 (earlyBirdCount 1 = row2\'s setting)', row2After)
+  assert(targetAfterTransfer.spotsAvailable === 12, 'transfer: doc-level spotsAvailable untouched (12)', targetAfterTransfer.spotsAvailable)
+  assert(transferredItem.earlyBirdCount === 1, 'transfer: repricing used row2 early-bird (earlyBirdCount 1, not 2)', transferredItem)
+  assert(transferredItem.earlyBirdPrice === 80 && transferredItem.unitPrice === 90, 'transfer: repricing 1×80 + 1×100 = 180 → unit 90', transferredItem)
+  assert(sourceAfterTransfer.spotsAvailable === 14, 'transfer: old trip got its spots back (12→14)', sourceAfterTransfer.spotsAvailable)
+  assert(transferred.transferItemTo == null && transferred.transferItemToStartDate == null, 'transfer: both transfer fields cleared after save', transferred)
+  assert(typeof transferred.transferNote === 'string' && transferred.transferNote.includes('#' + transferSource.id), 'transfer: transferNote written', transferred.transferNote)
+
+  // Negative case: a transferItemToStartDate matching no row throws, listing the valid dates.
+  const paidOrder2 = await payload.create({
+    collection: 'orders',
+    data: {
+      status: 'pending', email: `${DB_TAG}-transfer2@t.test`, firstName: 'T', lastName: 'R', phone: '1',
+      currency: 'EUR', totalAmount: 200, paymentMode: 'full', participationType: 'solo',
+      items: [{ itemType: 'trip', trip: transferSource.id, quantity: 1, participantCount: 1, startDate: MAIN_DATE }],
+    } as any,
+    overrideAccess: true,
+  }) as any
+  const raw3 = new Client({ connectionString: process.env.DATABASE_URI })
+  await raw3.connect()
+  await raw3.query('UPDATE orders SET status = \'paid\', spots_decremented_at = now() WHERE id = $1', [paidOrder2.id])
+  await raw3.end()
+  let threw: Error | null = null
+  try {
+    await payload.update({
+      collection: 'orders', id: paidOrder2.id, overrideAccess: true,
+      data: { transferItemTo: { relationTo: 'trips', value: transferTarget.id }, transferItemToStartDate: '2030-01-01T00:00:00.000Z' },
+    })
+  } catch (err) {
+    threw = err as Error
+  }
+  const message = threw?.message ?? ''
+  assert(!!threw, 'transfer: bad transferItemToStartDate is refused', message)
+  assert(message.includes('2027-07-01') && message.includes('2027-08-15') && message.includes('2027-10-20'), 'transfer: error lists all valid dates', message)
+  const unpaidCheck = await payload.create({
+    collection: 'orders',
+    data: {
+      status: 'pending', email: `${DB_TAG}-transfer3@t.test`, firstName: 'T', lastName: 'R', phone: '1',
+      currency: 'EUR', totalAmount: 100, paymentMode: 'full', participationType: 'solo',
+      items: [{ itemType: 'trip', trip: transferSource.id, quantity: 1, participantCount: 1, startDate: MAIN_DATE }],
+    } as any,
+    overrideAccess: true,
+  }) as any
+  // Backward compatibility: no transferItemToStartDate → auto-pick keeps the old
+  // startDate (matching row fallback would use it, otherwise first upcoming).
+  await payload.update({
+    collection: 'orders', id: unpaidCheck.id, overrideAccess: true,
+    data: { transferItemTo: { relationTo: 'trips', value: transferTarget.id } },
+  })
+  const autoTransferred = await payload.findByID({ collection: 'orders', id: unpaidCheck.id, overrideAccess: true }) as any
+  assert(autoTransferred.items[0].startDate === ROW_DATE, 'transfer (auto-pick, no chosen date): first upcoming departure row (2027-08-15)', autoTransferred.items[0]?.startDate)
 
   console.log(failures === 0 ? '\nALL CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`)
   // Open handles (payload pool, redis, scheduled hooks) would keep bun alive

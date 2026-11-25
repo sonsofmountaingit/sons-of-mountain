@@ -527,6 +527,18 @@
     "lines": 26,
     "group": "other"
   },
+  "src/migrations/20261122_order_transfer_fields.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 68,
+    "group": "other"
+  },
   "src/migrations/20260921_hero_image_positions.ts": {
     "exports": [
       "up",
@@ -626,9 +638,11 @@
       "./20260924_departure_dates",
       "./20261015_min_participants",
       "./20261110_per_date_early_bird",
-      "./20261110b_per_date_spots"
+      "./20261110b_per_date_spots",
+      "./20261110c_per_date_eb_deadline",
+      "./20261122_order_transfer_fields"
     ],
-    "lines": 352,
+    "lines": 364,
     "group": "other"
   },
   "src/migrations/20260719b_email_marketing_platform.ts": {
@@ -737,6 +751,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 19,
+    "group": "other"
+  },
+  "src/migrations/20261110c_per_date_eb_deadline.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 32,
     "group": "other"
   },
   "src/migrations/20260921b_hero_image_positions_versions.ts": {
@@ -1584,7 +1610,7 @@
       "payload",
       "@payload-config"
     ],
-    "lines": 154,
+    "lines": 165,
     "group": "api"
   },
   "src/app/api/waitlist/join/route.ts": {
@@ -5753,6 +5779,22 @@
     "lines": 11,
     "group": "payload"
   },
+  "src/payload/hooks/transferConfirmation.ts": {
+    "exports": [
+      "sendTransferConfirmation"
+    ],
+    "types": [],
+    "imports": [
+      "payload",
+      "@/lib/after-response",
+      "@/lib/email-flows",
+      "@/lib/email-logger",
+      "@/lib/resend",
+      "@/lib/escape-html"
+    ],
+    "lines": 74,
+    "group": "payload"
+  },
   "src/payload/hooks/normalizeFitnessRatings.ts": {
     "exports": [
       "normalizeFitnessRatings"
@@ -6035,7 +6077,7 @@
     "imports": [
       "payload"
     ],
-    "lines": 47,
+    "lines": 57,
     "group": "collections"
   },
   "src/payload/collections/shared/bookingDeadlineField.ts": {
@@ -6095,9 +6137,11 @@
       "payload",
       "../hooks/emailFlowTriggers",
       "../hooks/decrementSpotsOnPaid",
-      "../hooks/purchaseConfirmation"
+      "../hooks/purchaseConfirmation",
+      "../hooks/transferConfirmation",
+      "@/lib/order-transfer"
     ],
-    "lines": 703,
+    "lines": 726,
     "group": "collections"
   },
   "src/payload/collections/Stories.ts": {
@@ -7646,10 +7690,9 @@
       "@/components/forms/WaitlistFormModal",
       "@/lib/use-translations",
       "@/lib/spots",
-      "@/lib/early-bird",
       "@/lib/early-bird"
     ],
-    "lines": 207,
+    "lines": 205,
     "group": "ui"
   },
   "src/components/ui/destination-page/BookingDrawer.tsx": {
@@ -7666,7 +7709,7 @@
       "@/lib/gtag",
       "@/lib/early-bird"
     ],
-    "lines": 301,
+    "lines": 304,
     "group": "ui"
   },
   "src/components/ui/destination-page/ItinerarySectionClient.tsx": {
@@ -8132,7 +8175,7 @@
       "@/lib/translations",
       "@/lib/seasons"
     ],
-    "lines": 827,
+    "lines": 814,
     "group": "ui"
   },
   "src/components/ui/Footer.tsx": {
@@ -9335,6 +9378,7 @@
       "sendOrderConfirmationEmail",
       "sendRegistrationConfirmationEmail",
       "decrementRegistrationSpots",
+      "decrementOrderItemsSpotsAndStockUnlocked",
       "decrementOrderItemsSpotsAndStock",
       "handleCheckoutAsyncPaymentFailed",
       "handleCheckoutCompleted",
@@ -9358,9 +9402,10 @@
       "@/lib/ga4-measurement-protocol",
       "@/lib/checkout-promotions",
       "@/lib/security/rate-limit",
-      "@/lib/early-bird"
+      "@/lib/early-bird",
+      "@/lib/spots"
     ],
-    "lines": 1521,
+    "lines": 1487,
     "group": "lib"
   },
   "src/lib/security/altcha.ts": {
@@ -9502,6 +9547,22 @@
     "lines": 7,
     "group": "lib"
   },
+  "src/lib/order-transfer.ts": {
+    "exports": [
+      "transferOrderItem"
+    ],
+    "types": [],
+    "imports": [
+      "payload",
+      "@/lib/security/rate-limit",
+      "@/lib/spots",
+      "@/lib/early-bird",
+      "@/lib/pricing/dynamic",
+      "@/lib/stripe-webhooks"
+    ],
+    "lines": 211,
+    "group": "lib"
+  },
   "src/lib/payload-auth.ts": {
     "exports": [
       "verifyPayloadJWT"
@@ -9576,6 +9637,7 @@
       "departureRowForDate",
       "earlyBirdSpotsForDate",
       "spotsForDate",
+      "earlyBirdUntilForDate",
       "docEarlyBirdSpotsRemaining",
       "docSpotsRemaining"
     ],
@@ -9583,7 +9645,7 @@
       "DepartureDateRow"
     ],
     "imports": [],
-    "lines": 85,
+    "lines": 99,
     "group": "lib"
   },
   "src/lib/cart-store.ts": {
@@ -9660,6 +9722,9 @@
   },
   "src/lib/spots.ts": {
     "exports": [
+      "applyDateDecrement",
+      "applyDateIncrement",
+      "totalSpotsRemaining",
       "getSpotsLabel",
       "isSpotsLow",
       "getSpotWord",
@@ -9667,8 +9732,10 @@
       "formatSpots"
     ],
     "types": [],
-    "imports": [],
-    "lines": 49,
+    "imports": [
+      "@/lib/early-bird"
+    ],
+    "lines": 125,
     "group": "lib"
   },
   "src/lib/seasons.ts": {
@@ -9959,9 +10026,10 @@
       "payload",
       "@payload-config",
       "@/lib/escape-html",
-      "@/lib/stripe-webhooks"
+      "@/lib/stripe-webhooks",
+      "@/lib/spots"
     ],
-    "lines": 139,
+    "lines": 157,
     "group": "lib"
   },
   "src/lib/cron/send-registration-forms.ts": {
@@ -9988,7 +10056,7 @@
       "@/lib/travel-status",
       "@/lib/early-bird"
     ],
-    "lines": 165,
+    "lines": 247,
     "group": "lib"
   },
   "src/lib/cron/reconcile-checkout-payments.ts": {

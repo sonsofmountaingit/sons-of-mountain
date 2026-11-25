@@ -265,6 +265,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20261122_order_transfer_fields.ts",
+      "label": "migrations/20261122_order_transfer_fields.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260921_hero_image_positions.ts",
       "label": "migrations/20260921_hero_image_positions.ts",
       "group": "other",
@@ -339,6 +345,12 @@
     {
       "id": "src/migrations/20260831b_customer_verification_column_name.ts",
       "label": "migrations/20260831b_customer_verification_column_name.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20261110c_per_date_eb_deadline.ts",
+      "label": "migrations/20261110c_per_date_eb_deadline.ts",
       "group": "other",
       "size": 6
     },
@@ -2293,6 +2305,12 @@
       "size": 6
     },
     {
+      "id": "src/payload/hooks/transferConfirmation.ts",
+      "label": "hooks/transferConfirmation.ts",
+      "group": "payload",
+      "size": 6
+    },
+    {
       "id": "src/payload/hooks/normalizeFitnessRatings.ts",
       "label": "hooks/normalizeFitnessRatings.ts",
       "group": "payload",
@@ -3898,7 +3916,7 @@
       "id": "src/lib/after-response.ts",
       "label": "lib/after-response.ts",
       "group": "lib",
-      "size": 8
+      "size": 10
     },
     {
       "id": "src/lib/email-renderer.ts",
@@ -3940,7 +3958,7 @@
       "id": "src/lib/security/rate-limit.ts",
       "label": "security/rate-limit.ts",
       "group": "lib",
-      "size": 16
+      "size": 18
     },
     {
       "id": "src/lib/get-default-strings.ts",
@@ -3952,7 +3970,7 @@
       "id": "src/lib/escape-html.ts",
       "label": "lib/escape-html.ts",
       "group": "lib",
-      "size": 18
+      "size": 20
     },
     {
       "id": "src/lib/ga4-measurement-protocol.ts",
@@ -3995,6 +4013,12 @@
       "label": "lib/use-translations.ts",
       "group": "lib",
       "size": 20
+    },
+    {
+      "id": "src/lib/order-transfer.ts",
+      "label": "lib/order-transfer.ts",
+      "group": "lib",
+      "size": 6
     },
     {
       "id": "src/lib/payload-auth.ts",
@@ -4066,7 +4090,7 @@
       "id": "src/lib/spots.ts",
       "label": "lib/spots.ts",
       "group": "lib",
-      "size": 6
+      "size": 12
     },
     {
       "id": "src/lib/seasons.ts",
@@ -4126,7 +4150,7 @@
       "id": "src/lib/pricing/dynamic.ts",
       "label": "pricing/dynamic.ts",
       "group": "lib",
-      "size": 8
+      "size": 10
     },
     {
       "id": "src/lib/animations.ts",
@@ -4571,6 +4595,14 @@
     {
       "source": "src/migrations/index.ts",
       "target": "src/migrations/20261110b_per_date_spots.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261110c_per_date_eb_deadline.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261122_order_transfer_fields.ts"
     },
     {
       "source": "src/seed/gallery.ts",
@@ -7353,6 +7385,26 @@
       "target": "src/payload/payload.config.ts"
     },
     {
+      "source": "src/payload/hooks/transferConfirmation.ts",
+      "target": "src/lib/after-response.ts"
+    },
+    {
+      "source": "src/payload/hooks/transferConfirmation.ts",
+      "target": "src/lib/email-flows.ts"
+    },
+    {
+      "source": "src/payload/hooks/transferConfirmation.ts",
+      "target": "src/lib/email-logger.ts"
+    },
+    {
+      "source": "src/payload/hooks/transferConfirmation.ts",
+      "target": "src/lib/resend.ts"
+    },
+    {
+      "source": "src/payload/hooks/transferConfirmation.ts",
+      "target": "src/lib/escape-html.ts"
+    },
+    {
       "source": "src/payload/hooks/purchaseConfirmation.ts",
       "target": "src/lib/after-response.ts"
     },
@@ -7531,6 +7583,14 @@
     {
       "source": "src/payload/collections/Orders.ts",
       "target": "src/payload/hooks/purchaseConfirmation.ts"
+    },
+    {
+      "source": "src/payload/collections/Orders.ts",
+      "target": "src/payload/hooks/transferConfirmation.ts"
+    },
+    {
+      "source": "src/payload/collections/Orders.ts",
+      "target": "src/lib/order-transfer.ts"
     },
     {
       "source": "src/payload/collections/Stories.ts",
@@ -9086,6 +9146,10 @@
     },
     {
       "source": "src/lib/stripe-webhooks.ts",
+      "target": "src/lib/spots.ts"
+    },
+    {
+      "source": "src/lib/stripe-webhooks.ts",
       "target": "src/lib/stripe.ts"
     },
     {
@@ -9125,6 +9189,26 @@
       "target": "src/lib/language-context.tsx"
     },
     {
+      "source": "src/lib/order-transfer.ts",
+      "target": "src/lib/security/rate-limit.ts"
+    },
+    {
+      "source": "src/lib/order-transfer.ts",
+      "target": "src/lib/spots.ts"
+    },
+    {
+      "source": "src/lib/order-transfer.ts",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/lib/order-transfer.ts",
+      "target": "src/lib/pricing/dynamic.ts"
+    },
+    {
+      "source": "src/lib/order-transfer.ts",
+      "target": "src/lib/stripe-webhooks.ts"
+    },
+    {
       "source": "src/lib/stripe-product-sync.ts",
       "target": "src/lib/stripe.ts"
     },
@@ -9135,6 +9219,10 @@
     {
       "source": "src/lib/send-registration-forms.ts",
       "target": "src/lib/escape-html.ts"
+    },
+    {
+      "source": "src/lib/spots.ts",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/lib/lexical-internal-link.test.ts",
@@ -9279,6 +9367,10 @@
     {
       "source": "src/lib/cron/grace-period.ts",
       "target": "src/lib/stripe-webhooks.ts"
+    },
+    {
+      "source": "src/lib/cron/grace-period.ts",
+      "target": "src/lib/spots.ts"
     },
     {
       "source": "src/lib/cron/grace-period.ts",
@@ -9705,6 +9797,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-11-20T11:11:41.787Z",
-  "fileCount": 723
+  "builtAt": "2026-11-25T10:00:42.494Z",
+  "fileCount": 727
 }
