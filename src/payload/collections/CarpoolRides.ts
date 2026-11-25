@@ -99,6 +99,13 @@ export const CarpoolRides: CollectionConfig = {
           label: 'Организатор',
           fields: [
             {
+              name: 'checkoutOrder',
+              type: 'relationship',
+              relationTo: 'orders',
+              label: 'Платена поръчка',
+              admin: { readOnly: true, description: 'Попълва се автоматично след успешно плащане' },
+            },
+            {
               name: 'organizerRegistration',
               type: 'relationship',
               relationTo: 'registrations',
@@ -131,6 +138,13 @@ export const CarpoolRides: CollectionConfig = {
               label: 'Записани пътници',
               admin: { readOnly: true, description: 'Попълва се автоматично при записване' },
               fields: [
+                {
+                  name: 'orderRef',
+                  type: 'relationship',
+                  relationTo: 'orders',
+                  label: 'Поръчка',
+                  admin: { readOnly: true },
+                },
                 {
                   name: 'registration',
                   type: 'relationship',

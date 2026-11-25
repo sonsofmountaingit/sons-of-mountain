@@ -56,6 +56,12 @@ export async function GET(req: NextRequest) {
 
     const rows = new Map<string, StatRow>()
 
+  // "Свободни" is derived from occupancy (Общо − Заети), not the doc-level
+  // spots_available counter: per-date allocations decrement the departureDates
+  // row counters (not doc-level), so the raw field freezes while bookings move.
+  // Deriving keeps Свободни and Заети consistent and reflects transfers/bookings
+  // immediately, matching what the site's checkout actually enforces.
+
     const idOf = (v: unknown): string | null => {
       if (v == null) return null
       return typeof v === 'object' ? String((v as { id?: unknown }).id ?? '') || null : String(v)
@@ -140,10 +146,15 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // `spotsAvailable` is the stored, administrator-controlled balance. The
-    // occupant list and Taken column are based only on paid records and must not
-    // silently replace a manual availability adjustment.
+    // Derive Свободни from occupancy: Общо − Заети. Admin capacity adjustments
+    // stay respected through spotsTotal; the stored doc-level spots_available
+    // field is NOT used here because per-date bookings decrement the
+    // departureDates row counters instead, leaving doc-level frozen.
     const result = Array.from(rows.values())
+      .map((r) => ({
+        ...r,
+        spotsAvailable: r.spotsTotal != null ? Math.max(0, r.spotsTotal - r.spotsTaken) : r.spotsAvailable,
+      }))
       .sort((a, b) => a.title.localeCompare(b.title))
     return NextResponse.json({ rows: result })
   } catch (err) {

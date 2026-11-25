@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { z } from 'zod'
+import { toast } from 'sonner'
 import { AuthForm } from './AuthForm'
 import { SignupSecurity, type SignupSecurityHandle } from './SignupSecurity'
 import { signIn, signUp } from '@/lib/auth-client'
@@ -25,6 +26,7 @@ const signupSchema = z.object({
 
 export function AuthModal({ onSuccess, onClose }: Props) {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [captchaVerified, setCaptchaVerified] = useState(false)
   const backdropRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const securityRef = useRef<SignupSecurityHandle>(null)
@@ -60,6 +62,7 @@ export function AuthModal({ onSuccess, onClose }: Props) {
       formRenderedAt: extra.formRenderedAt as number,
     })
     if (result.error) return { error: result.error.message ?? 'Регистрацията неуспешна' }
+    toast.success('Регистрацията е успешна! Изпратихме ти имейл – потвърди адреса си, за да влезеш.', { duration: 10000 })
     return { success: 'Провери имейла си, за да активираш профила.' }
   }
 
@@ -121,7 +124,8 @@ export function AuthModal({ onSuccess, onClose }: Props) {
             ]}
             submitLabel="СЪЗДАЙ ПРОФИЛ"
             onSubmit={onSignup}
-            extra={<SignupSecurity ref={securityRef} />}
+            isSubmitDisabled={!captchaVerified}
+            extra={<SignupSecurity ref={securityRef} onCaptchaChange={setCaptchaVerified} />}
             getExtraData={() => securityRef.current?.getFields() ?? { captchaPayload: '', website: '', formRenderedAt: Date.now() }}
           />
         )}

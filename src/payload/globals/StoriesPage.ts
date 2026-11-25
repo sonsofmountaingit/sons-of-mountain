@@ -23,7 +23,7 @@ export const StoriesPage: GlobalConfig = {
       },
     },
     { name: 'heading', type: 'text', defaultValue: 'Истории' },
-    { name: 'subheading', type: 'text', defaultValue: 'Разкази от нашите пътешественици' },
+    { name: 'subheading', type: 'text', defaultValue: 'Разкази от нашите планинари' },
     { name: 'puckData', type: 'json', admin: { hidden: true } },
   ],
   hooks: {

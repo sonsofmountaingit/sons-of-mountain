@@ -54,7 +54,7 @@ export const About: GlobalConfig = {
     {
       name: 'heroStatLabel',
       type: 'text',
-      defaultValue: 'пътешественици с нас',
+      defaultValue: 'планинари с нас',
     },
     {
       name: 'heroImage',

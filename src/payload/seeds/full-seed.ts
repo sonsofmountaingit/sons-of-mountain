@@ -731,7 +731,7 @@ async function seedGlobals(
 
   // TestimonialsSection
   await payload.updateGlobal({ slug: 'testimonials-section', data: {
-    heading: 'Какво казват пътешествениците',
+    heading: 'Какво казват планинарите',
     subheading: 'Над 500 доволни участника от 2018 насам.',
   } as any, overrideAccess: true })
   console.log('  global: testimonials-section')

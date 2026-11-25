@@ -40,7 +40,7 @@ export async function reserveCheckoutPromotions(payload: BasePayload, input: Res
         SELECT COUNT(*)::int AS count
         FROM "checkout_promotion_reservations"
         WHERE "discount_code_id" = ${discountCodeId}
-          AND "status" IN ('reserved', 'consumed')
+          AND "status" = 'reserved'
       `)
       const reservedCount = Number((reservations as any).rows?.[0]?.count ?? 0)
       const maxUses = input.maxDiscountUses ?? row.max_uses

@@ -33,8 +33,8 @@ async function EditorContent() {
           ],
           navLinksRight: n?.navLinksRight ?? [
             { label: 'ГАЛЕРИЯ', href: '/gallery' },
-            { label: 'БЛОГ', href: '/blog' },
             { label: 'ЗА НАС', href: '/about' },
+            { label: 'БЛОГ', href: '/blog' },
             { label: 'КОНТАКТИ', href: '/contact' },
           ],
           instagramUrl: n?.instagramUrl ?? 'https://instagram.com/sonsofmountains',

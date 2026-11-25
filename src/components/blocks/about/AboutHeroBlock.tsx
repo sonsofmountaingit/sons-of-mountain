@@ -24,7 +24,7 @@ export function AboutHeroBlock({
   heroCtaLabel = 'Разгледай пътуванията',
   heroCtaUrl = '/destinations',
   heroStatNumber = '4 200+',
-  heroStatLabel = 'пътешественици с нас',
+  heroStatLabel = 'планинари с нас',
   heroImageUrl,
   heroImagePositionX = 50,
   heroImagePositionY = 50,

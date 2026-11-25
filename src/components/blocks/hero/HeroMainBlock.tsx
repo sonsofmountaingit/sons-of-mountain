@@ -2,7 +2,6 @@
 
 import React from 'react'
 import Image from 'next/image'
-import { DropZone } from '@puckeditor/core'
 
 interface HeroMainBlockProps {
   backgroundVideoUrl?: string
@@ -11,6 +10,7 @@ interface HeroMainBlockProps {
   contentAlign?: string
   height?: string
   children?: React.ReactNode
+  puck?: { renderDropZone?: (args: { zone: string }) => React.ReactNode }
 }
 
 const alignClass: Record<string, string> = {
@@ -32,6 +32,7 @@ export function HeroMainBlock({
   contentAlign = 'bottom-center',
   height = 'screen',
   children,
+  puck,
 }: HeroMainBlockProps) {
   const align = alignClass[contentAlign] ?? alignClass['bottom-center']
   const sectionHeight = heightStyle[height] ?? '100dvh'
@@ -66,7 +67,7 @@ export function HeroMainBlock({
 
       <div className={`absolute inset-0 z-10 flex flex-col px-8 md:px-16 ${align}`}>
         <div className="max-w-4xl w-full">
-          {children ?? <DropZone zone="hero-content" />}
+          {children ?? puck?.renderDropZone?.({ zone: 'hero-content' })}
         </div>
       </div>
     </section>

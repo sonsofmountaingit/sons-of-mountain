@@ -6,7 +6,9 @@ import { scheduleStripeSync } from '@/lib/stripe-product-sync'
 import { sendRegistrationFormsFor } from '@/lib/send-registration-forms'
 import { paymentPlanFields } from './shared/paymentPlanFields'
 import { bookingDeadlineField } from './shared/bookingDeadlineField'
+import { departureDatesField } from './shared/departureDatesField'
 import { hasTravelEnded } from '@/lib/travel-status'
+import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const revalidateTag = _revalidateTag
@@ -112,6 +114,18 @@ export const Trips: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'minParticipants',
+      type: 'number',
+      min: 0,
+      admin: { position: 'sidebar', description: 'Минимален брой записани участници за провеждане (празно = не се показва на сайта)' },
+    },
+    {
+      name: 'cancellationNoticeDays',
+      type: 'number',
+      min: 0,
+      admin: { position: 'sidebar', description: 'Дни преди началото, за които участниците се уведомяват при несъбрана група' },
+    },
+    {
       name: 'maxParticipantsPerRegistration',
       type: 'number',
       defaultValue: 4,
@@ -141,6 +155,7 @@ export const Trips: CollectionConfig = {
       type: 'date',
       required: true,
     },
+    departureDatesField,
     // Stripe — auto-managed
     {
       name: 'stripeProductId',
@@ -169,12 +184,24 @@ export const Trips: CollectionConfig = {
       relationTo: 'media',
     },
     {
+      name: 'heroImagePosition',
+      type: 'json',
+      defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+      admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+    },
+    {
       name: 'heroGallery',
       type: 'array',
       admin: { description: 'Additional images shown as thumbnails at the bottom-right of the hero.' },
       fields: [
         { name: 'image', type: 'upload', relationTo: 'media', required: true },
         { name: 'alt', type: 'text' },
+        {
+          name: 'position',
+          type: 'json',
+          defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+          admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+        },
       ],
     },
     {
@@ -543,6 +570,7 @@ export const Trips: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
+      normalizeFitnessRatings,
       ({ data }: { data: Record<string, unknown> }) => {
         const endDate = data.endDate as string | null
         if (!endDate || data.status === 'draft') return data

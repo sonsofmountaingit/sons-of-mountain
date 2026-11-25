@@ -1,6 +1,12 @@
 {
   "nodes": [
     {
+      "id": "src/migrations/20260918_carpool_checkout_link.ts",
+      "label": "migrations/20260918_carpool_checkout_link.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260807b_programs_free_transfer.ts",
       "label": "migrations/20260807b_programs_free_transfer.ts",
       "group": "other",
@@ -21,6 +27,12 @@
     {
       "id": "src/migrations/20260716_customers_native_auth.ts",
       "label": "migrations/20260716_customers_native_auth.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260924_departure_dates.ts",
+      "label": "migrations/20260924_departure_dates.ts",
       "group": "other",
       "size": 6
     },
@@ -55,6 +67,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260918_carpool_idempotency.ts",
+      "label": "migrations/20260918_carpool_idempotency.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260624_add_page_columns.ts",
       "label": "migrations/20260624_add_page_columns.ts",
       "group": "other",
@@ -69,6 +87,12 @@
     {
       "id": "src/migrations/20260806_discount_codes_applicable_scope.ts",
       "label": "migrations/20260806_discount_codes_applicable_scope.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20261015_min_participants.ts",
+      "label": "migrations/20261015_min_participants.ts",
       "group": "other",
       "size": 6
     },
@@ -121,6 +145,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260918_carpool_rides.ts",
+      "label": "migrations/20260918_carpool_rides.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260812_resend_delivery_tracking.ts",
       "label": "migrations/20260812_resend_delivery_tracking.ts",
       "group": "other",
@@ -129,6 +159,18 @@
     {
       "id": "src/migrations/20260714d_guides_bio_jsonb.ts",
       "label": "migrations/20260714d_guides_bio_jsonb.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20261008_rename_carpool_passenger_order.ts",
+      "label": "migrations/20261008_rename_carpool_passenger_order.ts",
+      "group": "other",
+      "size": 4
+    },
+    {
+      "id": "src/migrations/20260902_abandoned_carts_customer.ts",
+      "label": "migrations/20260902_abandoned_carts_customer.ts",
       "group": "other",
       "size": 6
     },
@@ -187,6 +229,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20261110b_per_date_spots.ts",
+      "label": "migrations/20261110b_per_date_spots.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260803_footer_tiktok_followers.ts",
       "label": "migrations/20260803_footer_tiktok_followers.ts",
       "group": "other",
@@ -217,6 +265,18 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260921_hero_image_positions.ts",
+      "label": "migrations/20260921_hero_image_positions.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260902_order_payment_monotonicity.ts",
+      "label": "migrations/20260902_order_payment_monotonicity.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260720_free_transfer_return_date.ts",
       "label": "migrations/20260720_free_transfer_return_date.ts",
       "group": "other",
@@ -235,6 +295,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260902_favorites_customer.ts",
+      "label": "migrations/20260902_favorites_customer.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260902_checkout_promotion_reservations.ts",
       "label": "migrations/20260902_checkout_promotion_reservations.ts",
       "group": "other",
@@ -243,6 +309,12 @@
     {
       "id": "src/migrations/20260814_order_spot_decrement_marker.ts",
       "label": "migrations/20260814_order_spot_decrement_marker.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20261110_per_date_early_bird.ts",
+      "label": "migrations/20261110_per_date_early_bird.ts",
       "group": "other",
       "size": 6
     },
@@ -271,8 +343,20 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20260921b_hero_image_positions_versions.ts",
+      "label": "migrations/20260921b_hero_image_positions_versions.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260811_customer_profile_fields.ts",
       "label": "migrations/20260811_customer_profile_fields.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
+      "id": "src/migrations/20260923_campaign_resend_message_ids.ts",
+      "label": "migrations/20260923_campaign_resend_message_ids.ts",
       "group": "other",
       "size": 6
     },
@@ -585,6 +669,12 @@
     {
       "id": "src/app/api/waitlist/join/route.ts",
       "label": "join/route.ts",
+      "group": "api",
+      "size": 4
+    },
+    {
+      "id": "src/app/api/metrics/route.ts",
+      "label": "metrics/route.ts",
       "group": "api",
       "size": 4
     },
@@ -2203,6 +2293,12 @@
       "size": 6
     },
     {
+      "id": "src/payload/hooks/normalizeFitnessRatings.ts",
+      "label": "hooks/normalizeFitnessRatings.ts",
+      "group": "payload",
+      "size": 10
+    },
+    {
       "id": "src/payload/hooks/purchaseConfirmation.ts",
       "label": "hooks/purchaseConfirmation.ts",
       "group": "payload",
@@ -2315,6 +2411,12 @@
       "label": "collections/Pages.ts",
       "group": "collections",
       "size": 6
+    },
+    {
+      "id": "src/payload/collections/shared/departureDatesField.ts",
+      "label": "shared/departureDatesField.ts",
+      "group": "collections",
+      "size": 8
     },
     {
       "id": "src/payload/collections/shared/bookingDeadlineField.ts",
@@ -3046,7 +3148,7 @@
       "id": "src/components/ui/destination-page/FloatingBookingBar.tsx",
       "label": "destination-page/FloatingBookingBar.tsx",
       "group": "ui",
-      "size": 8
+      "size": 6
     },
     {
       "id": "src/components/ui/destination-page/BookingDrawer.tsx",
@@ -3070,7 +3172,7 @@
       "id": "src/components/ui/destination-page/DestinationBookingController.tsx",
       "label": "destination-page/DestinationBookingController.tsx",
       "group": "ui",
-      "size": 8
+      "size": 10
     },
     {
       "id": "src/components/ui/destination-page/GuidesSection.tsx",
@@ -3640,7 +3742,7 @@
       "id": "src/components/admin/CancelOrderButton.tsx",
       "label": "admin/CancelOrderButton.tsx",
       "group": "admin",
-      "size": 4
+      "size": 6
     },
     {
       "id": "src/components/admin/BlogPageVisualEditorButton.tsx",
@@ -3675,6 +3777,12 @@
     {
       "id": "src/components/admin/CalendarCtaVisualEditorButton.tsx",
       "label": "admin/CalendarCtaVisualEditorButton.tsx",
+      "group": "admin",
+      "size": 6
+    },
+    {
+      "id": "src/components/admin/HeroImagePositionField.tsx",
+      "label": "admin/HeroImagePositionField.tsx",
       "group": "admin",
       "size": 6
     },
@@ -3919,6 +4027,12 @@
       "size": 6
     },
     {
+      "id": "src/lib/early-bird.ts",
+      "label": "lib/early-bird.ts",
+      "group": "lib",
+      "size": 20
+    },
+    {
       "id": "src/lib/cart-store.ts",
       "label": "lib/cart-store.ts",
       "group": "lib",
@@ -3943,10 +4057,34 @@
       "size": 8
     },
     {
+      "id": "src/lib/monitoring.ts",
+      "label": "lib/monitoring.ts",
+      "group": "lib",
+      "size": 8
+    },
+    {
       "id": "src/lib/spots.ts",
       "label": "lib/spots.ts",
       "group": "lib",
       "size": 6
+    },
+    {
+      "id": "src/lib/seasons.ts",
+      "label": "lib/seasons.ts",
+      "group": "lib",
+      "size": 8
+    },
+    {
+      "id": "src/lib/lexical-internal-link.ts",
+      "label": "lib/lexical-internal-link.ts",
+      "group": "lib",
+      "size": 8
+    },
+    {
+      "id": "src/lib/lexical-internal-link.test.ts",
+      "label": "lib/lexical-internal-link.test.ts",
+      "group": "lib",
+      "size": 4
     },
     {
       "id": "src/lib/metadata.ts",
@@ -4108,6 +4246,12 @@
       "id": "src/lib/cron/voucher-delivery.ts",
       "label": "cron/voucher-delivery.ts",
       "group": "lib",
+      "size": 8
+    },
+    {
+      "id": "src/fonts/index.ts",
+      "label": "fonts/index.ts",
+      "group": "other",
       "size": 8
     },
     {
@@ -4375,6 +4519,58 @@
     {
       "source": "src/migrations/index.ts",
       "target": "src/migrations/20260902_installment_attempts.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260902_abandoned_carts_customer.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260902_favorites_customer.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260902_order_payment_monotonicity.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260918_carpool_rides.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260918_carpool_checkout_link.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260918_carpool_idempotency.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260921_hero_image_positions.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260921b_hero_image_positions_versions.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260923_campaign_resend_message_ids.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20260924_departure_dates.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261015_min_participants.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261110_per_date_early_bird.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261110b_per_date_spots.ts"
     },
     {
       "source": "src/seed/gallery.ts",
@@ -4673,6 +4869,10 @@
       "target": "src/lib/email-flows.ts"
     },
     {
+      "source": "src/app/api/metrics/route.ts",
+      "target": "src/lib/monitoring.ts"
+    },
+    {
       "source": "src/app/api/draft/route.ts",
       "target": "src/payload/payload.config.ts"
     },
@@ -4850,6 +5050,10 @@
     },
     {
       "source": "src/app/api/checkout/route.ts",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/app/api/checkout/route.ts",
       "target": "src/lib/stripe.ts"
     },
     {
@@ -4943,6 +5147,10 @@
     {
       "source": "src/app/api/cart/validate/route.ts",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/app/api/cart/validate/route.ts",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/app/api/cart/abandoned/route.ts",
@@ -5541,6 +5749,10 @@
       "target": "src/lib/travel-status.ts"
     },
     {
+      "source": "src/app/(frontend)/calendar/page.tsx",
+      "target": "src/lib/seasons.ts"
+    },
+    {
       "source": "src/app/(frontend)/destinations/page.tsx",
       "target": "src/payload/payload.config.ts"
     },
@@ -5554,7 +5766,15 @@
     },
     {
       "source": "src/app/(frontend)/destinations/page.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/app/(frontend)/destinations/page.tsx",
       "target": "src/components/analytics/ViewItemListTracker.tsx"
+    },
+    {
+      "source": "src/app/(frontend)/destinations/[slug]/page.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/app/(frontend)/destinations/[slug]/page.tsx",
@@ -5990,6 +6210,10 @@
     },
     {
       "source": "src/app/(frontend)/blog/[slug]/page.tsx",
+      "target": "src/lib/lexical-internal-link.ts"
+    },
+    {
+      "source": "src/app/(frontend)/blog/[slug]/page.tsx",
       "target": "src/lib/media-url.ts"
     },
     {
@@ -6270,6 +6494,10 @@
     },
     {
       "source": "src/app/(frontend)/layout.tsx",
+      "target": "src/fonts/index.ts"
+    },
+    {
+      "source": "src/app/(frontend)/layout.tsx",
       "target": "src/lib/language-context.tsx"
     },
     {
@@ -6426,11 +6654,19 @@
     },
     {
       "source": "src/app/(frontend)/trips/page.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/app/(frontend)/trips/page.tsx",
       "target": "src/components/analytics/SelectItemLink.tsx"
     },
     {
       "source": "src/app/(frontend)/trips/page.tsx",
       "target": "src/components/analytics/ViewItemListTracker.tsx"
+    },
+    {
+      "source": "src/app/(frontend)/trips/[slug]/page.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/app/(frontend)/trips/[slug]/page.tsx",
@@ -6526,7 +6762,7 @@
     },
     {
       "source": "src/app/(frontend)/trips/[slug]/page.tsx",
-      "target": "src/components/ui/destination-page/FloatingBookingBar.tsx"
+      "target": "src/components/ui/destination-page/DestinationBookingController.tsx"
     },
     {
       "source": "src/app/(frontend)/page.tsx",
@@ -6658,6 +6894,14 @@
     },
     {
       "source": "src/app/(payload)/admin/importMap.js",
+      "target": "src/components/admin/HeroImagePositionField.tsx"
+    },
+    {
+      "source": "src/app/(payload)/admin/importMap.js",
+      "target": "src/components/admin/CancelOrderButton.tsx"
+    },
+    {
+      "source": "src/app/(payload)/admin/importMap.js",
       "target": "src/payload/components/MailyEditor.tsx"
     },
     {
@@ -6779,6 +7023,10 @@
     {
       "source": "src/app/(payload)/layout.tsx",
       "target": "src/payload/payload.config.ts"
+    },
+    {
+      "source": "src/app/(payload)/layout.tsx",
+      "target": "src/fonts/index.ts"
     },
     {
       "source": "src/app/(payload)/layout.tsx",
@@ -7162,7 +7410,15 @@
     },
     {
       "source": "src/payload/collections/Trips.ts",
+      "target": "src/payload/collections/shared/departureDatesField.ts"
+    },
+    {
+      "source": "src/payload/collections/Trips.ts",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/payload/collections/Trips.ts",
+      "target": "src/payload/hooks/normalizeFitnessRatings.ts"
     },
     {
       "source": "src/payload/collections/Registrations.ts",
@@ -7199,6 +7455,10 @@
     {
       "source": "src/payload/collections/Programs.ts",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/payload/collections/Programs.ts",
+      "target": "src/payload/hooks/normalizeFitnessRatings.ts"
     },
     {
       "source": "src/payload/collections/Pages.ts",
@@ -7315,6 +7575,14 @@
     {
       "source": "src/payload/collections/Destinations.ts",
       "target": "src/payload/collections/shared/bookingDeadlineField.ts"
+    },
+    {
+      "source": "src/payload/collections/Destinations.ts",
+      "target": "src/payload/collections/shared/departureDatesField.ts"
+    },
+    {
+      "source": "src/payload/collections/Destinations.ts",
+      "target": "src/payload/hooks/normalizeFitnessRatings.ts"
     },
     {
       "source": "src/components/blocks/FAQBlockRenderer.tsx",
@@ -7503,6 +7771,10 @@
     {
       "source": "src/components/blocks/testimonials/TestimonialsBlock.tsx",
       "target": "src/lib/use-translations.ts"
+    },
+    {
+      "source": "src/components/blocks/testimonials/TestimonialsBlock.tsx",
+      "target": "src/lib/media-url.ts"
     },
     {
       "source": "src/components/blocks/EmbedBlockRenderer.tsx",
@@ -8113,6 +8385,10 @@
       "target": "src/lib/spots.ts"
     },
     {
+      "source": "src/components/ui/destination-page/FloatingBookingBar.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
       "source": "src/components/ui/destination-page/BookingDrawer.tsx",
       "target": "src/lib/cart-store.ts"
     },
@@ -8127,6 +8403,10 @@
     {
       "source": "src/components/ui/destination-page/BookingDrawer.tsx",
       "target": "src/lib/gtag.ts"
+    },
+    {
+      "source": "src/components/ui/destination-page/BookingDrawer.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/components/ui/destination-page/ItinerarySectionClient.tsx",
@@ -8195,6 +8475,10 @@
     {
       "source": "src/components/ui/destination-page/HeroSection.tsx",
       "target": "src/components/ui/destination-page/BookingDrawer.tsx"
+    },
+    {
+      "source": "src/components/ui/destination-page/HeroSection.tsx",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/components/ui/destination-page/HeroSection.tsx",
@@ -8338,6 +8622,10 @@
     },
     {
       "source": "src/components/ui/WhyTravelWithUs.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/components/ui/WhyTravelWithUs.tsx",
       "target": "src/payload/payload.config.ts"
     },
     {
@@ -8375,6 +8663,10 @@
     {
       "source": "src/components/ui/CalendarGrid.tsx",
       "target": "src/lib/translations.ts"
+    },
+    {
+      "source": "src/components/ui/CalendarGrid.tsx",
+      "target": "src/lib/seasons.ts"
     },
     {
       "source": "src/components/ui/CalendarGrid.tsx",
@@ -8765,6 +9057,10 @@
       "target": "src/payload/payload.config.ts"
     },
     {
+      "source": "src/proxy.ts",
+      "target": "src/lib/monitoring.ts"
+    },
+    {
       "source": "src/lib/stripe-webhooks.ts",
       "target": "src/lib/email-logger.ts"
     },
@@ -8783,6 +9079,10 @@
     {
       "source": "src/lib/stripe-webhooks.ts",
       "target": "src/lib/security/rate-limit.ts"
+    },
+    {
+      "source": "src/lib/stripe-webhooks.ts",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/lib/stripe-webhooks.ts",
@@ -8835,6 +9135,10 @@
     {
       "source": "src/lib/send-registration-forms.ts",
       "target": "src/lib/escape-html.ts"
+    },
+    {
+      "source": "src/lib/lexical-internal-link.test.ts",
+      "target": "src/lib/lexical-internal-link.ts"
     },
     {
       "source": "src/lib/metadata.ts",
@@ -8995,6 +9299,10 @@
     {
       "source": "src/lib/cron/sync-sold-out.ts",
       "target": "src/lib/travel-status.ts"
+    },
+    {
+      "source": "src/lib/cron/sync-sold-out.ts",
+      "target": "src/lib/early-bird.ts"
     },
     {
       "source": "src/lib/cron/reconcile-checkout-payments.ts",
@@ -9397,6 +9705,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-09-02T17:18:53.867Z",
-  "fileCount": 699
+  "builtAt": "2026-11-20T11:11:41.787Z",
+  "fileCount": 723
 }

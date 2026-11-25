@@ -81,11 +81,12 @@ export const signUp = {
     website: string
     formRenderedAt: number
   }) => {
+    const body = { email, password, name, captchaPayload, website, formRenderedAt }
     const res = await fetch('/api/auth/signup', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, name, captchaPayload, website, formRenderedAt }),
+      body: JSON.stringify(body),
     })
     if (!res.ok) {
       return { error: { message: await parseError(res) } }

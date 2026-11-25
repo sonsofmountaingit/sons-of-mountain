@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import { unstable_cache } from 'next/cache'
 import { Suspense } from 'react'
 import { buildStaticMetadata } from '@/lib/metadata'
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { ViewItemListTracker } from '@/components/analytics/ViewItemListTracker'
 
 export const dynamic = 'force-dynamic'
@@ -145,7 +146,7 @@ async function DestinationsContent({ type }: { type?: string }) {
             spotsTotal={dest.spotsTotal ?? undefined}
             earlyBirdPrice={dest.earlyBirdPrice ?? null}
             earlyBirdUntil={dest.earlyBirdUntil ?? null}
-            earlyBirdSpots={dest.earlyBirdSpotsRemaining ?? dest.earlyBirdSpots ?? null}
+            earlyBirdSpots={docEarlyBirdSpotsRemaining(dest) as number | null}
             label={DESTINATION_TYPE_LABELS[dest.type] ?? undefined}
             price={dest.price ?? null}
             itemCategory="destination"
@@ -165,7 +166,7 @@ async function DestinationsContent({ type }: { type?: string }) {
             spotsTotal={trip.spotsTotal ?? undefined}
             earlyBirdPrice={trip.earlyBirdPrice ?? null}
             earlyBirdUntil={trip.earlyBirdUntil ?? null}
-            earlyBirdSpots={trip.earlyBirdSpotsRemaining ?? trip.earlyBirdSpots ?? null}
+            earlyBirdSpots={docEarlyBirdSpotsRemaining(trip) as number | null}
             label={TRIP_NAV_SECTION_LABELS[trip.navSection] ?? undefined}
             price={trip.price ?? null}
             itemCategory="trip"

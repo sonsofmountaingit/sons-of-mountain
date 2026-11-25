@@ -23,6 +23,8 @@ interface Props {
   currency: string
   priceIncludes?: string | null
   communityPhotos?: CommunityPhoto[] | null
+  registeredCustomerCount?: number | null
+  minParticipants?: number | null
   earlyBirdPrice?: number | null
   earlyBirdUntil?: string | null
   earlyBirdSpots?: number | null
@@ -33,7 +35,7 @@ interface Props {
   itemTitle?: string
 }
 
-export function AdventureCtaSection({ durationDays, maxParticipants, price, currency, priceIncludes, communityPhotos, earlyBirdPrice, earlyBirdUntil, earlyBirdSpots, spotsAvailable, bookingDeadline, itemType, itemId, itemTitle }: Props) {
+export function AdventureCtaSection({ durationDays, maxParticipants, price, currency, priceIncludes, communityPhotos, registeredCustomerCount, minParticipants, earlyBirdPrice, earlyBirdUntil, earlyBirdSpots, spotsAvailable, bookingDeadline, itemType, itemId, itemTitle }: Props) {
   const { t } = useTranslations()
   const [waitlistOpen, setWaitlistOpen] = useState(false)
   const deadlinePassed = isBookingDeadlinePassed(bookingDeadline)
@@ -49,7 +51,7 @@ export function AdventureCtaSection({ durationDays, maxParticipants, price, curr
     ? earlyBirdSpots
     : null
   const photos = (communityPhotos ?? []).filter((p) => mediaUrl(p.photo?.url))
-  const communityCount = Math.floor(photos.length / 10) * 10 + 10
+  const communityCount = registeredCustomerCount ?? 0
 
   const sectionRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -181,6 +183,9 @@ export function AdventureCtaSection({ durationDays, maxParticipants, price, curr
               <p className="text-xs text-black/40">{t.destination_page.community_subtitle_prefix} {communityCount} {t.destination_page.community_subtitle_suffix}</p>
             </div>
           </div>
+        )}
+        {minParticipants != null && minParticipants > 0 && (
+          <p className="text-sm text-black/50">{t.destination_page.min_participants_line.replace('{x}', String(minParticipants))}</p>
         )}
 
       </div>

@@ -12,24 +12,18 @@ export async function GET(req: NextRequest) {
 
     const payload = await getPayload({ config })
 
-    // Rides should normally be linked to the trip/program/destination in Payload.
-    // Also include admin-created rides with no link yet, so they do not disappear
-    // from checkout simply because the admin has not selected the related trip.
+    // Checkout must only show rides explicitly linked to the selected bookable item.
+    // Never fall back to all open rides: an unlinked ride may belong to another trip.
     const relation = tripId ? 'trip' : destinationId ? 'destination' : programId ? 'program' : null
     const relationId = tripId ?? destinationId ?? programId
-    const where: Where = relation && relationId
-      ? {
-          and: [
-            { status: { equals: 'open' } },
-            {
-              or: [
-                { [relation]: { equals: relationId } },
-                { [relation]: { exists: false } },
-              ],
-            },
-          ],
-        }
-      : { status: { equals: 'open' } }
+    if (!relation || !relationId) return NextResponse.json({ rides: [] })
+
+    const where: Where = {
+      and: [
+        { status: { equals: 'open' } },
+        { [relation]: { equals: relationId } },
+      ],
+    }
 
     const result = await payload.find({
       collection: 'carpool-rides',

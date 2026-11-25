@@ -45,6 +45,19 @@ import * as migration_20260902_checkout_promotion_reservations from './20260902_
 import * as migration_20260902_installment_attempts from './20260902_installment_attempts'
 import * as migration_20260902_abandoned_carts_customer from './20260902_abandoned_carts_customer'
 import * as migration_20260902_favorites_customer from './20260902_favorites_customer'
+import * as migration_20260902_order_payment_monotonicity from './20260902_order_payment_monotonicity'
+import * as migration_20260918_carpool_rides from './20260918_carpool_rides'
+import * as migration_20260918_carpool_checkout_link from './20260918_carpool_checkout_link'
+import * as migration_20260918_carpool_idempotency from './20260918_carpool_idempotency'
+import * as migration_20260921_hero_image_positions from './20260921_hero_image_positions'
+import * as migration_20260921b_hero_image_positions_versions from './20260921b_hero_image_positions_versions'
+import * as migration_20260923_campaign_resend_message_ids from './20260923_campaign_resend_message_ids'
+import * as migration_20260924_departure_dates from './20260924_departure_dates'
+import * as migration_20261015_min_participants from './20261015_min_participants'
+import * as migration_20261110_per_date_early_bird from './20261110_per_date_early_bird'
+import * as migration_20261110b_per_date_spots from './20261110b_per_date_spots'
+import * as migration_20261110c_per_date_eb_deadline from './20261110c_per_date_eb_deadline'
+import * as migration_20261122_order_transfer_fields from './20261122_order_transfer_fields'
 
 export const migrations = [
   {
@@ -281,5 +294,70 @@ export const migrations = [
     up: migration_20260902_favorites_customer.up,
     down: migration_20260902_favorites_customer.down,
     name: '20260902_favorites_customer',
+  },
+  {
+    up: migration_20260902_order_payment_monotonicity.up,
+    down: migration_20260902_order_payment_monotonicity.down,
+    name: '20260902_order_payment_monotonicity',
+  },
+  {
+    up: migration_20260918_carpool_rides.up,
+    down: migration_20260918_carpool_rides.down,
+    name: '20260918_carpool_rides',
+  },
+  {
+    up: migration_20260918_carpool_checkout_link.up,
+    down: migration_20260918_carpool_checkout_link.down,
+    name: '20260918_carpool_checkout_link',
+  },
+  {
+    up: migration_20260918_carpool_idempotency.up,
+    down: migration_20260918_carpool_idempotency.down,
+    name: '20260918_carpool_idempotency',
+  },
+  {
+    up: migration_20260921_hero_image_positions.up,
+    down: migration_20260921_hero_image_positions.down,
+    name: '20260921_hero_image_positions',
+  },
+  {
+    up: migration_20260921b_hero_image_positions_versions.up,
+    down: migration_20260921b_hero_image_positions_versions.down,
+    name: '20260921b_hero_image_positions_versions',
+  },
+  {
+    up: migration_20260923_campaign_resend_message_ids.up,
+    down: migration_20260923_campaign_resend_message_ids.down,
+    name: '20260923_campaign_resend_message_ids',
+  },
+  {
+    up: migration_20260924_departure_dates.up,
+    down: migration_20260924_departure_dates.down,
+    name: '20260924_departure_dates',
+  },
+  {
+    up: migration_20261015_min_participants.up,
+    down: migration_20261015_min_participants.down,
+    name: '20261015_min_participants',
+  },
+  {
+    up: migration_20261110_per_date_early_bird.up,
+    down: migration_20261110_per_date_early_bird.down,
+    name: '20261110_per_date_early_bird',
+  },
+  {
+    up: migration_20261110b_per_date_spots.up,
+    down: migration_20261110b_per_date_spots.down,
+    name: '20261110b_per_date_spots',
+  },
+  {
+    up: migration_20261110c_per_date_eb_deadline.up,
+    down: migration_20261110c_per_date_eb_deadline.down,
+    name: '20261110c_per_date_eb_deadline',
+  },
+  {
+    up: migration_20261122_order_transfer_fields.up,
+    down: migration_20261122_order_transfer_fields.down,
+    name: '20261122_order_transfer_fields',
   },
 ]

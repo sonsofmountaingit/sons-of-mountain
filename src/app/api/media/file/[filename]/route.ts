@@ -1,11 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createReadStream, statSync } from 'fs'
-import { join } from 'path'
-import { Readable } from 'stream'
+import { resolve, sep } from 'path'
+import type { Readable as NodeReadable } from 'stream'
 
 export const dynamic = 'force-dynamic'
 
-const MEDIA_DIR = join(process.cwd(), 'public/media')
+const MEDIA_DIR = resolve(process.cwd(), 'public/media')
+
+function toWebStream(stream: NodeReadable): ReadableStream<Uint8Array> {
+  return new ReadableStream({
+    start(controller) {
+      let closed = false
+      const finish = () => {
+        if (closed) return
+        closed = true
+        controller.close()
+      }
+
+      stream.on('data', (chunk: Buffer | Uint8Array | string) => {
+        if (closed) return
+        try {
+          controller.enqueue(typeof chunk === 'string' ? Buffer.from(chunk) : chunk)
+        } catch {
+          closed = true
+          stream.destroy()
+        }
+      })
+      stream.once('end', finish)
+      stream.once('error', (error) => {
+        if (closed) return
+        closed = true
+        controller.error(error)
+      })
+    },
+    cancel() {
+      stream.destroy()
+    },
+  })
+}
 
 const MIME: Record<string, string> = {
   webp: 'image/webp', avif: 'image/avif', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -18,14 +50,17 @@ export async function GET(
   { params }: { params: Promise<{ filename: string }> },
 ) {
   const { filename } = await params
-  const safeName = decodeURIComponent(filename).replace(/\.\./g, '')
-  const filePath = join(MEDIA_DIR, safeName)
+  const safeName = decodeURIComponent(filename)
+  const filePath = resolve(MEDIA_DIR, safeName)
+  if (filePath !== MEDIA_DIR && !filePath.startsWith(`${MEDIA_DIR}${sep}`)) {
+    return new NextResponse(null, { status: 404 })
+  }
   const ext = safeName.split('.').pop()?.toLowerCase() ?? ''
 
   try {
     const stat = statSync(filePath)
     const stream = createReadStream(filePath)
-    return new NextResponse(Readable.toWeb(stream) as ReadableStream, {
+    return new NextResponse(toWebStream(stream), {
       headers: {
         'Content-Type': MIME[ext] ?? 'application/octet-stream',
         'Content-Length': String(stat.size),

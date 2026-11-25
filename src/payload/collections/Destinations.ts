@@ -4,6 +4,8 @@ import { scheduleStripeSync } from '@/lib/stripe-product-sync'
 import { sendRegistrationFormsFor } from '@/lib/send-registration-forms'
 import { paymentPlanFields } from './shared/paymentPlanFields'
 import { bookingDeadlineField } from './shared/bookingDeadlineField'
+import { departureDatesField } from './shared/departureDatesField'
+import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
 
 export const Destinations: CollectionConfig = {
   slug: 'destinations',
@@ -52,6 +54,12 @@ export const Destinations: CollectionConfig = {
       required: true,
     },
     {
+      name: 'heroImagePosition',
+      type: 'json',
+      defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+      admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+    },
+    {
       name: 'heroVideo',
       type: 'upload',
       relationTo: 'media',
@@ -64,6 +72,12 @@ export const Destinations: CollectionConfig = {
       fields: [
         { name: 'image', type: 'upload', relationTo: 'media', required: true },
         { name: 'alt', type: 'text' },
+        {
+          name: 'position',
+          type: 'json',
+          defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+          admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+        },
       ],
     },
     {
@@ -92,6 +106,18 @@ export const Destinations: CollectionConfig = {
       name: 'maxParticipants',
       type: 'number',
       admin: { position: 'sidebar' },
+    },
+    {
+      name: 'minParticipants',
+      type: 'number',
+      min: 0,
+      admin: { position: 'sidebar', description: 'Минимален брой записани участници за провеждане (празно = не се показва на сайта)' },
+    },
+    {
+      name: 'cancellationNoticeDays',
+      type: 'number',
+      min: 0,
+      admin: { position: 'sidebar', description: 'Дни преди началото, за които участниците се уведомяват при несъбрана група' },
     },
     {
       name: 'priceIncludes',
@@ -173,6 +199,7 @@ export const Destinations: CollectionConfig = {
       name: 'endDate',
       type: 'date',
     },
+    departureDatesField,
     // Stripe — auto-managed
     {
       name: 'stripeProductId',
@@ -552,6 +579,7 @@ export const Destinations: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
+      normalizeFitnessRatings,
       ({ data }: { data: Record<string, unknown> }) => {
         if (data.spotsAvailable !== undefined) {
           data.availableSpots = data.spotsAvailable

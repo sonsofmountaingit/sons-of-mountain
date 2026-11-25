@@ -3,7 +3,7 @@ interface Props {
   subheading?: string
 }
 
-export function StoriesHeroBlock({ heading = 'Истории', subheading = 'Разкази от нашите пътешественици' }: Props) {
+export function StoriesHeroBlock({ heading = 'Истории', subheading = 'Разкази от нашите планинари' }: Props) {
   return (
     <div className="pt-24 pb-8 px-6">
       <div className="max-w-[1440px] mx-auto">

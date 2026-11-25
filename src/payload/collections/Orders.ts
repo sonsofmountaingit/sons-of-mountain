@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 import { orderEmailFlows } from '../hooks/emailFlowTriggers'
 import { decrementSpotsOnPaid } from '../hooks/decrementSpotsOnPaid'
 import { sendPurchaseConfirmation } from '../hooks/purchaseConfirmation'
+import { sendTransferConfirmation } from '../hooks/transferConfirmation'
+import { transferOrderItem } from '@/lib/order-transfer'
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
@@ -42,8 +44,17 @@ export const Orders: CollectionConfig = {
         }
         return data
       },
+      async ({ data, originalDoc, operation, req }) => {
+        // Admin "order item transfer": swap the matching line item to the target
+        // chosen in the sidebar, fix spot/stock counters on both sides, recalc
+        // totals and record the transfer note. Throws surface in the admin UI.
+        if (data.transferItemTo) {
+          await transferOrderItem(req.payload, data, originalDoc, operation)
+        }
+        return data
+      },
     ],
-    afterChange: [sendPurchaseConfirmation, orderEmailFlows, decrementSpotsOnPaid],
+    afterChange: [sendPurchaseConfirmation, orderEmailFlows, decrementSpotsOnPaid, sendTransferConfirmation],
   },
   fields: [
     {
@@ -51,6 +62,18 @@ export const Orders: CollectionConfig = {
       type: 'relationship',
       relationTo: 'customers',
       admin: { readOnly: true },
+    },
+    {
+      name: 'transferItemTo',
+      type: 'relationship',
+      relationTo: ['trips', 'programs', 'destinations'],
+      label: 'Transfer item to',
+      admin: { position: 'sidebar', description: 'Pick a new trip/program/destination and save to transfer this order\'s matching line item' },
+    },
+    {
+      name: 'transferNote',
+      type: 'text',
+      admin: { readOnly: true, position: 'sidebar', description: 'Record of the last item transfer' },
     },
     {
       name: 'customerContext',
@@ -434,6 +457,7 @@ export const Orders: CollectionConfig = {
         { name: 'destination', type: 'relationship', relationTo: 'destinations', admin: { condition: (_, s) => s?.itemType === 'destination' } },
         { name: 'bundle', type: 'relationship', relationTo: 'bundles', admin: { condition: (_, s) => s?.itemType === 'bundle' } },
         { name: 'variantId', type: 'text', admin: { description: 'Product variant ID if applicable' } },
+        { name: 'startDate', type: 'date', admin: { description: 'Selected departure date for bookable items' } },
         { name: 'quantity', type: 'number', defaultValue: 1 },
         { name: 'unitPrice', type: 'number' },
         { name: 'earlyBirdCount', type: 'number', admin: { description: 'Spots charged at early bird price' } },
@@ -681,6 +705,11 @@ export const Orders: CollectionConfig = {
       type: 'relationship',
       relationTo: 'carpool-rides',
       admin: { description: 'Свързано споделено пътуване (организатор или пътник)' },
+    },
+    {
+      name: 'carpoolDetails',
+      type: 'json',
+      admin: { readOnly: true, description: 'Данни за споделеното пътуване, приложени след успешно плащане' },
     },
     {
       name: 'participationType',

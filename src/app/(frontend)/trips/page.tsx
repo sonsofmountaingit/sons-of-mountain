@@ -6,6 +6,7 @@ import { Suspense } from 'react'
 import Image from 'next/image'
 import { mediaUrl } from '@/lib/media-url'
 import { buildStaticMetadata } from '@/lib/metadata'
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { SelectItemLink } from '@/components/analytics/SelectItemLink'
 import { ViewItemListTracker } from '@/components/analytics/ViewItemListTracker'
 
@@ -42,7 +43,10 @@ function formatDate(dateStr: string) {
 function TripCard({ trip }: { trip: Record<string, unknown> }) {
   const dest = trip.destination as Record<string, unknown> | null
   const heroImage = (trip.heroImage ?? dest?.heroImage) as { url?: string | null; alt?: string } | null
+  const imagePosition = (trip.heroImagePosition ?? dest?.heroImagePosition) as { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } | null
   const imageUrl = mediaUrl(heroImage?.url)
+  const desktopPosition = `${imagePosition?.desktop?.x ?? 50}% ${imagePosition?.desktop?.y ?? 50}%`
+  const mobilePosition = `${imagePosition?.mobile?.x ?? 50}% ${imagePosition?.mobile?.y ?? 50}%`
   const slug = trip.slug as string | null
   const href = slug ? `/trips/${slug}` : `/trips/${trip.id}`
   const startDate = trip.startDate as string | null
@@ -53,7 +57,7 @@ function TripCard({ trip }: { trip: Record<string, unknown> }) {
   const status = trip.status as string
   const earlyBirdPrice = trip.earlyBirdPrice as number | null
   const earlyBirdUntil = trip.earlyBirdUntil as string | null
-  const earlyBirdSpotsRemaining = (trip.earlyBirdSpotsRemaining ?? trip.earlyBirdSpots) as number | null
+  const earlyBirdSpotsRemaining = docEarlyBirdSpotsRemaining(trip) as number | null
   const isEarlyBird = earlyBirdPrice && earlyBirdUntil && new Date(earlyBirdUntil) > new Date() && (earlyBirdSpotsRemaining == null || earlyBirdSpotsRemaining > 0)
   const earlyBirdSpotsLeft = isEarlyBird && earlyBirdSpotsRemaining != null && earlyBirdSpotsRemaining > 0
     ? earlyBirdSpotsRemaining
@@ -73,13 +77,24 @@ function TripCard({ trip }: { trip: Record<string, unknown> }) {
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         {imageUrl ? (
+          <>
           <Image
             src={imageUrl}
             alt={heroImage?.alt ?? trip.title as string}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            style={{ objectPosition: desktopPosition }}
+            className="hidden sm:block object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 1024px) 50vw, 33vw"
           />
+          <Image
+            src={imageUrl}
+            alt={heroImage?.alt ?? trip.title as string}
+            fill
+            style={{ objectPosition: mobilePosition }}
+            className="sm:hidden object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="100vw"
+          />
+          </>
         ) : (
           <div className="w-full h-full bg-white/10" />
         )}
@@ -230,7 +245,7 @@ export default function TripsPage() {
     <div className="pt-16 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 min-h-screen">
       <div className="max-w-[1440px] mx-auto">
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-3 sm:mb-4">Пътувания</h1>
-        <p className="text-white/50 mb-8 sm:mb-12 text-base sm:text-lg">Групови пътувания с организиран транспорт и настаняване</p>
+        <p className="text-white/50 mb-8 sm:mb-12 text-base sm:text-lg">Групови пътувания</p>
         <Suspense fallback={null}>
           <TripsContent />
         </Suspense>

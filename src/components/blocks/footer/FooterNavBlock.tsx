@@ -13,7 +13,7 @@ export function FooterNavBlock({ navSectionHeading = 'NAVIGATION' }: Props) {
   useEffect(() => {
     fetch('/api/footer-data', { credentials: 'include' })
       .then((r) => r.json())
-      .then((d) => setNavLinks(d?.navLinks ?? []))
+      .then((d) => setNavLinks([...(d?.navLinks ?? []).filter((link: { href: string }) => link.href !== '/blog'), { label: 'БЛОГ', href: '/blog' }]))
       .catch(() => {})
   }, [])
 

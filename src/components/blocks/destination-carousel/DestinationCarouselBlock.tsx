@@ -1,11 +1,10 @@
 'use client'
 
-import { useRef, useState, useCallback, useEffect } from 'react'
+import { useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'motion/react'
 import { mediaUrl } from '@/lib/media-url'
-import { gsap } from 'gsap'
 import { useLanguage } from '@/lib/language-context'
 import { getDefaultStrings } from '@/lib/get-default-strings'
 
@@ -79,7 +78,7 @@ function DestCard({
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 p-3">
-        <h3 className="text-sm font-bold text-white leading-tight">{dest.name}</h3>
+        <h2 className="text-sm font-bold text-white leading-tight">{dest.name}</h2>
         {dest.month && <p className="text-xs text-white/60 lowercase mt-0.5">{dest.month}</p>}
         <div className="flex items-center justify-between mt-2 gap-2">
           {dest.price != null && (
@@ -122,23 +121,6 @@ export function DestinationCarouselBlock({
 
   const activeDest = activeIndex >= 0 ? destinations[activeIndex] : null
   const showDestinationView = activeIndex >= 0
-  const textPanelRef = useRef<HTMLDivElement>(null)
-  const cardsPanelRef = useRef<HTMLDivElement>(null)
-  const introCardsRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const tl = gsap.timeline({ onComplete: () => {
-      const targets = [textPanelRef.current, cardsPanelRef.current].filter(Boolean)
-      if (targets.length) gsap.set(targets, { clearProps: 'all' })
-    } })
-    if (textPanelRef.current) {
-      tl.from(textPanelRef.current, { opacity: 0, x: -60, duration: 0.9, ease: 'power3.out' }, 0)
-    }
-    if (cardsPanelRef.current) {
-      tl.from(cardsPanelRef.current, { opacity: 0, x: 80, duration: 0.9, ease: 'power3.out' }, 0.1)
-    }
-    return () => { tl.kill(); const targets = [textPanelRef.current, cardsPanelRef.current].filter(Boolean); if (targets.length) gsap.set(targets, { clearProps: 'all' }) }
-  }, [])
 
   const handleSelect = useCallback((i: number) => {
     setActiveIndex(prev => prev === i ? -1 : i)
@@ -210,6 +192,7 @@ export function DestinationCarouselBlock({
               <button
                 key={i}
                 onClick={() => handleSelect(i)}
+                aria-label={destinations[i]?.name || `${i + 1}`}
                 className={`rounded-full transition-all duration-300 focus:outline-none ${
                   i === activeIndex ? 'w-1.5 h-8 bg-white' : 'w-1.5 h-1.5 bg-white/35 hover:bg-white/60'
                 }`}
@@ -225,6 +208,7 @@ export function DestinationCarouselBlock({
               <button
                 key={i}
                 onClick={() => handleSelect(i)}
+                aria-label={destinations[i]?.name || `${i + 1}`}
                 className={`rounded-full transition-all duration-300 focus:outline-none ${
                   i === activeIndex ? 'w-8 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/35'
                 }`}
@@ -245,15 +229,15 @@ export function DestinationCarouselBlock({
             .dc-intro-cards > div { padding: 0 1.25rem !important; }
             .dc-intro-card { width: 150px !important; aspect-ratio: 9/15 !important; }
             .dc-intro-card.dc-intro-card--active { width: 178px !important; }
-            .dc-intro-card h3 { font-size: 0.8rem !important; }
+            .dc-intro-card h2 { font-size: 0.8rem !important; }
             .dc-intro-section { min-height: 0 !important; height: auto !important; padding-top: 140px !important; padding-bottom: 2.5rem !important; }
             .dc-intro-section .dc-text-panel { position: relative !important; top: auto !important; padding-top: 0 !important; }
           }
         `}</style>
 
         {/* Text panel */}
-        <div ref={textPanelRef} className={`relative z-10 flex flex-col justify-center px-4 sm:px-12 md:px-20 lg:px-28 py-16 sm:py-28 dc-text-panel ${showDestinationView ? 'w-full md:w-[52%]' : 'w-full'}`}>
-          <AnimatePresence mode="wait">
+        <div className={`relative z-10 flex flex-col justify-center px-4 sm:px-12 md:px-20 lg:px-28 py-16 sm:py-28 dc-text-panel ${showDestinationView ? 'w-full md:w-[52%]' : 'w-full'}`}>
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeDest?.id ?? 'text-empty'}
               initial={{ opacity: 0, y: 30 }}
@@ -284,6 +268,8 @@ export function DestinationCarouselBlock({
 
               <Link
                 href={heroHref}
+                scroll={false}
+                onNavigate={() => window.scrollTo({ top: 0, behavior: 'instant' })}
                 className="self-start inline-flex items-center gap-3 px-8 py-4 bg-white/15 backdrop-blur-md border border-white/25 text-white font-semibold text-sm rounded-lg hover:bg-white/25 transition-colors dc-hero-btn"
               >
                 {heroBtnText}
@@ -292,7 +278,6 @@ export function DestinationCarouselBlock({
 
               {!showDestinationView && destinations.length > 0 && (
                 <div
-                  ref={introCardsRef}
                   className="dc-intro-cards mt-8 sm:mt-10 flex items-center w-full pointer-events-none -mx-5 sm:mx-0"
                 >
                   <div
@@ -329,6 +314,7 @@ export function DestinationCarouselBlock({
                     <button
                       key={i}
                       onClick={() => handleSelect(i)}
+                      aria-label={destinations[i]?.name || `${i + 1}`}
                       className="w-1.5 h-1.5 rounded-full bg-white/35"
                     />
                   ))}
@@ -349,7 +335,7 @@ export function DestinationCarouselBlock({
 
         {/* Right: cards — desktop */}
         {showDestinationView && (
-          <div ref={cardsPanelRef} className="absolute inset-y-0 right-0 z-10 hidden md:flex items-center w-[55%] py-24 pointer-events-none">
+          <div className="absolute inset-y-0 right-0 z-10 hidden md:flex items-center w-[55%] py-24 pointer-events-none">
             <div
               ref={trackRef}
               className="flex gap-4 overflow-x-auto select-none pb-2 pointer-events-auto w-full pl-4 pr-0"

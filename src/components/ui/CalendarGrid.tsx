@@ -6,6 +6,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { CalendarTripCard, type CalendarItem } from './CalendarTripCard'
 import { useTranslations } from '@/lib/use-translations'
 import type { Translations } from '@/lib/translations'
+import type { SeasonKey } from '@/lib/seasons'
 
 const CalendarMap = lazy(() => import('./CalendarMap').then((m) => ({ default: m.CalendarMap })))
 
@@ -13,6 +14,7 @@ export type MonthGroup = {
   year: number
   month: number
   label: string
+  seasonKey: SeasonKey
   items: CalendarItem[]
 }
 
@@ -35,20 +37,13 @@ function getDifficultyLabels(t: Translations): Record<number, string> {
   }
 }
 
-const SEASON_KEY: Record<number, 'winter' | 'spring' | 'summer' | 'fall'> = {
-  0: 'winter', 1: 'winter', 11: 'winter',
-  2: 'spring', 3: 'spring', 4: 'spring',
-  5: 'summer', 6: 'summer', 7: 'summer',
-  8: 'fall', 9: 'fall', 10: 'fall',
-}
-function getSeasonLabel(t: Translations, month: number): string {
-  const key = SEASON_KEY[month]
+function getSeasonLabel(t: Translations, season: SeasonKey): string {
   return {
     winter: t.destination_page.season_winter,
     spring: t.destination_page.season_spring,
     summer: t.destination_page.season_summer,
     fall: t.destination_page.season_fall,
-  }[key]
+  }[season]
 }
 const SEASON_COLORS: Record<string, string> = {
   winter: 'text-blue-500',
@@ -64,13 +59,6 @@ function getMonthLabel(t: Translations, month: number): string {
     t.destination_page.month_october, t.destination_page.month_november, t.destination_page.month_december,
   ]
   return labels[month] ?? ''
-}
-
-type RowData = {
-  rowIdx: number
-  groups: MonthGroup[]
-  showSeasonBanner: boolean
-  seasonKey: 'winter' | 'spring' | 'summer' | 'fall'
 }
 
 type Props = {
@@ -550,18 +538,18 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     [groups, filterItem]
   )
 
-  // Pre-compute rows with stable season banner flags (not during render to avoid ref mutation)
-  const rows = useMemo<RowData[]>(() => {
-    const result: RowData[] = []
-    let lastSeason: string | null = null
-    for (let i = 0; i < filteredGroups.length; i += 3) {
-      const rowGroups = filteredGroups.slice(i, i + 3)
-      const seasonKey = SEASON_KEY[rowGroups[0].month]
-      const showSeasonBanner = seasonKey !== lastSeason
-      if (showSeasonBanner) lastSeason = seasonKey
-      result.push({ rowIdx: i / 3, groups: rowGroups, showSeasonBanner, seasonKey })
+  // Month groups render directly as grid children in chronological order —
+  // the grid fills row by row, so desktop rows and the single mobile column
+  // both read chronologically. Season banners attach to each season's first group.
+
+  const seasonStarts = useMemo(() => {
+    const starts = new Set<string>()
+    let prev: string | null = null
+    for (const g of filteredGroups) {
+      if (g.seasonKey !== prev) starts.add(`${g.year}-${g.month}`)
+      prev = g.seasonKey
     }
-    return result
+    return starts
   }, [filteredGroups])
 
   const compareItems = allItems.filter((i) => compareIds.has(i.id))
@@ -782,41 +770,38 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
 
       {!mapView && (
         <div ref={gridRef}>
-          {rows.map(({ rowIdx, groups: rowGroups, showSeasonBanner, seasonKey }) => (
-            <div key={rowIdx} className="mb-10 sm:mb-14">
-              {showSeasonBanner && (
-                <SeasonBanner
-                  season={getSeasonLabel(t, rowGroups[0].month)}
-                  year={rowGroups[0].year}
-                  colorClass={SEASON_COLORS[seasonKey] ?? 'text-zinc-400'}
-                />
-              )}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-8" style={{ rowGap: '2rem' }}>
-                {rowGroups.map((group, colIdx) => {
-                  const monthKey = `${group.year}-${group.month}`
-                  return (
-                    <MonthColumn
-                      key={monthKey}
-                      group={group}
-                      collapsed={collapsedMonths.has(monthKey)}
-                      onToggle={() => setCollapsedMonths((prev) => {
-                        const next = new Set(prev)
-                        if (next.has(monthKey)) next.delete(monthKey)
-                        else next.add(monthKey)
-                        return next
-                      })}
-                      wishlistIds={wishlistIds}
-                      loggedIn={isLoggedIn}
-                      onWishlistToggle={toggleWishlist}
-                      compareIds={compareIds}
-                      onCompareToggle={toggleCompare}
-                      staggerDelay={colIdx * 0.1}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 sm:gap-10 items-start">
+            {filteredGroups.map((group, groupIdx) => {
+              const monthKey = `${group.year}-${group.month}`
+              return (
+                <div key={monthKey}>
+                  {seasonStarts.has(monthKey) && (
+                    <SeasonBanner
+                      season={getSeasonLabel(t, group.seasonKey)}
+                      year={group.year}
+                      colorClass={SEASON_COLORS[group.seasonKey] ?? 'text-zinc-400'}
                     />
-                  )
-                })}
-              </div>
-            </div>
-          ))}
+                  )}
+                  <MonthColumn
+                    group={group}
+                    collapsed={collapsedMonths.has(monthKey)}
+                    onToggle={() => setCollapsedMonths((prev) => {
+                      const next = new Set(prev)
+                      if (next.has(monthKey)) next.delete(monthKey)
+                      else next.add(monthKey)
+                      return next
+                    })}
+                    wishlistIds={wishlistIds}
+                    loggedIn={isLoggedIn}
+                    onWishlistToggle={toggleWishlist}
+                    compareIds={compareIds}
+                    onCompareToggle={toggleCompare}
+                    staggerDelay={(groupIdx % 3) * 0.1}
+                  />
+                </div>
+              )
+            })}
+          </div>
         </div>
       )}
 

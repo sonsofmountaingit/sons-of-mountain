@@ -23,6 +23,7 @@ export const decrementSpotsOnPaid: CollectionAfterChangeHook = async ({ doc, pre
     })
   } catch (error) {
     console.error(`Failed to decrement spots for order ${doc.id}:`, error)
+    throw error
   } finally {
     await releaseIdempotencyKey(lockKey, lockToken).catch(() => undefined)
   }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { recordRequest } from '@/lib/monitoring'
 
 const PROTECTED = ['/dashboard', '/account']
 
@@ -11,6 +12,7 @@ function hasSessionCookie(req: NextRequest): boolean {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
+  recordRequest(req.method, pathname)
 
   const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(p + '/'))
   if (!isProtected) return NextResponse.next()
@@ -26,8 +28,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/dashboard/:path*',
-    '/account/:path*',
-  ],
+  matcher: ['/:path*'],
 }

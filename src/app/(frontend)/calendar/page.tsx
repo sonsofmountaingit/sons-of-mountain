@@ -19,6 +19,7 @@ import { unstable_cache } from 'next/cache'
 import { CalendarHeroBlock } from '@/components/blocks/calendar/CalendarHeroBlock'
 import { buildStaticMetadata } from '@/lib/metadata'
 import { hasTravelEnded } from '@/lib/travel-status'
+import { getSeasonForDate } from '@/lib/seasons'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,6 +43,25 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const MONTHS_BG = ['Януари', 'Февруари', 'Март', 'Април', 'Май', 'Юни', 'Юли', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември']
 
+// One calendar row per departure. The main start/end date is the initial
+// departure; departureDates rows are additional ones (duplicates of the main
+// date skipped). Past rows are skipped.
+type DepartureRow = { startDate?: string; endDate?: string | null; spotsRemaining?: number | null; earlyBirdSpotsRemaining?: number | null } | null | undefined
+
+function calendarRows(
+  dates: DepartureRow[] | null | undefined,
+  startDate?: string,
+  endDate?: string,
+): { startDate: string; endDate: string | null; row: DepartureRow }[] {
+  const extra = (dates ?? [])
+    .filter((d): d is DepartureRow & { startDate: string } => !!d?.startDate)
+    .map((d) => ({ startDate: d.startDate, endDate: d.endDate ?? null, row: d as DepartureRow }))
+    .filter((r) => !hasTravelEnded(r.endDate ?? r.startDate))
+  if (!startDate || hasTravelEnded(endDate ?? startDate)) return extra
+  const main = { startDate, endDate: endDate ?? null, row: undefined as DepartureRow }
+  return [main, ...extra.filter((r) => r.startDate !== main.startDate)]
+}
+
 type TripDoc = {
   id: string
   title?: string
@@ -55,6 +75,7 @@ type TripDoc = {
   status?: string
   navSection?: string
   location?: string
+  departureDates?: DepartureRow[] | null
   tags?: { tag?: string }[]
   heroImage?: { url?: string; alt?: string } | string
   fitnessRatings?: { label?: string; value?: number }[]
@@ -90,6 +111,7 @@ type DestinationDoc = {
   spotsTotal?: number
   bookingStatus?: string
   type?: string
+  departureDates?: DepartureRow[] | null
   tags?: { tag?: string }[]
   heroImage?: { url?: string; alt?: string } | string
   latitude?: number
@@ -120,32 +142,37 @@ const fetchCalendarData = unstable_cache(
   const itemCoords: Record<string, { lat: number; lng: number }> = {}
 
   for (const trip of tripsRes.docs as TripDoc[]) {
-    if (!trip.startDate) continue
-    if (hasTravelEnded(trip.endDate ?? trip.startDate)) trip.status = 'archived'
+    const rows = calendarRows(trip.departureDates, trip.startDate, trip.endDate)
     const heroImg = trip.heroImage && typeof trip.heroImage === 'object' ? trip.heroImage : null
-    items.push({
-      id: trip.id,
-      kind: 'trip',
-      category: trip.navSection === 'bulgaria' ? 'bulgaria' : 'abroad',
-      title: trip.title ?? '',
-      destinationName: trip.location ?? '',
-      destinationSlug: null,
-      imageUrl: mediaUrl(heroImg?.url) ?? null,
-      imageAlt: heroImg?.alt ?? trip.title ?? '',
-      startDate: trip.startDate,
-      endDate: trip.endDate ?? trip.startDate,
-      spotsAvailable: trip.spotsAvailable ?? 0,
-      spotsTotal: trip.spotsTotal ?? 0,
-      status: (trip.status as CalendarItem['status']) ?? 'active',
-      tags: (trip.tags ?? []).map((t) => t.tag ?? '').filter(Boolean),
-      href: trip.slug ? `/trips/${trip.slug}` : '#',
-      difficulty: pickDifficulty(trip.fitnessRatings),
+    rows.forEach((row, i) => {
+      // Availability is per departure date: a row with its own counter overrides
+      // the doc-level counter for that date.
+      const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (trip.spotsAvailable ?? 0)
+      items.push({
+        id: i === 0 ? trip.id : `${trip.id}-${i}`,
+        kind: 'trip',
+        category: trip.navSection === 'bulgaria' ? 'bulgaria' : 'abroad',
+        title: trip.title ?? '',
+        destinationName: trip.location ?? '',
+        destinationSlug: null,
+        imageUrl: mediaUrl(heroImg?.url) ?? null,
+        imageAlt: heroImg?.alt ?? trip.title ?? '',
+        startDate: row.startDate,
+        endDate: row.endDate ?? row.startDate,
+        spotsAvailable: rowSpots,
+        spotsTotal: trip.spotsTotal ?? 0,
+        status: hasTravelEnded(row.endDate ?? row.startDate) ? 'archived' : rowSpots <= 0 ? 'soldOut' : (row.row?.spotsRemaining != null ? 'active' : ((trip.status as CalendarItem['status']) ?? 'active')),
+        tags: (trip.tags ?? []).map((t) => t.tag ?? '').filter(Boolean),
+        href: trip.slug ? `/trips/${trip.slug}` : '#',
+        difficulty: pickDifficulty(trip.fitnessRatings),
+      })
     })
   }
 
   for (const prog of programsRes.docs as ProgramDoc[]) {
     if (!prog.startDate) continue
-    if (hasTravelEnded(prog.endDate ?? prog.startDate)) prog.status = 'archived'
+    // Past programs are hidden from the calendar, like past trips/destinations.
+    if (hasTravelEnded(prog.endDate ?? prog.startDate)) continue
     const heroImg = prog.heroImage && typeof prog.heroImage === 'object' ? prog.heroImage : null
     items.push({
       id: prog.id,
@@ -169,26 +196,31 @@ const fetchCalendarData = unstable_cache(
   }
 
   for (const dest of destinationsRes.docs as DestinationDoc[]) {
-    if (!dest.startDate) continue
+    const rows = calendarRows(dest.departureDates, dest.startDate, dest.endDate)
     const heroImg = dest.heroImage && typeof dest.heroImage === 'object' ? dest.heroImage : null
     const type = dest.type ?? 'abroad'
-    items.push({
-      id: `dest-${dest.id}`,
-      kind: 'destination',
-      category: type === 'bulgaria' ? 'bulgaria' : 'abroad',
-      title: dest.name ?? '',
-      destinationName: dest.name ?? '',
-      destinationSlug: dest.slug ?? null,
-      imageUrl: mediaUrl(heroImg?.url) ?? null,
-      imageAlt: heroImg?.alt ?? dest.name ?? '',
-      startDate: dest.startDate,
-      endDate: dest.endDate ?? dest.startDate,
-      spotsAvailable: dest.spotsAvailable ?? 0,
-      spotsTotal: dest.spotsTotal ?? 0,
-      status: (dest.bookingStatus === 'archived' ? 'archived' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active') as CalendarItem['status'],
-      tags: (dest.tags ?? []).map((t) => (t as unknown as { label?: string }).label ?? '').filter(Boolean),
-      href: dest.slug ? `/destinations/${dest.slug}` : '#',
-      difficulty: pickDifficulty(dest.fitnessRatings),
+    rows.forEach((row, i) => {
+      // Availability is per departure date: a row with its own counter overrides
+      // the doc-level counter for that date.
+      const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (dest.spotsAvailable ?? 0)
+      items.push({
+        id: i === 0 ? `dest-${dest.id}` : `dest-${dest.id}-${i}`,
+        kind: 'destination',
+        category: type === 'bulgaria' ? 'bulgaria' : 'abroad',
+        title: dest.name ?? '',
+        destinationName: dest.name ?? '',
+        destinationSlug: dest.slug ?? null,
+        imageUrl: mediaUrl(heroImg?.url) ?? null,
+        imageAlt: heroImg?.alt ?? dest.name ?? '',
+        startDate: row.startDate,
+        endDate: row.endDate ?? row.startDate,
+        spotsAvailable: rowSpots,
+        spotsTotal: dest.spotsTotal ?? 0,
+        status: (dest.bookingStatus === 'archived' ? 'archived' : rowSpots <= 0 ? 'soldOut' : (row.row?.spotsRemaining != null ? 'active' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active')) as CalendarItem['status'],
+        tags: (dest.tags ?? []).map((t) => (t as unknown as { label?: string }).label ?? '').filter(Boolean),
+        href: dest.slug ? `/destinations/${dest.slug}` : '#',
+        difficulty: pickDifficulty(dest.fitnessRatings),
+      })
     })
     if (dest.latitude && dest.longitude) {
       itemCoords[`dest-${dest.id}`] = { lat: dest.latitude, lng: dest.longitude }
@@ -197,10 +229,13 @@ const fetchCalendarData = unstable_cache(
 
   items.sort((a, b) => a.startDate.localeCompare(b.startDate))
 
+  // A month can span a season boundary (e.g. March 1–19 is winter, March 20+
+  // is spring), so the group key includes the season derived from each item's
+  // exact start date.
   const byMonth = new Map<string, CalendarItem[]>()
   for (const item of items) {
     const d = new Date(item.startDate)
-    const key = `${d.getFullYear()}-${d.getMonth()}`
+    const key = `${d.getFullYear()}-${d.getMonth()}-${getSeasonForDate(item.startDate)}`
     if (!byMonth.has(key)) byMonth.set(key, [])
     byMonth.get(key)!.push(item)
   }
@@ -208,7 +243,7 @@ const fetchCalendarData = unstable_cache(
   const groups: MonthGroup[] = []
   for (const [key, monthItems] of byMonth) {
     const [yr, mo] = key.split('-').map(Number)
-    groups.push({ year: yr, month: mo, label: `${MONTHS_BG[mo]} ${yr}`, items: monthItems })
+    groups.push({ year: yr, month: mo, seasonKey: getSeasonForDate(monthItems[0].startDate), label: `${MONTHS_BG[mo]} ${yr}`, items: monthItems })
   }
 
   const firstImage = items[0]?.imageUrl ?? null
@@ -252,8 +287,8 @@ export default async function CalendarPage() {
   return (
     <div className="min-h-screen bg-white">
       <CalendarHeroBlock heading={d?.heading} subheading={d?.subheading} />
-      <div className="pb-14 px-4 sm:pb-20 sm:px-6">
-        <div className="max-w-7xl mx-auto">
+      <div className="pb-14 px-4 sm:pb-20 sm:px-6 lg:px-10 w-full">
+        <div className="w-full">
           <Suspense fallback={<div className="text-white/30 text-sm">Зареждане...</div>}>
             <CalendarContent />
           </Suspense>

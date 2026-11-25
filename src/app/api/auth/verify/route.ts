@@ -3,10 +3,16 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { linkGuestRecordsToCustomer } from '@/payload/collections/Customers'
 
+function redirectTo(path: string) {
+  const base = process.env.NEXT_PUBLIC_SERVER_URL
+  if (!base) throw new Error('NEXT_PUBLIC_SERVER_URL is not configured')
+  return NextResponse.redirect(new URL(path, base))
+}
+
 export async function GET(request: NextRequest) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token || token.length !== 40) {
-    return NextResponse.redirect(new URL('/verify-email?error=invalid', request.url))
+    return redirectTo('/verify-email?error=invalid')
   }
 
   try {
@@ -22,8 +28,8 @@ export async function GET(request: NextRequest) {
     if (!verified || !customer?.email) throw new Error('Verification failed')
     await linkGuestRecordsToCustomer(payload, customer.id, customer.email)
 
-    return NextResponse.redirect(new URL('/verify-email?verified=1', request.url))
+    return redirectTo('/verify-email?verified=1')
   } catch {
-    return NextResponse.redirect(new URL('/verify-email?error=invalid', request.url))
+    return redirectTo('/verify-email?error=invalid')
   }
 }

@@ -8,6 +8,7 @@ import { isBookingDeadlinePassed } from '@/lib/booking-deadline'
 import { z } from 'zod'
 import { claimIdempotencyKey, completeIdempotencyKey, enforceRateLimit, getClientIp, getIdempotencyValue, releaseIdempotencyKey } from '@/lib/security/rate-limit'
 import { releaseCheckoutPromotions, reserveCheckoutPromotions } from '@/lib/checkout-promotions'
+import { earlyBirdSpotsForDate, earlyBirdUntilForDate, spotsForDate } from '@/lib/early-bird'
 
 const cartItemSchema = z.object({
   id: z.string().max(200),
@@ -58,9 +59,6 @@ export async function POST(req: NextRequest) {
   let lockToken: string | null = null
   let lockCompleted = false
   let createdOrderId: string | number | null = null
-  let createdCarpoolRideId: string | number | null = null
-  let joinedCarpoolRideId: string | number | null = null
-  let joinedCarpoolPassenger: { name: string; email: string; phone: string } | null = null
   let stripeSessionCreated = false
   try {
     const { stripe: stripeClient } = await import('@/lib/stripe')
@@ -110,6 +108,10 @@ export async function POST(req: NextRequest) {
       carpool,
       carpoolRideId,
     } = body
+
+    if (typeof currency !== 'string' || currency.toLowerCase() !== 'eur') {
+      return NextResponse.json({ error: 'Only EUR checkout is supported.' }, { status: 400 })
+    }
 
     const base = (process.env.NEXT_PUBLIC_SERVER_URL ?? 'http://localhost:3000').replace(/\/$/, '')
     if (!process.env.NEXT_PUBLIC_SERVER_URL && process.env.NODE_ENV === 'production') {
@@ -244,7 +246,7 @@ export async function POST(req: NextRequest) {
         }
 
         if (bookableCollectionMap[item.type]) {
-            const spotsAvailable = (doc as any)?.spotsAvailable
+            const spotsAvailable = spotsForDate((doc as any)?.departureDates, item.startDate, (doc as any)?.spotsAvailable, (doc as any)?.startDate)
             if (spotsAvailable != null && spotsAvailable < item.quantity) {
               return NextResponse.json({
                 error: `Only ${spotsAvailable} spots left for "${item.title}".`,
@@ -265,8 +267,8 @@ export async function POST(req: NextRequest) {
               item.quantity,
               basePrice,
               (doc as any)?.earlyBirdPrice,
-              (doc as any)?.earlyBirdUntil,
-              (doc as any)?.earlyBirdSpotsRemaining,
+              earlyBirdUntilForDate((doc as any)?.departureDates, item.startDate, (doc as any)?.earlyBirdUntil, (doc as any)?.startDate),
+              earlyBirdSpotsForDate((doc as any)?.departureDates, item.startDate, (doc as any)?.earlyBirdSpotsRemaining, (doc as any)?.startDate),
             )
             item.unitPrice = breakdown.totalPrice / item.quantity
             item.priceBreakdown = breakdown
@@ -383,8 +385,11 @@ export async function POST(req: NextRequest) {
     if (![cartSubtotal, serverDiscountAmount, serverVoucherAmount, loyaltyDiscountAmount, totalDeduction].every(Number.isFinite)) {
       return NextResponse.json({ error: 'Could not calculate checkout total', reference: checkoutCorrelationId }, { status: 400 })
     }
-    const serverTotal = Math.max(0, cartSubtotal - totalDeduction)
-    const isZeroTotal = Math.round(serverTotal * 100) === 0
+    const calculatedServerTotal = Math.max(0, cartSubtotal - totalDeduction)
+    const isZeroTotal = Math.round(calculatedServerTotal * 100) === 0
+    // Keep the database, Stripe metadata, and reconciliation checks identical for
+    // discounts that only leave a sub-cent floating-point remainder.
+    const serverTotal = isZeroTotal ? 0 : calculatedServerTotal
 
     // Resolve the authoritative payment plan server-side from the booked item's config —
     // never trust the client for payment mode/amounts, same principle as the price validation above.
@@ -515,6 +520,7 @@ export async function POST(req: NextRequest) {
           destination: toId(item.destinationId),
           bundle: toId(item.bundleId),
           variantId: item.variantId ?? null,
+          startDate: item.startDate ?? null,
           quantity: item.quantity,
           participantCount: item.quantity,
           unitPrice: item.unitPrice,
@@ -524,6 +530,11 @@ export async function POST(req: NextRequest) {
           regularPrice: item.priceBreakdown?.regularPrice ?? null,
         }}),
         participationType: participationType ?? 'solo',
+        carpoolDetails: participationType === 'organizer' && carpool
+          ? { participationType: 'organizer', carpool }
+          : participationType === 'join' && carpoolRideId
+            ? { participationType: 'join', carpoolRideId: String(carpoolRideId) }
+            : null,
       },
     })
     createdOrderId = orderRecord.id
@@ -536,87 +547,8 @@ export async function POST(req: NextRequest) {
       voucherAmount: serverVoucherAmount,
     })
 
-    // Handle carpool: create ride (organizer) or add passenger (join)
-    let resolvedCarpoolRideId: string | null = null
-    if (participationType === 'organizer' && carpool) {
-      try {
-        const organizerName = `${body.firstName ?? ''} ${body.lastName ?? ''}`.trim()
-        const rawTripId = carpool.tripId
-        const rawProgramId = carpool.programId
-        const rawDestinationId = carpool.destinationId
-        const validTripId = rawTripId && !Number.isNaN(Number(rawTripId)) ? rawTripId : undefined
-        const validProgramId = rawProgramId && !Number.isNaN(Number(rawProgramId)) ? rawProgramId : undefined
-        const validDestinationId = rawDestinationId && !Number.isNaN(Number(rawDestinationId)) ? rawDestinationId : undefined
-        const seatsAvailable = Number(carpool.seatsAvailable)
-        const ride = await payload.create({
-          collection: 'carpool-rides',
-          overrideAccess: true,
-          data: {
-            vehicleType: carpool.vehicleType,
-            seatsAvailable: Number.isFinite(seatsAvailable) && seatsAvailable > 0 ? seatsAvailable : 1,
-            departureFrom: carpool.departureFrom,
-            departureTime: carpool.departureTime ?? null,
-            notes: carpool.notes ?? null,
-            organizerName: organizerName ?? null,
-            organizerEmail: customerEmail ?? null,
-            organizerPhone: body.phone ?? null,
-            ...(validTripId ? { trip: Number(validTripId) } : {}),
-            ...(validProgramId ? { program: Number(validProgramId) } : {}),
-            ...(validDestinationId ? { destination: Number(validDestinationId) } : {}),
-            status: 'open',
-            source: 'registration',
-          } as any,
-        })
-        resolvedCarpoolRideId = String(ride.id)
-        createdCarpoolRideId = ride.id
-        await payload.update({
-          collection: 'orders',
-          id: orderRecord.id,
-          data: { carpoolRide: resolvedCarpoolRideId },
-          overrideAccess: true,
-        })
-      } catch (e) {
-        console.error('Failed to create carpool ride:', e instanceof Error ? e.stack ?? e.message : e)
-        throw new CheckoutError('Could not save the shared ride. Please try again.')
-      }
-    } else if (participationType === 'join' && carpoolRideId) {
-      try {
-        const existing = await payload.findByID({ collection: 'carpool-rides', id: carpoolRideId, overrideAccess: true, depth: 0 }) as any
-        const passengers = existing.passengers ?? []
-        const seatsAvailable = Number(existing.seatsAvailable) || 0
-        if (existing.status !== 'open' || passengers.length >= seatsAvailable) {
-          throw new CheckoutError('This shared ride is no longer available.', 400)
-        }
-        await payload.update({
-          collection: 'carpool-rides',
-          id: carpoolRideId,
-          data: {
-            passengers: [...passengers, {
-              name: `${body.firstName ?? ''} ${body.lastName ?? ''}`.trim(),
-              email: customerEmail ?? '',
-              phone: body.phone ?? '',
-            }],
-          } as any,
-          overrideAccess: true,
-        })
-        resolvedCarpoolRideId = String(carpoolRideId)
-        joinedCarpoolRideId = carpoolRideId
-        joinedCarpoolPassenger = {
-          name: `${body.firstName ?? ''} ${body.lastName ?? ''}`.trim(),
-          email: customerEmail ?? '',
-          phone: body.phone ?? '',
-        }
-        await payload.update({
-          collection: 'orders',
-          id: orderRecord.id,
-          data: { carpoolRide: resolvedCarpoolRideId },
-          overrideAccess: true,
-        })
-      } catch (e) {
-        console.error('Failed to add carpool passenger:', e instanceof Error ? e.stack ?? e.message : e)
-        throw new CheckoutError('Could not join the shared ride. Please try again.')
-      }
-    }
+    // Carpool is finalized by the Stripe webhook only after payment succeeds.
+    // This prevents failed, abandoned, and zero-payment sessions from creating rides prematurely.
     const paymentMethods: any[] = ['card']
 
     // Resolve Stripe customer ID for saved payment methods
@@ -663,9 +595,11 @@ export async function POST(req: NextRequest) {
 
     const sessionParams: any = {
       mode: 'payment',
-      ...(isZeroTotal
-        ? { payment_method_collection: 'if_required' }
-        : { payment_method_types: paymentMethods }),
+      // Keep the same Live Stripe Checkout flow for €0 sales. Stripe infers that
+      // no payment is required from the zero total; payment_method_collection is
+      // only valid for recurring-price sessions and causes Stripe to reject this
+      // one-time checkout.
+      payment_method_types: paymentMethods,
       line_items: chargeNowLineItems,
       success_url: `${base}/shop/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/shop/cancel`,
@@ -724,32 +658,6 @@ export async function POST(req: NextRequest) {
     if (createdOrderId && !stripeSessionCreated) {
       const payload = await getPayload({ config }).catch(() => null)
       await releaseCheckoutPromotions(payload!, createdOrderId).catch(() => undefined)
-      if (createdCarpoolRideId && payload) {
-        await payload.update({
-          collection: 'carpool-rides',
-          id: createdCarpoolRideId,
-          data: { status: 'closed' } as any,
-          overrideAccess: true,
-        }).catch(() => undefined)
-      }
-      if (joinedCarpoolRideId && joinedCarpoolPassenger && payload) {
-        const ride = await payload.findByID({ collection: 'carpool-rides', id: joinedCarpoolRideId, overrideAccess: true, depth: 0 }).catch(() => null) as any
-        if (ride) {
-          const passengers = [...(ride.passengers ?? [])]
-          const passengerIndex = passengers.map((passenger) => `${passenger.name}|${passenger.email}|${passenger.phone}`).lastIndexOf(
-            `${joinedCarpoolPassenger.name}|${joinedCarpoolPassenger.email}|${joinedCarpoolPassenger.phone}`,
-          )
-          if (passengerIndex >= 0) {
-            passengers.splice(passengerIndex, 1)
-            await payload.update({
-              collection: 'carpool-rides',
-              id: joinedCarpoolRideId,
-              data: { passengers } as any,
-              overrideAccess: true,
-            }).catch(() => undefined)
-          }
-        }
-      }
       await payload?.update({
         collection: 'orders',
         id: createdOrderId,

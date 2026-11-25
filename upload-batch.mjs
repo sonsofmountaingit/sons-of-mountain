@@ -27,52 +27,39 @@ fs.mkdirSync(PROGRESS_DIR, { recursive: true })
 // sourceDirs: list of folders to pull images from (supports multiple, e.g. subfolders).
 const JOBS = [
   {
-    title: 'Курс за планински водачи АПХ',
-    slug: 'kurs-za-planinski-vodachi',
-    sourceDirs: [path.join(DOWNLOADS, 'Курс за планински водачи към Асоциация _Планини и хора_')],
+    title: 'Синаница 12-13.09.2026',
+    slug: 'sinanitsa-12-13-09-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Синаница 12-13.09.2026')],
   },
   {
-    title: 'Елбрус',
-    slug: 'elbrus',
-    sourceDirs: [path.join(DOWNLOADS, 'Елбрус ')],
+    title: 'Синаница 12-13.09.2026 — Едуард Венев',
+    slug: 'sinanitsa-12-13-09-2026-eduard-venev',
+    sourceDirs: [path.join(DOWNLOADS, 'Синаница 12-13.09.2026-Фотограф- Едуард Венев')],
   },
   {
-    title: 'Ком-Емине 2025г',
-    slug: 'kom-emine',
-    sourceDirs: [path.join(DOWNLOADS, 'Ком Емине 2025')],
+    title: 'Есенния Балкан 24-25.10.2026',
+    slug: 'esenniya-balkan-24-25-10-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Есенния Балкан 24-25.10.2026')],
   },
   {
-    title: 'Лайла 4009 м.',
-    slug: 'laila-4009',
-    sourceDirs: [path.join(DOWNLOADS, 'ЛАЙЛА 4009 м.')],
+    title: 'Есенния Балкан 24-25.10.2026 — Едуард Венев',
+    slug: 'esenniya-balkan-24-25-10-2026-eduard-venev',
+    sourceDirs: [path.join(DOWNLOADS, 'Есенния Балкан 24-25.10.2026-Фотограф- Едуард Венев')],
   },
   {
-    title: 'Арарат 5137 м.',
-    slug: 'ararat-5137',
-    sourceDirs: [path.join(DOWNLOADS, 'АРАРАТ 5137 м.')],
+    title: 'Есенния Балкан 24-25.10.2026 — Радина Петрова',
+    slug: 'esenniya-balkan-24-25-10-2026-radina-petrova',
+    sourceDirs: [path.join(DOWNLOADS, 'Есенния Балкан 24-25.10.2026-Фотограф- Радина Петрова')],
   },
   {
-    title: 'Дамавенд 5610 м.',
-    slug: 'damavand-5610',
-    sourceDirs: [path.join(DOWNLOADS, 'ДАМАВАНД 5610 м.')],
+    title: 'Мечи върхове 10-11.10.2026',
+    slug: 'mechi-varhove-10-11-10-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Мечи върхове 10-11.10.2026')],
   },
   {
-    title: 'Северен Пинд',
-    slug: 'severen-pind',
-    sourceDirs: [
-      path.join(DOWNLOADS, 'СЕВЕРЕН ПИНД', 'вр. Гамила 2497 м. пл. Тимфи'),
-      path.join(DOWNLOADS, 'СЕВЕРЕН ПИНД', 'вр. Смоликас 2637 м. пл Смолика'),
-    ],
-  },
-  {
-    title: 'Триглав 2864 м., Словения',
-    slug: 'triglav-2864',
-    sourceDirs: [path.join(DOWNLOADS, 'ТРИГЛАВ 2864 м., СЛОВЕНИЯ')],
-  },
-  {
-    title: 'вр. Митикас 2917 м., Гърция',
-    slug: 'mitikas-2917',
-    sourceDirs: [path.join(DOWNLOADS, 'вр. МИТИКАС 2917 м., ГЪРЦИЯ')],
+    title: 'Полежан 26-27.09.2026',
+    slug: 'polezhan-26-27-09-2026',
+    sourceDirs: [path.join(DOWNLOADS, 'Полежан 26-27.09.2026')],
   },
 ]
 

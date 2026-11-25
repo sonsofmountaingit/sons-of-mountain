@@ -99,23 +99,6 @@ export function AboutWhoWeAreBlock({
           </p>
         </div>
 
-        <div
-          data-animate
-          style={{
-            flex: '1 1 auto',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <Image
-            src="/aph-uimla-logo.png"
-            alt="Асоциация на планинските водачи и българи"
-            width={120}
-            height={120}
-            style={{ flexShrink: 0, opacity: 0.9 }}
-          />
-        </div>
         </div>
 
         <div

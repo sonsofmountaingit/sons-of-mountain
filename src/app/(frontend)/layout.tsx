@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Space_Grotesk, Dancing_Script } from 'next/font/google'
+import { spaceGrotesk, dancingScript } from '@/fonts'
 import { Suspense } from 'react'
 import { cookies } from 'next/headers'
 import { LanguageProvider } from '@/lib/language-context'
@@ -10,24 +10,6 @@ import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { CookieConsentBanner } from '@/components/analytics/CookieConsentBanner'
 import { Toaster } from 'sonner'
 import '../globals.css'
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-  preload: true,
-  adjustFontFallback: true,
-  weight: ['400', '500', '600', '700'],
-})
-
-const dancingScript = Dancing_Script({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-dancing-script',
-  display: 'swap',
-  preload: false,
-  adjustFontFallback: true,
-  weight: ['400', '700'],
-})
 
 export const metadata: Metadata = {
   title: {

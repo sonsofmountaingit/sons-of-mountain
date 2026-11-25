@@ -1,4 +1,16 @@
 {
+  "src/migrations/20260918_carpool_checkout_link.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 30,
+    "group": "other"
+  },
   "src/migrations/20260807b_programs_free_transfer.ts": {
     "exports": [
       "up",
@@ -45,6 +57,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 44,
+    "group": "other"
+  },
+  "src/migrations/20260924_departure_dates.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 71,
     "group": "other"
   },
   "src/migrations/20260727b_travel_stats_rels_columns.ts": {
@@ -107,6 +131,18 @@
     "lines": 20,
     "group": "other"
   },
+  "src/migrations/20260918_carpool_idempotency.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 20,
+    "group": "other"
+  },
   "src/migrations/20260624_add_page_columns.ts": {
     "exports": [
       "up",
@@ -141,6 +177,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 26,
+    "group": "other"
+  },
+  "src/migrations/20261015_min_participants.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 30,
     "group": "other"
   },
   "src/migrations/20260714c_seo_meta_keywords_versions_tables.ts": {
@@ -239,6 +287,18 @@
     "lines": 40,
     "group": "other"
   },
+  "src/migrations/20260918_carpool_rides.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 63,
+    "group": "other"
+  },
   "src/migrations/20260812_resend_delivery_tracking.ts": {
     "exports": [
       "up",
@@ -261,6 +321,30 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 17,
+    "group": "other"
+  },
+  "src/migrations/20261008_rename_carpool_passenger_order.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 17,
+    "group": "other"
+  },
+  "src/migrations/20260902_abandoned_carts_customer.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 19,
     "group": "other"
   },
   "src/migrations/20260727_travel_stats_table.ts": {
@@ -371,6 +455,18 @@
     "lines": 59,
     "group": "other"
   },
+  "src/migrations/20261110b_per_date_spots.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 33,
+    "group": "other"
+  },
   "src/migrations/20260803_footer_tiktok_followers.ts": {
     "exports": [
       "up",
@@ -429,6 +525,30 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 26,
+    "group": "other"
+  },
+  "src/migrations/20260921_hero_image_positions.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 28,
+    "group": "other"
+  },
+  "src/migrations/20260902_order_payment_monotonicity.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 39,
     "group": "other"
   },
   "src/migrations/20260720_free_transfer_return_date.ts": {
@@ -493,9 +613,22 @@
       "./20260902_order_checkout_state",
       "./20260902_stripe_webhook_events",
       "./20260902_checkout_promotion_reservations",
-      "./20260902_installment_attempts"
+      "./20260902_installment_attempts",
+      "./20260902_abandoned_carts_customer",
+      "./20260902_favorites_customer",
+      "./20260902_order_payment_monotonicity",
+      "./20260918_carpool_rides",
+      "./20260918_carpool_checkout_link",
+      "./20260918_carpool_idempotency",
+      "./20260921_hero_image_positions",
+      "./20260921b_hero_image_positions_versions",
+      "./20260923_campaign_resend_message_ids",
+      "./20260924_departure_dates",
+      "./20261015_min_participants",
+      "./20261110_per_date_early_bird",
+      "./20261110b_per_date_spots"
     ],
-    "lines": 274,
+    "lines": 352,
     "group": "other"
   },
   "src/migrations/20260719b_email_marketing_platform.ts": {
@@ -508,6 +641,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 59,
+    "group": "other"
+  },
+  "src/migrations/20260902_favorites_customer.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 19,
     "group": "other"
   },
   "src/migrations/20260902_checkout_promotion_reservations.ts": {
@@ -532,6 +677,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 16,
+    "group": "other"
+  },
+  "src/migrations/20261110_per_date_early_bird.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 36,
     "group": "other"
   },
   "src/migrations/20260720b_email_marketing_tables.ts": {
@@ -582,6 +739,18 @@
     "lines": 19,
     "group": "other"
   },
+  "src/migrations/20260921b_hero_image_positions_versions.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 16,
+    "group": "other"
+  },
   "src/migrations/20260811_customer_profile_fields.ts": {
     "exports": [
       "up",
@@ -592,6 +761,18 @@
       "@payloadcms/db-postgres"
     ],
     "lines": 20,
+    "group": "other"
+  },
+  "src/migrations/20260923_campaign_resend_message_ids.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 29,
     "group": "other"
   },
   "src/seed/gallery.ts": {
@@ -1421,6 +1602,18 @@
     "lines": 86,
     "group": "api"
   },
+  "src/app/api/metrics/route.ts": {
+    "exports": [
+      "dynamic",
+      "GET"
+    ],
+    "types": [],
+    "imports": [
+      "@/lib/monitoring"
+    ],
+    "lines": 12,
+    "group": "api"
+  },
   "src/app/api/draft/route.ts": {
     "exports": [
       "GET"
@@ -1554,7 +1747,7 @@
       "@payload-config",
       "@/payload/collections/Customers"
     ],
-    "lines": 30,
+    "lines": 36,
     "group": "api"
   },
   "src/app/api/auth/signup/route.ts": {
@@ -1795,9 +1988,10 @@
       "@/lib/booking-deadline",
       "zod",
       "@/lib/security/rate-limit",
-      "@/lib/checkout-promotions"
+      "@/lib/checkout-promotions",
+      "@/lib/early-bird"
     ],
-    "lines": 774,
+    "lines": 682,
     "group": "api"
   },
   "src/app/api/calendar-participants/route.ts": {
@@ -2043,7 +2237,7 @@
       "@payload-config",
       "payload"
     ],
-    "lines": 58,
+    "lines": 52,
     "group": "api"
   },
   "src/app/api/cart/validate/route.ts": {
@@ -2058,9 +2252,10 @@
       "@/lib/cart-store",
       "@/lib/pricing/dynamic",
       "@/lib/booking-deadline",
-      "@/lib/travel-status"
+      "@/lib/travel-status",
+      "@/lib/early-bird"
     ],
-    "lines": 101,
+    "lines": 105,
     "group": "api"
   },
   "src/app/api/cart/abandoned/route.ts": {
@@ -3010,7 +3205,7 @@
       "path",
       "stream"
     ],
-    "lines": 39,
+    "lines": 74,
     "group": "api"
   },
   "src/app/api/individual-program-inquiry/route.ts": {
@@ -3194,9 +3389,10 @@
       "next/cache",
       "@/components/blocks/calendar/CalendarHeroBlock",
       "@/lib/metadata",
-      "@/lib/travel-status"
+      "@/lib/travel-status",
+      "@/lib/seasons"
     ],
-    "lines": 265,
+    "lines": 300,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/page.tsx": {
@@ -3214,9 +3410,10 @@
       "next/cache",
       "react",
       "@/lib/metadata",
+      "@/lib/early-bird",
       "@/components/analytics/ViewItemListTracker"
     ],
-    "lines": 219,
+    "lines": 220,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/[slug]/page.tsx": {
@@ -3227,6 +3424,7 @@
     ],
     "types": [],
     "imports": [
+      "@/lib/early-bird",
       "payload",
       "@payload-config",
       "next/navigation",
@@ -3258,7 +3456,7 @@
       "@/components/ui/destination-page/DestinationPageAnimator",
       "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 378,
+    "lines": 390,
     "group": "frontend"
   },
   "src/app/(frontend)/signup/SignupClient.tsx": {
@@ -3271,11 +3469,12 @@
       "next/navigation",
       "react",
       "zod",
+      "sonner",
       "@/components/auth/AuthForm",
       "@/components/auth/SignupSecurity",
       "@/lib/auth-client"
     ],
-    "lines": 56,
+    "lines": 58,
     "group": "frontend"
   },
   "src/app/(frontend)/signup/page.tsx": {
@@ -3434,13 +3633,14 @@
       "next",
       "next/link",
       "react",
+      "next/server",
       "payload",
       "@payload-config",
       "@/lib/currency",
       "@/components/analytics/PurchaseTracker",
       "@/lib/cron/reconcile-checkout-payments"
     ],
-    "lines": 191,
+    "lines": 192,
     "group": "frontend"
   },
   "src/app/(frontend)/shop/gift-vouchers/_components/GiftVoucherPurchaseForm.tsx": {
@@ -3510,7 +3710,7 @@
       "@/lib/translations",
       "@/lib/gtag"
     ],
-    "lines": 585,
+    "lines": 589,
     "group": "frontend"
   },
   "src/app/(frontend)/shop/[tripId]/success/page.tsx": {
@@ -3697,7 +3897,7 @@
       "@puckeditor/core",
       "@/lib/metadata"
     ],
-    "lines": 110,
+    "lines": 128,
     "group": "frontend"
   },
   "src/app/(frontend)/blog/[slug]/page.tsx": {
@@ -3714,11 +3914,12 @@
       "next/image",
       "next",
       "@payloadcms/richtext-lexical/react",
+      "@/lib/lexical-internal-link",
       "@/lib/media-url",
       "react",
       "@/lib/metadata"
     ],
-    "lines": 97,
+    "lines": 104,
     "group": "frontend"
   },
   "src/app/(frontend)/gift/page.tsx": {
@@ -4063,14 +4264,14 @@
   "src/app/(frontend)/verify-email/page.tsx": {
     "exports": [
       "metadata",
-      "default:function"
+      "default:async"
     ],
     "types": [],
     "imports": [
       "next",
       "next/navigation"
     ],
-    "lines": 23,
+    "lines": 24,
     "group": "frontend"
   },
   "src/app/(frontend)/programs/page.tsx": {
@@ -4132,7 +4333,7 @@
       "@/components/ui/destination-page/DestinationBookingController",
       "@/components/ui/TrackRecentlyViewed"
     ],
-    "lines": 351,
+    "lines": 353,
     "group": "frontend"
   },
   "src/app/(frontend)/stories/page.tsx": {
@@ -4215,7 +4416,7 @@
     "types": [],
     "imports": [
       "next",
-      "next/font/google",
+      "@/fonts",
       "react",
       "next/headers",
       "@/lib/language-context",
@@ -4226,7 +4427,7 @@
       "@/components/analytics/CookieConsentBanner",
       "sonner"
     ],
-    "lines": 86,
+    "lines": 68,
     "group": "frontend"
   },
   "src/app/(frontend)/vouchers/[code]/page.tsx": {
@@ -4496,10 +4697,11 @@
       "next/image",
       "@/lib/media-url",
       "@/lib/metadata",
+      "@/lib/early-bird",
       "@/components/analytics/SelectItemLink",
       "@/components/analytics/ViewItemListTracker"
     ],
-    "lines": 241,
+    "lines": 256,
     "group": "frontend"
   },
   "src/app/(frontend)/trips/[slug]/page.tsx": {
@@ -4510,6 +4712,7 @@
     ],
     "types": [],
     "imports": [
+      "@/lib/early-bird",
       "payload",
       "@payload-config",
       "next/navigation",
@@ -4538,9 +4741,9 @@
       "@/components/ui/destination-page/OtherDestinationsSection",
       "@/components/ui/destination-page/WhyTravelWithUsSection",
       "@/components/ui/destination-page/DestinationPageAnimator",
-      "@/components/ui/destination-page/FloatingBookingBar"
+      "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 368,
+    "lines": 382,
     "group": "frontend"
   },
   "src/app/(frontend)/page.tsx": {
@@ -4735,10 +4938,12 @@
       "@payloadcms/richtext-lexical/client",
       "@payloadcms/richtext-lexical/client",
       "@payloadcms/richtext-lexical/client",
-      "@payloadcms/plugin-stripe/client",
+      "@/components/admin/HeroImagePositionField",
+      "@/components/admin/CancelOrderButton",
       "@/payload/components/MailyEditor",
       "@/payload/components/CampaignSendTestButton",
       "@/payload/components/FireFlowButton",
+      "@payloadcms/plugin-stripe/client",
       "@/components/admin/TravelStatsView",
       "@/components/admin/NavigationVisualEditorButton",
       "@/components/admin/FooterVisualEditorButton",
@@ -4768,7 +4973,7 @@
       "@/components/admin/StripeReconciliationView",
       "@payloadcms/next/rsc"
     ],
-    "lines": 117,
+    "lines": 121,
     "group": "payload-app"
   },
   "src/app/(payload)/layout.tsx": {
@@ -4780,9 +4985,10 @@
       "@payload-config",
       "@payloadcms/next/layouts",
       "react",
+      "@/fonts",
       "./admin/importMap"
     ],
-    "lines": 33,
+    "lines": 36,
     "group": "payload-app"
   },
   "src/app/(payload)/api/[...slug]/route.ts": {
@@ -5425,7 +5631,7 @@
       "./globals/Vouchers",
       "./globals/EmailSettings"
     ],
-    "lines": 279,
+    "lines": 283,
     "group": "payload"
   },
   "src/payload/components/MailyEditor.tsx": {
@@ -5547,6 +5753,17 @@
     "lines": 11,
     "group": "payload"
   },
+  "src/payload/hooks/normalizeFitnessRatings.ts": {
+    "exports": [
+      "normalizeFitnessRatings"
+    ],
+    "types": [],
+    "imports": [
+      "payload"
+    ],
+    "lines": 26,
+    "group": "payload"
+  },
   "src/payload/hooks/purchaseConfirmation.ts": {
     "exports": [
       "sendPurchaseConfirmation"
@@ -5571,7 +5788,7 @@
       "@/lib/stripe-webhooks",
       "@/lib/security/rate-limit"
     ],
-    "lines": 32,
+    "lines": 33,
     "group": "payload"
   },
   "src/payload/hooks/emailFlowTriggers.ts": {
@@ -5629,9 +5846,11 @@
       "@/lib/send-registration-forms",
       "./shared/paymentPlanFields",
       "./shared/bookingDeadlineField",
-      "@/lib/travel-status"
+      "./shared/departureDatesField",
+      "@/lib/travel-status",
+      "../hooks/normalizeFitnessRatings"
     ],
-    "lines": 579,
+    "lines": 607,
     "group": "collections"
   },
   "src/payload/collections/EmailTemplates.ts": {
@@ -5678,7 +5897,7 @@
     "imports": [
       "payload"
     ],
-    "lines": 163,
+    "lines": 177,
     "group": "collections"
   },
   "src/payload/collections/EmailLogs.ts": {
@@ -5776,9 +5995,10 @@
       "@/lib/stripe-product-sync",
       "./shared/paymentPlanFields",
       "./shared/bookingDeadlineField",
-      "@/lib/travel-status"
+      "@/lib/travel-status",
+      "../hooks/normalizeFitnessRatings"
     ],
-    "lines": 608,
+    "lines": 622,
     "group": "collections"
   },
   "src/payload/collections/Pages.ts": {
@@ -5805,6 +6025,17 @@
       "../blocks/VideoBlock"
     ],
     "lines": 163,
+    "group": "collections"
+  },
+  "src/payload/collections/shared/departureDatesField.ts": {
+    "exports": [
+      "departureDatesField"
+    ],
+    "types": [],
+    "imports": [
+      "payload"
+    ],
+    "lines": 47,
     "group": "collections"
   },
   "src/payload/collections/shared/bookingDeadlineField.ts": {
@@ -5866,7 +6097,7 @@
       "../hooks/decrementSpotsOnPaid",
       "../hooks/purchaseConfirmation"
     ],
-    "lines": 697,
+    "lines": 703,
     "group": "collections"
   },
   "src/payload/collections/Stories.ts": {
@@ -6129,9 +6360,11 @@
       "@/lib/stripe-product-sync",
       "@/lib/send-registration-forms",
       "./shared/paymentPlanFields",
-      "./shared/bookingDeadlineField"
+      "./shared/bookingDeadlineField",
+      "./shared/departureDatesField",
+      "../hooks/normalizeFitnessRatings"
     ],
-    "lines": 592,
+    "lines": 620,
     "group": "collections"
   },
   "src/payload/collections/Waitlist.ts": {
@@ -6318,11 +6551,10 @@
       "next/image",
       "motion/react",
       "@/lib/media-url",
-      "gsap",
       "@/lib/language-context",
       "@/lib/get-default-strings"
     ],
-    "lines": 428,
+    "lines": 414,
     "group": "blocks"
   },
   "src/components/blocks/contact/ContactGuidesBlock.tsx": {
@@ -6426,13 +6658,15 @@
     "types": [],
     "imports": [
       "react",
+      "next/image",
       "gsap",
       "gsap/ScrollTrigger",
       "@/lib/language-context",
       "@/lib/get-default-strings",
-      "@/lib/use-translations"
+      "@/lib/use-translations",
+      "@/lib/media-url"
     ],
-    "lines": 545,
+    "lines": 546,
     "group": "blocks"
   },
   "src/components/blocks/EmbedBlockRenderer.tsx": {
@@ -6639,7 +6873,7 @@
       "@/lib/currency",
       "@/lib/use-translations"
     ],
-    "lines": 472,
+    "lines": 475,
     "group": "blocks"
   },
   "src/components/blocks/why-travel-with-us/icons/GlobeIcon.tsx": {
@@ -6743,7 +6977,7 @@
       "gsap",
       "gsap/ScrollTrigger"
     ],
-    "lines": 220,
+    "lines": 203,
     "group": "blocks"
   },
   "src/components/blocks/about/AboutPartnersBlock.tsx": {
@@ -6909,11 +7143,11 @@
     ],
     "types": [],
     "imports": [
-      "@puckeditor/core",
+      "@puckeditor/core/rsc",
       "@/puck/config",
       "@puckeditor/core"
     ],
-    "lines": 10,
+    "lines": 13,
     "group": "blocks"
   },
   "src/components/blocks/DestinationCarouselRenderer.tsx": {
@@ -7080,10 +7314,9 @@
     "types": [],
     "imports": [
       "react",
-      "next/image",
-      "@puckeditor/core"
+      "next/image"
     ],
-    "lines": 75,
+    "lines": 76,
     "group": "blocks"
   },
   "src/components/blocks/hero/HeroHeadlineBlock.tsx": {
@@ -7105,7 +7338,7 @@
     "imports": [
       "next/link"
     ],
-    "lines": 41,
+    "lines": 43,
     "group": "blocks"
   },
   "src/components/blocks/RichTextBlockRenderer.tsx": {
@@ -7412,9 +7645,11 @@
       "@/lib/currency",
       "@/components/forms/WaitlistFormModal",
       "@/lib/use-translations",
-      "@/lib/spots"
+      "@/lib/spots",
+      "@/lib/early-bird",
+      "@/lib/early-bird"
     ],
-    "lines": 197,
+    "lines": 207,
     "group": "ui"
   },
   "src/components/ui/destination-page/BookingDrawer.tsx": {
@@ -7428,9 +7663,10 @@
       "next/navigation",
       "@/lib/currency",
       "@/lib/use-translations",
-      "@/lib/gtag"
+      "@/lib/gtag",
+      "@/lib/early-bird"
     ],
-    "lines": 253,
+    "lines": 301,
     "group": "ui"
   },
   "src/components/ui/destination-page/ItinerarySectionClient.tsx": {
@@ -7477,7 +7713,7 @@
       "./FloatingBookingBar",
       "./BookingDrawer"
     ],
-    "lines": 64,
+    "lines": 66,
     "group": "ui"
   },
   "src/components/ui/destination-page/GuidesSection.tsx": {
@@ -7591,10 +7827,11 @@
       "gsap",
       "gsap/ScrollTrigger",
       "./BookingDrawer",
+      "@/lib/early-bird",
       "@/lib/use-translations",
       "@/lib/translations"
     ],
-    "lines": 399,
+    "lines": 416,
     "group": "ui"
   },
   "src/components/ui/destination-page/IsThisForYouSection.tsx": {
@@ -7657,7 +7894,7 @@
       "@/lib/use-translations",
       "@/lib/translations"
     ],
-    "lines": 202,
+    "lines": 215,
     "group": "ui"
   },
   "src/components/ui/destination-page/WhySection.tsx": {
@@ -7711,7 +7948,7 @@
       "@/lib/use-translations",
       "@/lib/booking-deadline"
     ],
-    "lines": 200,
+    "lines": 205,
     "group": "ui"
   },
   "src/components/ui/destination-page/ReadinessChecklistSection.tsx": {
@@ -7775,7 +8012,7 @@
       "@/lib/translations",
       "@/lib/translations"
     ],
-    "lines": 522,
+    "lines": 525,
     "group": "ui"
   },
   "src/components/ui/DestinationCarousel.tsx": {
@@ -7815,6 +8052,7 @@
       "VideoCard"
     ],
     "imports": [
+      "@/lib/early-bird",
       "payload",
       "@payload-config",
       "next/cache",
@@ -7824,7 +8062,7 @@
       "@/lib/media-url",
       "@/lib/translations"
     ],
-    "lines": 175,
+    "lines": 179,
     "group": "ui"
   },
   "src/components/ui/ScrollReveal.tsx": {
@@ -7891,9 +8129,10 @@
       "next/navigation",
       "./CalendarTripCard",
       "@/lib/use-translations",
-      "@/lib/translations"
+      "@/lib/translations",
+      "@/lib/seasons"
     ],
-    "lines": 829,
+    "lines": 827,
     "group": "ui"
   },
   "src/components/ui/Footer.tsx": {
@@ -7910,7 +8149,7 @@
       "./FooterEditButton",
       "@/lib/translations"
     ],
-    "lines": 274,
+    "lines": 280,
     "group": "ui"
   },
   "src/components/ui/Testimonials.tsx": {
@@ -8425,11 +8664,12 @@
       "react",
       "gsap",
       "zod",
+      "sonner",
       "./AuthForm",
       "./SignupSecurity",
       "@/lib/auth-client"
     ],
-    "lines": 132,
+    "lines": 136,
     "group": "components"
   },
   "src/components/auth/SignupSecurity.tsx": {
@@ -8443,7 +8683,7 @@
       "react",
       "./Altcha"
     ],
-    "lines": 38,
+    "lines": 47,
     "group": "components"
   },
   "src/components/auth/AuthForm.tsx": {
@@ -8458,7 +8698,7 @@
       "zod",
       "gsap"
     ],
-    "lines": 127,
+    "lines": 129,
     "group": "components"
   },
   "src/components/auth/Altcha.tsx": {
@@ -8469,7 +8709,7 @@
     "imports": [
       "react"
     ],
-    "lines": 41,
+    "lines": 44,
     "group": "components"
   },
   "src/components/shop/WishlistButton.tsx": {
@@ -8515,7 +8755,7 @@
       "@/lib/currency",
       "@/lib/use-translations"
     ],
-    "lines": 62,
+    "lines": 70,
     "group": "components"
   },
   "src/components/shop/ProductCard.tsx": {
@@ -8821,6 +9061,18 @@
     "lines": 36,
     "group": "admin"
   },
+  "src/components/admin/HeroImagePositionField.tsx": {
+    "exports": [
+      "HeroImagePositionField"
+    ],
+    "types": [],
+    "imports": [
+      "react",
+      "@payloadcms/ui"
+    ],
+    "lines": 142,
+    "group": "admin"
+  },
   "src/components/admin/CalendarPageVisualEditorButton.tsx": {
     "exports": [
       "CalendarPageVisualEditorButton"
@@ -9013,9 +9265,10 @@
     ],
     "types": [],
     "imports": [
-      "next/server"
+      "next/server",
+      "@/lib/monitoring"
     ],
-    "lines": 34,
+    "lines": 33,
     "group": "other"
   },
   "src/lib/after-response.ts": {
@@ -9104,9 +9357,10 @@
       "@/lib/escape-html",
       "@/lib/ga4-measurement-protocol",
       "@/lib/checkout-promotions",
-      "@/lib/security/rate-limit"
+      "@/lib/security/rate-limit",
+      "@/lib/early-bird"
     ],
-    "lines": 1387,
+    "lines": 1521,
     "group": "lib"
   },
   "src/lib/security/altcha.ts": {
@@ -9316,6 +9570,22 @@
     "lines": 35,
     "group": "lib"
   },
+  "src/lib/early-bird.ts": {
+    "exports": [
+      "sameDate",
+      "departureRowForDate",
+      "earlyBirdSpotsForDate",
+      "spotsForDate",
+      "docEarlyBirdSpotsRemaining",
+      "docSpotsRemaining"
+    ],
+    "types": [
+      "DepartureDateRow"
+    ],
+    "imports": [],
+    "lines": 85,
+    "group": "lib"
+  },
   "src/lib/cart-store.ts": {
     "exports": [
       "useCartHydrated",
@@ -9348,7 +9618,7 @@
       "Translations"
     ],
     "imports": [],
-    "lines": 2156,
+    "lines": 2168,
     "group": "lib"
   },
   "src/lib/send-registration-forms.ts": {
@@ -9378,6 +9648,16 @@
     "lines": 289,
     "group": "lib"
   },
+  "src/lib/monitoring.ts": {
+    "exports": [
+      "recordRequest",
+      "metricsSnapshot"
+    ],
+    "types": [],
+    "imports": [],
+    "lines": 23,
+    "group": "lib"
+  },
   "src/lib/spots.ts": {
     "exports": [
       "getSpotsLabel",
@@ -9389,6 +9669,39 @@
     "types": [],
     "imports": [],
     "lines": 49,
+    "group": "lib"
+  },
+  "src/lib/seasons.ts": {
+    "exports": [
+      "getSeasonForDate"
+    ],
+    "types": [
+      "SeasonKey"
+    ],
+    "imports": [],
+    "lines": 15,
+    "group": "lib"
+  },
+  "src/lib/lexical-internal-link.ts": {
+    "exports": [
+      "internalDocToHref"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/richtext-lexical"
+    ],
+    "lines": 25,
+    "group": "lib"
+  },
+  "src/lib/lexical-internal-link.test.ts": {
+    "exports": [],
+    "types": [],
+    "imports": [
+      "node:assert/strict",
+      "@payloadcms/richtext-lexical",
+      "./lexical-internal-link"
+    ],
+    "lines": 17,
     "group": "lib"
   },
   "src/lib/metadata.ts": {
@@ -9405,7 +9718,7 @@
       "payload",
       "@payload-config"
     ],
-    "lines": 172,
+    "lines": 175,
     "group": "lib"
   },
   "src/lib/media-url.ts": {
@@ -9506,7 +9819,7 @@
     "imports": [
       "react"
     ],
-    "lines": 130,
+    "lines": 131,
     "group": "lib"
   },
   "src/lib/cron/balance-charge.ts": {
@@ -9672,9 +9985,10 @@
     "imports": [
       "payload",
       "@payload-config",
-      "@/lib/travel-status"
+      "@/lib/travel-status",
+      "@/lib/early-bird"
     ],
-    "lines": 148,
+    "lines": 165,
     "group": "lib"
   },
   "src/lib/cron/reconcile-checkout-payments.ts": {
@@ -9761,6 +10075,18 @@
     ],
     "lines": 39,
     "group": "lib"
+  },
+  "src/fonts/index.ts": {
+    "exports": [
+      "spaceGrotesk",
+      "dancingScript"
+    ],
+    "types": [],
+    "imports": [
+      "next/font/local"
+    ],
+    "lines": 18,
+    "group": "other"
   },
   "src/puck/customFields.tsx": {
     "exports": [
@@ -9850,7 +10176,6 @@
     ],
     "imports": [
       "@puckeditor/core",
-      "@puckeditor/core",
       "@/components/blocks/HeroBlockRenderer",
       "@/components/blocks/TextBlockRenderer",
       "@/components/blocks/CTABlockRenderer",
@@ -9919,7 +10244,7 @@
       "@/components/blocks/vouchers/VouchersRedeemBlock",
       "@/components/blocks/vouchers/VouchersMineBlock"
     ],
-    "lines": 2161,
+    "lines": 2160,
     "group": "other"
   },
   "src/puck/puckAI.ts": {

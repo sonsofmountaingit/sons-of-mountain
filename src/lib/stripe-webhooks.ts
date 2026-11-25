@@ -7,6 +7,8 @@ import { escapeHtml } from '@/lib/escape-html'
 import { sendGa4Refund, sendGa4Purchase } from '@/lib/ga4-measurement-protocol'
 import { consumeCheckoutPromotions } from '@/lib/checkout-promotions'
 import { claimIdempotencyKey, releaseIdempotencyKey } from '@/lib/security/rate-limit'
+import { spotsForDate } from '@/lib/early-bird'
+import { applyDateDecrement, totalSpotsRemaining } from '@/lib/spots'
 
 function ga4ItemTitle(item: any): string {
   return (
@@ -497,7 +499,10 @@ export async function decrementRegistrationSpots(
   })
 }
 
-async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, items: any[]) {
+// applyDateDecrement / totalSpotsRemaining / spotsForDate now live in
+// '@/lib/spots' so the admin order-transfer path shares the same inventory rules.
+
+export async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, items: any[]) {
   // Payload relationship fields can be returned as a populated object, a string,
   // or a numeric database ID (the usual value in an afterChange hook at depth 0).
   // Normalise every form before loading the related record.
@@ -517,12 +522,12 @@ async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, it
       const trip = await payload.findByID({ collection: 'trips', id: tId })
       {
         const participantCount = item.quantity ?? item.participantCount ?? 1
-        if (!Number.isFinite(Number((trip as any).spotsAvailable)) || Number((trip as any).spotsAvailable) < participantCount) throw new Error(`Not enough spots remain for trip ${tId}`)
-        const newSpots = Math.max(0, (trip as any).spotsAvailable - participantCount)
+        const tripSpotsForDate = spotsForDate(trip.departureDates, item.startDate, (trip as any).spotsAvailable, (trip as any).startDate)
+        if (tripSpotsForDate != null && tripSpotsForDate < participantCount) throw new Error(`Not enough spots remain for trip ${tId}`)
         const earlyBirdDecrement = item.earlyBirdCount ?? Math.min(participantCount, (trip as any).earlyBirdSpotsRemaining ?? 0)
-        const newEarlyBirdSpots = Math.max(0, ((trip as any).earlyBirdSpotsRemaining ?? 0) - earlyBirdDecrement)
-        await payload.update({ collection: 'trips', id: tId, data: { spotsAvailable: newSpots, earlyBirdSpotsRemaining: newEarlyBirdSpots, status: newSpots === 0 ? 'soldOut' : 'active' } })
-        if (newSpots > 0) await notifyWaitlist(payload, 'trip', String(tId))
+        const dec = applyDateDecrement(trip, item, participantCount, earlyBirdDecrement)
+        await payload.update({ collection: 'trips', id: tId, data: { spotsAvailable: dec.spotsAvailable, earlyBirdSpotsRemaining: dec.earlyBirdSpotsRemaining, ...(dec.departureDates ? { departureDates: dec.departureDates } : {}), status: totalSpotsRemaining(trip, dec.spotsAvailable, dec.departureDates) === 0 ? 'soldOut' : 'active' } })
+        if (dec.spotsAvailable > 0) await notifyWaitlist(payload, 'trip', String(tId))
       }
     }
     if (item.itemType === 'product' && item.product) {
@@ -566,21 +571,22 @@ async function decrementOrderItemsSpotsAndStockUnlocked(payload: BasePayload, it
       const destination = await payload.findByID({ collection: 'destinations', id: dId })
       {
         const participantCount = item.quantity ?? item.participantCount ?? 1
-        if (!Number.isFinite(Number((destination as any).spotsAvailable)) || Number((destination as any).spotsAvailable) < participantCount) throw new Error(`Not enough spots remain for destination ${dId}`)
-        const newSpots = Math.max(0, (destination as any).spotsAvailable - participantCount)
+        const destSpotsForDate = spotsForDate(destination.departureDates, item.startDate, (destination as any).spotsAvailable, (destination as any).startDate)
+        if (destSpotsForDate != null && destSpotsForDate < participantCount) throw new Error(`Not enough spots remain for destination ${dId}`)
         const earlyBirdDecrement = item.earlyBirdCount ?? Math.min(participantCount, (destination as any).earlyBirdSpotsRemaining ?? 0)
-        const newEarlyBirdSpots = Math.max(0, ((destination as any).earlyBirdSpotsRemaining ?? 0) - earlyBirdDecrement)
+        const dec = applyDateDecrement(destination, item, participantCount, earlyBirdDecrement)
         await payload.update({
           collection: 'destinations',
           id: dId,
           data: {
-            spotsAvailable: newSpots,
-            availableSpots: newSpots,
-            earlyBirdSpotsRemaining: newEarlyBirdSpots,
-            bookingStatus: newSpots === 0 ? 'soldOut' : 'active',
+            spotsAvailable: dec.spotsAvailable,
+            availableSpots: dec.spotsAvailable,
+            earlyBirdSpotsRemaining: dec.earlyBirdSpotsRemaining,
+            ...(dec.departureDates ? { departureDates: dec.departureDates } : {}),
+            bookingStatus: totalSpotsRemaining(destination, dec.spotsAvailable, dec.departureDates) === 0 ? 'soldOut' : 'active',
           },
         })
-        if (newSpots > 0) await notifyWaitlist(payload, 'destination', String(dId))
+        if (dec.spotsAvailable > 0) await notifyWaitlist(payload, 'destination', String(dId))
       }
     }
     if (item.itemType === 'bundle' && item.bundle) {
@@ -625,6 +631,89 @@ export async function handleCheckoutAsyncPaymentFailed(session: Stripe.Checkout.
   await releaseCheckoutPromotions(payload, orderId)
 }
 
+async function finalizePaidOrderCarpool(payload: BasePayload, order: any): Promise<void> {
+  const details = order.carpoolDetails as any
+  if (!details || details.participationType === 'solo' || order.carpoolRide) return
+
+  if (details.participationType === 'organizer' && details.carpool) {
+    const carpool = details.carpool
+    const existing = await payload.find({
+      collection: 'carpool-rides',
+      where: { checkoutOrder: { equals: order.id } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    let ride = existing.docs[0]
+    if (!ride) {
+      try {
+        ride = await payload.create({
+          collection: 'carpool-rides',
+          overrideAccess: true,
+          data: {
+            checkoutOrder: order.id,
+            vehicleType: carpool.vehicleType,
+            seatsAvailable: Math.max(1, Math.min(8, Number(carpool.seatsAvailable) || 1)),
+            departureFrom: carpool.departureFrom,
+            departureTime: carpool.departureTime ?? null,
+            notes: carpool.notes ?? null,
+            organizerName: `${order.firstName ?? ''} ${order.lastName ?? ''}`.trim(),
+            organizerEmail: order.email ?? null,
+            organizerPhone: order.phone ?? null,
+            ...(carpool.tripId ? { trip: Number(carpool.tripId) } : {}),
+            ...(carpool.programId ? { program: Number(carpool.programId) } : {}),
+            ...(carpool.destinationId ? { destination: Number(carpool.destinationId) } : {}),
+            status: 'open',
+            source: 'registration',
+          } as any,
+        })
+      } catch (error) {
+        // A unique checkout-order constraint makes concurrent webhook retries safe.
+        const retry = await payload.find({
+          collection: 'carpool-rides',
+          where: { checkoutOrder: { equals: order.id } },
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+        })
+        if (!retry.docs[0]) throw error
+        ride = retry.docs[0]
+      }
+    }
+    await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
+    return
+  }
+
+  if (details.participationType === 'join' && details.carpoolRideId) {
+    const ride = await payload.findByID({ collection: 'carpool-rides', id: details.carpoolRideId, depth: 0, overrideAccess: true }) as any
+    const passengers = ride?.passengers ?? []
+    const alreadyAdded = passengers.some((passenger: any) => String(passenger.orderRef?.id ?? passenger.orderRef) === String(order.id))
+    if (alreadyAdded) {
+      await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
+      return
+    }
+    const seatsAvailable = Number(ride?.seatsAvailable) || 0
+    if (!ride || ride.status !== 'open' || passengers.length >= seatsAvailable) {
+      throw new Error(`Shared ride ${details.carpoolRideId} is no longer available for order ${order.id}`)
+    }
+    await payload.update({
+      collection: 'carpool-rides',
+      id: ride.id,
+      data: {
+        passengers: [...passengers, {
+          orderRef: order.id,
+          name: `${order.firstName ?? ''} ${order.lastName ?? ''}`.trim(),
+          email: order.email ?? '',
+          phone: order.phone ?? '',
+        }],
+        status: passengers.length + 1 >= seatsAvailable ? 'full' : 'open',
+      } as any,
+      overrideAccess: true,
+    })
+    await payload.update({ collection: 'orders', id: order.id, data: { carpoolRide: ride.id } as any, overrideAccess: true })
+  }
+}
+
 export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, payload: BasePayload) {
   const stripe = await getStripe()
   const meta = session.metadata ?? {}
@@ -660,7 +749,7 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
     if (session.payment_status === 'no_payment_required' && session.amount_total !== 0) {
       throw new Error(`Stripe reported no payment required with a non-zero amount for order ${orderId}`)
     }
-    if (Number((order as any).totalAmount ?? 0) === 0 && session.payment_status !== 'no_payment_required') {
+    if (Number((order as any).totalAmount ?? 0) === 0 && !['paid', 'no_payment_required'].includes(session.payment_status)) {
       throw new Error(`Zero-total order ${orderId} was completed with an unexpected payment status`)
     }
     if ((order as any).status === 'paid' && (order as any).fulfillmentStatus === 'completed') return
@@ -728,6 +817,10 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
         }
       } catch {}
     }
+
+    // Carpool records are created only after Stripe confirms payment, including valid
+    // zero-total discount/voucher sessions.
+    await finalizePaidOrderCarpool(payload, order)
 
     // Spots/stock decrement runs in Orders collection afterChange hook (decrementSpotsOnPaid)
     // so it fires exactly once regardless of which code path marks the order 'paid'.
@@ -878,7 +971,14 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
     await payload.update({
       collection: 'orders',
       id: orderId,
-      data: { fulfillmentStatus: 'completed', fulfillmentFailureReason: null } as any,
+      data: {
+        status: 'paid',
+        paymentStatus: session.payment_status === 'no_payment_required'
+          ? 'no_payment_required'
+          : paymentMode === 'deposit' || paymentMode === 'installments' ? 'partially_paid' : 'paid',
+        fulfillmentStatus: 'completed',
+        fulfillmentFailureReason: null,
+      } as any,
     })
     return
   }

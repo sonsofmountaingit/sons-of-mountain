@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { formatPrice } from '@/lib/currency'
@@ -47,12 +48,12 @@ async function getOrder(sessionId: string) {
 
 async function SuccessContent({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   const { session_id } = await searchParams
-  // Do not wait for asynchronous webhook delivery before showing a completed
-  // purchase: verify the Stripe session and persist its paid state on redirect.
+  // Keep reconciliation as a safety net, but run it after the response so the
+  // customer never waits for inventory, email, invoice, or database work.
   if (session_id) {
-    await reconcileCheckoutSession(session_id).catch((error) => {
+    after(() => reconcileCheckoutSession(session_id).catch((error) => {
       console.error('Failed to reconcile Checkout session on success page:', error)
-    })
+    }))
   }
   const result = session_id ? await getOrder(session_id) : null
   const doc = result?.doc

@@ -1,3 +1,4 @@
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { notFound } from 'next/navigation'
@@ -26,7 +27,7 @@ import { FaqSection } from '@/components/ui/destination-page/FaqSection'
 import { OtherDestinationsSection } from '@/components/ui/destination-page/OtherDestinationsSection'
 import { WhyTravelWithUsSection } from '@/components/ui/destination-page/WhyTravelWithUsSection'
 import { DestinationPageAnimator } from '@/components/ui/destination-page/DestinationPageAnimator'
-import { FloatingBookingBar } from '@/components/ui/destination-page/FloatingBookingBar'
+import { DestinationBookingController } from '@/components/ui/destination-page/DestinationBookingController'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,7 +46,7 @@ async function getTripData(slug: string) {
     const trip = docs[0] ?? null
     if (!trip) return null
 
-    const [otherTrips, settings] = await Promise.all([
+    const [otherTrips, settings, registeredCustomersResult] = await Promise.all([
       payload.find({
         collection: 'trips',
         where: { and: [{ slug: { not_equals: slug } }, { status: { equals: 'active' } }] },
@@ -54,9 +55,14 @@ async function getTripData(slug: string) {
         overrideAccess: true,
       }),
       payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true }),
+      payload.count({
+        collection: 'customers',
+        where: { and: [{ status: { equals: 'active' } }, { _verified: { equals: true } }] },
+        overrideAccess: true,
+      }),
     ])
 
-    return { trip, otherTrips: otherTrips.docs, settings }
+    return { trip, otherTrips: otherTrips.docs, settings, registeredCustomerCount: registeredCustomersResult.totalDocs }
   } catch {
     return null
   }
@@ -89,11 +95,12 @@ async function TripContent({ params }: Props) {
   const data = await getTripData(slug)
   if (!data) notFound()
 
-  const { trip, otherTrips, settings } = data
+  const { trip, otherTrips, settings, registeredCustomerCount } = data
   const t = trip as Record<string, unknown>
 
   const heroImage = t.heroImage as { url?: string | null; alt?: string } | null
-  const heroGalleryRaw = t.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
+  const heroImagePosition = t.heroImagePosition as { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } | null
+  const heroGalleryRaw = t.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string; position?: { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } }[] | null
   const galleryRaw = t.gallery as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
   const whyVideosRaw = t.whyVideos as { video: { url?: string | null } | null; thumbnail: { url?: string | null; alt?: string } | null; thumbnailAlt?: string | null; label?: string | null }[] | null
   const whyImagesRaw = t.whyImages as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
@@ -197,29 +204,33 @@ async function TripContent({ params }: Props) {
       <DestinationPageAnimator />
       <TrackRecentlyViewed id={String(trip.id)} />
       <ViewItemTracker id={String(trip.id)} name={title} price={trip.price ?? 0} category="trip" currency={(trip.currency ?? 'EUR') as string} />
-      {(trip.status as string) !== 'archived' && !bookingClosed && (
-        <FloatingBookingBar
-          month={trip.startDate ? new Date(trip.startDate as string).toLocaleDateString('bg-BG', { month: 'long' }) : null}
-          maxParticipants={t.maxParticipantsPerRegistration as number | null}
-          durationDays={durationDays}
-          price={trip.price ?? 0}
-          currency={(trip.currency ?? 'EUR') as string}
-          tripId={String(trip.id)}
-          tripTitle={title}
-          spotsAvailable={trip.spotsAvailable as number | null}
-          spotsTotal={trip.spotsTotal as number | null}
-          depositAmount={t.depositAmount as number | null}
-          earlyBirdPrice={t.earlyBirdPrice as number | null}
-          earlyBirdUntil={t.earlyBirdUntil as string | null}
-          earlyBirdSpots={(t.earlyBirdSpotsRemaining ?? t.earlyBirdSpots) as number | null}
-        />
-      )}
+      <DestinationBookingController
+        month={trip.startDate ? new Date(trip.startDate as string).toLocaleDateString('bg-BG', { month: 'long' }) : null}
+        startDate={trip.startDate as string | null}
+        endDate={trip.endDate as string | null}
+        departureDates={(t.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
+        maxParticipants={t.maxParticipantsPerRegistration as number | null}
+        durationDays={durationDays}
+        price={trip.price ?? 0}
+        currency={(trip.currency ?? 'EUR') as string}
+        tripId={String(trip.id)}
+        tripTitle={title}
+        itemType="trip"
+        spotsAvailable={trip.spotsAvailable as number | null}
+        spotsTotal={trip.spotsTotal as number | null}
+        depositAmount={t.depositAmount as number | null}
+        earlyBirdPrice={t.earlyBirdPrice as number | null}
+        earlyBirdUntil={t.earlyBirdUntil as string | null}
+        earlyBirdSpots={(t.earlyBirdSpotsRemaining ?? t.earlyBirdSpots) as number | null}
+        archived={(trip.status as string) === 'archived' || bookingClosed}
+      />
 
       <HeroSection
         title={title}
         subtitle={subtitle}
         heroImage={mediaUrl(heroImage?.url)!}
         heroImageAlt={heroImage?.alt ?? title}
+        heroImagePosition={heroImagePosition}
         location={t.location as string | null}
         tripId={String(trip.id)}
         tripTitle={title}
@@ -229,6 +240,7 @@ async function TripContent({ params }: Props) {
         depositAmount={t.depositAmount as number | null}
         startDate={trip.startDate as string}
         endDate={trip.endDate as string}
+        departureDates={(t.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         durationDays={durationDays}
         difficulty={difficulty}
         archived={(trip.status as string) === 'archived' || bookingClosed}
@@ -239,7 +251,7 @@ async function TripContent({ params }: Props) {
         heroGallery={(() => {
           const fromHeroGallery = (heroGalleryRaw ?? [])
             .filter((g) => g.image?.url)
-            .map((g) => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt ?? undefined }))
+            .map((g) => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt ?? undefined, position: g.position }))
           if (fromHeroGallery.length) return fromHeroGallery
           return (galleryRaw ?? [])
             .filter((g) => g.image?.url)
@@ -279,7 +291,7 @@ async function TripContent({ params }: Props) {
         travelImageAlt={travelImage?.alt}
       />
 
-      <ItinerarySection itinerary={itinerary} />
+      <ItinerarySection itinerary={itinerary} minParticipants={(trip.minParticipants as number | null)} cancellationNoticeDays={(trip.cancellationNoticeDays as number | null)} />
       <section className="bg-black text-white py-10 sm:py-20">
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 divide-white/10">
           <EquipmentSection items={(equipmentList ?? []).map(e => e.item)} fullWidth={!(readinessChecklist ?? []).length} />
@@ -305,9 +317,11 @@ async function TripContent({ params }: Props) {
         currency={(trip.currency ?? 'EUR') as string}
         priceIncludes={t.priceIncludes as string | null}
         communityPhotos={communityPhotos}
+        registeredCustomerCount={registeredCustomerCount}
+        minParticipants={(trip.minParticipants as number | null)}
         earlyBirdPrice={t.earlyBirdPrice as number | null}
         earlyBirdUntil={t.earlyBirdUntil as string | null}
-        earlyBirdSpots={(t.earlyBirdSpotsRemaining ?? t.earlyBirdSpots) as number | null}
+        earlyBirdSpots={docEarlyBirdSpotsRemaining(t) as number | null}
         spotsAvailable={trip.spotsAvailable as number | null}
         bookingDeadline={trip.bookingDeadline as string | null}
         itemType="trip"

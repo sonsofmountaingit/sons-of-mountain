@@ -155,7 +155,8 @@ function TripVideoCard({
         <p style={{ margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: 'white', lineHeight: 1.3 }}>{card.title}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
           {(() => {
-            const isEB = !!(card.earlyBirdPrice && card.earlyBirdUntil && new Date(card.earlyBirdUntil) > new Date())
+            // Same gate as getPriceBreakdown: early bird only while spots remain (null = none configured)
+            const isEB = !!(card.earlyBirdPrice && card.earlyBirdUntil && new Date(card.earlyBirdUntil) > new Date() && (card.earlyBirdSpotsRemaining ?? 0) > 0)
             return isEB ? (
               <>
                 <span style={{ fontSize: 15, fontWeight: 900, color: '#fb923c' }}>{formatPrice(card.earlyBirdPrice!)}</span>
@@ -363,6 +364,7 @@ export function WhyTravelWithUsBlock({
             itemType={drawerCard.itemType === 'program' ? 'program' : 'trip'}
             earlyBirdPrice={drawerCard.earlyBirdPrice}
             earlyBirdUntil={drawerCard.earlyBirdUntil}
+            earlyBirdSpots={drawerCard.earlyBirdSpotsRemaining ?? 0}
           />
         )}
       </section>
@@ -464,6 +466,7 @@ export function WhyTravelWithUsBlock({
           itemType={drawerCard.itemType === 'program' ? 'program' : 'trip'}
           earlyBirdPrice={drawerCard.earlyBirdPrice}
           earlyBirdUntil={drawerCard.earlyBirdUntil}
+          earlyBirdSpots={drawerCard.earlyBirdSpotsRemaining ?? 0}
         />
       )}
     </section>

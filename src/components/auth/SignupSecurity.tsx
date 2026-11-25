@@ -7,10 +7,19 @@ export interface SignupSecurityHandle {
   getFields: () => { captchaPayload: string; website: string; formRenderedAt: number }
 }
 
-export const SignupSecurity = forwardRef<SignupSecurityHandle>(function SignupSecurity(_props, ref) {
+interface SignupSecurityProps {
+  onCaptchaChange?: (verified: boolean) => void
+}
+
+export const SignupSecurity = forwardRef<SignupSecurityHandle, SignupSecurityProps>(function SignupSecurity({ onCaptchaChange }, ref) {
   const renderedAt = useRef(Date.now())
   const websiteRef = useRef<HTMLInputElement>(null)
   const [captchaPayload, setCaptchaPayload] = useState('')
+
+  const handleCaptchaChange = (payload: string) => {
+    setCaptchaPayload(payload)
+    onCaptchaChange?.(payload.length > 0)
+  }
 
   useImperativeHandle(ref, () => ({
     getFields: () => ({
@@ -31,7 +40,7 @@ export const SignupSecurity = forwardRef<SignupSecurityHandle>(function SignupSe
         aria-hidden="true"
         className="absolute -left-[9999px] top-auto h-0 w-0 overflow-hidden opacity-0"
       />
-      <Altcha onToken={setCaptchaPayload} />
+      <Altcha onToken={handleCaptchaChange} />
     </>
   )
 })

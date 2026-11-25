@@ -7,7 +7,9 @@ import { useTranslations } from '@/lib/use-translations'
 
 export function CartItemRow({ item }: { item: CartItem }) {
   const { removeItem, updateQuantity } = useCartStore()
-  const { t } = useTranslations()
+  const { t, language } = useTranslations()
+  const locale = language === 'EN' ? 'en-US' : 'bg-BG'
+  const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long' })
 
   return (
     <div className="flex gap-3 py-4">
@@ -19,6 +21,12 @@ export function CartItemRow({ item }: { item: CartItem }) {
       <div className="flex flex-1 flex-col gap-1">
         <p className="text-sm font-medium">{item.title}</p>
         {item.variantLabel && <p className="text-xs opacity-60">{item.variantLabel}</p>}
+        {item.startDate && (
+          <p className="text-xs opacity-60">
+            {day(item.startDate)}
+            {item.endDate && item.endDate !== item.startDate ? ` – ${day(item.endDate)}` : ''}
+          </p>
+        )}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button

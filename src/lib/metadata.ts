@@ -143,6 +143,9 @@ export function buildMetadata({
       ? `${BASE_URL}/og?${new URLSearchParams({ title, image: autoOgImage }).toString()}`
       : `${BASE_URL}/og?${new URLSearchParams({ title }).toString()}`
   const ogImage = rawOgImage ? toAbsoluteUrl(rawOgImage)! : `${BASE_URL}/og?${new URLSearchParams({ title }).toString()}`
+  // ponytail: only declare dimensions for our known 1200x630 /og images; uploaded media
+  // dimensions vary, and wrong declared sizes make Facebook mis-crop the preview
+  const ogImageSize = ogImage.startsWith(`${BASE_URL}/og?`) ? { width: 1200, height: 630 } : {}
   const keywordsList = keywords
     ? keywords.split(',').map((k) => k.trim()).filter(Boolean)
     : undefined
@@ -157,7 +160,7 @@ export function buildMetadata({
       description,
       url,
       siteName: 'Sons of Mountains',
-      images: [{ url: ogImage, width: 1200, height: 630 }],
+      images: [{ url: ogImage, ...ogImageSize }],
       locale: 'bg_BG',
       type: 'website',
     },

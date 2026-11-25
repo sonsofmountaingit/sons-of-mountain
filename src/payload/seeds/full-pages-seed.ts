@@ -460,7 +460,7 @@ async function seed() {
     slug: 'testimonials-section',
     data: {
       heading: 'Какво казват нашите клиенти',
-      subheading: 'Реални истории от реални пътешественици.',
+      subheading: 'Реални истории от реални планинари.',
     },
   })
   console.log('Seeded TestimonialsSection global.')

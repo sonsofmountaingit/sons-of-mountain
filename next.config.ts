@@ -3,6 +3,7 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  deploymentId: process.env.NEXT_DEPLOYMENT_ID || undefined,
   images: {
     formats: ['image/webp', 'image/avif'],
     qualities: [60, 70, 75, 80, 85, 90],

@@ -172,7 +172,13 @@ export async function Footer() {
     ...((navData as any)?.navLinksLeft ?? []),
     ...((navData as any)?.navLinksRight ?? []),
   ]
-  const navLinks = navLinkSource === 'manual' ? manualNavLinks : autoNavLinks
+  const sourceNavLinks = navLinkSource === 'manual' ? manualNavLinks : autoNavLinks
+  const isBlogLink = ({ label, href }: { label: string; href: string }) =>
+    /^(blog|блог)$/i.test(label.trim()) || /\/blog\/?(?:[?#].*)?$/i.test(href)
+  const blogLink = sourceNavLinks.find(isBlogLink) ?? autoNavLinks.find(isBlogLink) ?? { label: 'Блог', href: '/blog' }
+  const navLinks = sourceNavLinks.filter((link) => !isBlogLink(link))
+  const aboutIndex = navLinks.findIndex(({ label }) => /^(about|за нас)$/i.test(label.trim()))
+  navLinks.splice(aboutIndex < 0 ? navLinks.length : aboutIndex + 1, 0, blogLink)
 
   const travelLinks = trips.map((trip: any) => {
     const date = trip.startDate ? new Date(trip.startDate) : null

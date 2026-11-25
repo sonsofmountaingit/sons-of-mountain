@@ -5,6 +5,7 @@ import { scheduleStripeSync } from '@/lib/stripe-product-sync'
 import { paymentPlanFields } from './shared/paymentPlanFields'
 import { bookingDeadlineField } from './shared/bookingDeadlineField'
 import { hasTravelEnded } from '@/lib/travel-status'
+import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const revalidateTag = _revalidateTag
@@ -186,12 +187,24 @@ export const Programs: CollectionConfig = {
       relationTo: 'media',
     },
     {
+      name: 'heroImagePosition',
+      type: 'json',
+      defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+      admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+    },
+    {
       name: 'heroGallery',
       type: 'array',
       admin: { description: 'Additional images shown as thumbnails at the bottom-right of the hero.' },
       fields: [
         { name: 'image', type: 'upload', relationTo: 'media', required: true },
         { name: 'alt', type: 'text' },
+        {
+          name: 'position',
+          type: 'json',
+          defaultValue: { desktop: { x: 50, y: 50 }, mobile: { x: 50, y: 50 } },
+          admin: { components: { Field: '@/components/admin/HeroImagePositionField#HeroImagePositionField' } },
+        },
       ],
     },
     {
@@ -584,6 +597,7 @@ export const Programs: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
+      normalizeFitnessRatings,
       ({ data }: { data: Record<string, unknown> }) => {
         const endDate = data.endDate as string | null
         if (!endDate || data.status === 'draft') return data

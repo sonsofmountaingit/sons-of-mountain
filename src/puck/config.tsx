@@ -1,7 +1,6 @@
 'use client'
 
 import type { Config } from '@puckeditor/core'
-import { Slot } from '@puckeditor/core'
 
 import { HeroBlockRenderer } from '@/components/blocks/HeroBlockRenderer'
 import { TextBlockRenderer } from '@/components/blocks/TextBlockRenderer'
@@ -1146,8 +1145,8 @@ export const puckConfig: Config<PuckBlocks> = {
         ],
         navLinksRight: [
           { label: 'ГАЛЕРИЯ', href: '/gallery' },
-          { label: 'БЛОГ', href: '/blog' },
           { label: 'ЗА НАС', href: '/about' },
+          { label: 'БЛОГ', href: '/blog' },
           { label: 'КОНТАКТИ', href: '/contact' },
         ],
         instagramUrl: 'https://instagram.com/sonsofmountains',
@@ -1622,7 +1621,7 @@ export const puckConfig: Config<PuckBlocks> = {
       },
       defaultProps: {
         heading: 'Какво казват нашите клиенти',
-        subheading: 'Реални истории от реални пътешественици.',
+        subheading: 'Реални истории от реални планинари.',
       },
       render: ({ heading, subheading }: any) => (
         <div style={{ padding: '2rem', background: '#111111', color: 'white', textAlign: 'center', borderRadius: 8 }}>
@@ -1653,7 +1652,7 @@ export const puckConfig: Config<PuckBlocks> = {
         heroCtaLabel: 'Разгледай пътуванията',
         heroCtaUrl: '/destinations',
         heroStatNumber: '4 200+',
-        heroStatLabel: 'пътешественици с нас',
+        heroStatLabel: 'планинари с нас',
         heroImageUrl: '',
         heroImagePositionX: 50,
         heroImagePositionY: 50,
@@ -1965,7 +1964,7 @@ export const puckConfig: Config<PuckBlocks> = {
         heading: { type: 'text', label: 'Heading' },
         subheading: { type: 'text', label: 'Subheading' },
       },
-      defaultProps: { heading: 'Истории', subheading: 'Разкази от нашите пътешественици' },
+      defaultProps: { heading: 'Истории', subheading: 'Разкази от нашите планинари' },
       render: (props: any) => <StoriesHeroBlock {...props} />,
     },
 

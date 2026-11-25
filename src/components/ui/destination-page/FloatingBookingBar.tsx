@@ -5,6 +5,7 @@ import { formatPrice } from '@/lib/currency'
 import { WaitlistFormModal, type WaitlistItemType } from '@/components/forms/WaitlistFormModal'
 import { useTranslations } from '@/lib/use-translations'
 import { getSpotsLabel, isSpotsLow } from '@/lib/spots'
+import { docSpotsRemaining } from '@/lib/early-bird'
 
 interface Props {
   month?: string | null
@@ -23,6 +24,7 @@ interface Props {
   earlyBirdPrice?: number | null
   earlyBirdUntil?: string | null
   earlyBirdSpots?: number | null
+  departureDates?: { startDate: string; endDate?: string | null; earlyBirdSpotsRemaining?: number | null }[] | null
   footerSelector?: string
   onBook?: () => void
 }
@@ -44,9 +46,12 @@ export function FloatingBookingBar({
   earlyBirdPrice,
   earlyBirdUntil,
   earlyBirdSpots,
+  departureDates,
   footerSelector = 'footer',
   onBook,
 }: Props) {
+  // Bar badge reflects the main date only (the bar shows the main date label);
+  // the drawer resolves per selected date.
   const isEarlyBird = !!(
     earlyBirdPrice &&
     earlyBirdUntil &&
@@ -59,10 +64,13 @@ export function FloatingBookingBar({
   const [visible, setVisible] = useState(false)
   const [waitlistOpen, setWaitlistOpen] = useState(false)
   const barRef = useRef<HTMLDivElement>(null)
-  const isSoldOut = spotsAvailable != null && spotsAvailable === 0
-  const spotsLabel = getSpotsLabel(spotsAvailable, spotsTotal)
-  const showSpots = spotsAvailable != null
-    ? (spotsTotal != null ? isSpotsLow(spotsAvailable, spotsTotal) : true)
+  // Bar badge shows the best remaining allocation across all dates; the drawer
+  // resolves availability per selected date.
+  const displaySpots = docSpotsRemaining({ spotsAvailable, departureDates, startDate })
+  const isSoldOut = displaySpots != null && displaySpots === 0
+  const spotsLabel = getSpotsLabel(displaySpots, spotsTotal)
+  const showSpots = displaySpots != null
+    ? (spotsTotal != null ? isSpotsLow(displaySpots, spotsTotal) : true)
     : maxParticipants != null
   const { t, language } = useTranslations()
   const locale = language === 'EN' ? 'en-US' : 'bg-BG'
@@ -146,8 +154,8 @@ export function FloatingBookingBar({
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
               </svg>
-              {spotsAvailable != null
-                ? <span className="whitespace-nowrap"><strong className="text-white">{spotsLabel ?? spotsAvailable}</strong> <span className="hidden sm:inline">{t.destination_page.left}</span></span>
+              {displaySpots != null
+                ? <span className="whitespace-nowrap"><strong className="text-white">{spotsLabel ?? displaySpots}</strong> <span className="hidden sm:inline">{t.destination_page.left}</span></span>
                 : <span className="whitespace-nowrap">{maxParticipants} {t.destination_page.max}</span>
               }
             </span>

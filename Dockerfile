@@ -1,5 +1,9 @@
 FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat ffmpeg
+ENV NPM_CONFIG_FETCH_RETRIES=5 \
+    NPM_CONFIG_FETCH_RETRY_FACTOR=2 \
+    NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=1000 \
+    NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=60000
 
 FROM base AS deps
 WORKDIR /app
@@ -24,7 +28,9 @@ COPY . .
 ARG NEXT_PUBLIC_SERVER_URL
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ARG DATABASE_URI
+ARG NEXT_DEPLOYMENT_ID
 ENV DATABASE_URI=${DATABASE_URI:-postgresql://postgres:postgres@localhost:5432/sonsofmountains}
+ENV NEXT_DEPLOYMENT_ID=$NEXT_DEPLOYMENT_ID
 ENV PAYLOAD_SECRET=build-secret
 ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL
 ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
@@ -35,7 +41,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 # Strip the large ffmpeg binary — not needed for migrations
 RUN rm -f node_modules/ffmpeg-static/ffmpeg node_modules/ffmpeg-static/ffmpeg.exe
-RUN sed -i 's|import nextEnvImport from '"'"'@next/env'"'"';|import * as nextEnvImport from '"'"'@next/env'"'"';|' \
+RUN sed -i 's|import nextEnvImport from '"'"'@next/env'"'"';|import * as nextEnvImport from '"'"'@next/env'"'"';|; s|const { loadEnvConfig } = nextEnvImport;|const { loadEnvConfig } = nextEnvImport.default ?? nextEnvImport;|' \
     node_modules/payload/dist/bin/loadEnv.js
 COPY package.json package-lock.json tsconfig.json next.config.ts ./
 COPY src/payload ./src/payload

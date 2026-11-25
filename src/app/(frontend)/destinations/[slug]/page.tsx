@@ -1,3 +1,4 @@
+import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { notFound } from 'next/navigation'
@@ -46,7 +47,7 @@ async function getPageData(slug: string) {
     const destination = docs[0] ?? null
     if (!destination) return null
 
-    const [siblingsResult, settings, ratingsResult] = await Promise.all([
+    const [siblingsResult, settings, ratingsResult, registeredCustomersResult] = await Promise.all([
       payload.find({
         collection: 'destinations',
         where: { and: [{ slug: { not_equals: slug } }, { type: { equals: destination.type } }, { _status: { equals: 'published' } }] },
@@ -62,6 +63,11 @@ async function getPageData(slug: string) {
         depth: 0,
         overrideAccess: true,
       }).catch(() => ({ docs: [] })),
+      payload.count({
+        collection: 'customers',
+        where: { and: [{ status: { equals: 'active' } }, { _verified: { equals: true } }] },
+        overrideAccess: true,
+      }),
     ])
 
     const ratings = ratingsResult.docs as { rating?: number | null }[]
@@ -73,7 +79,7 @@ async function getPageData(slug: string) {
     const lon = (destination as Record<string, unknown>).longitude as number | null
     const weather = lat && lon ? await fetchWeather(lat, lon) : null
 
-    return { destination, siblings: siblingsResult.docs, settings, avgRating, reviewCount: ratings.length, weather }
+    return { destination, siblings: siblingsResult.docs, settings, avgRating, reviewCount: ratings.length, registeredCustomerCount: registeredCustomersResult.totalDocs, weather }
   } catch {
     return null
   }
@@ -105,12 +111,13 @@ async function DestinationContent({ params }: Props) {
   const data = await getPageData(slug)
   if (!data) notFound()
 
-  const { destination, siblings, settings, avgRating, reviewCount, weather } = data
+  const { destination, siblings, settings, avgRating, reviewCount, registeredCustomerCount, weather } = data
   const d = destination as Record<string, unknown>
 
   const heroImage = destination.heroImage as { url?: string | null; alt?: string } | null
+  const heroImagePosition = d.heroImagePosition as { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } | null
   const heroVideo = destination.heroVideo as { url?: string | null } | null
-  const heroGalleryRaw = destination.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
+  const heroGalleryRaw = destination.heroGallery as { image: { url?: string | null; alt?: string } | null; alt?: string; position?: { desktop?: { x?: number; y?: number }; mobile?: { x?: number; y?: number } } }[] | null
   const whyImage = destination.whyImage as { url?: string | null; alt?: string } | null
   const whyImagesRaw = destination.whyImages as { image: { url?: string | null; alt?: string } | null; alt?: string }[] | null
   const whyVideosRaw = destination.whyVideos as { video: { url?: string | null } | null; thumbnail: { url?: string | null; alt?: string } | null; thumbnailAlt?: string | null; label?: string | null }[] | null
@@ -200,6 +207,7 @@ async function DestinationContent({ params }: Props) {
         month={(d.month as string | null) ?? (d.startDate ? new Date(d.startDate as string).toLocaleDateString('bg-BG', { month: 'long' }) : null)}
         startDate={d.startDate as string | null}
         endDate={d.endDate as string | null}
+        departureDates={(d.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         maxParticipants={(d.maxParticipantsPerRegistration as number | null) ?? (d.maxParticipants as number | null)}
         durationDays={durationDays}
         price={(d.price as number | null) ?? 0}
@@ -225,10 +233,11 @@ async function DestinationContent({ params }: Props) {
         subtitle={destination.introText}
         heroImage={mediaUrl(heroImage?.url)!}
         heroImageAlt={heroImage?.alt ?? destination.name}
+        heroImagePosition={heroImagePosition}
         heroVideo={heroVideo?.url ? mediaUrl(heroVideo.url) : null}
         heroGallery={(heroGalleryRaw ?? [])
           .filter(g => g.image?.url)
-          .map(g => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt }))}
+          .map(g => ({ url: mediaUrl(g.image!.url)!, alt: g.alt ?? g.image?.alt, position: g.position }))}
         location={d.location as string | null}
         departureCity={d.departureCity as string | null}
         difficulty={fitnessRatings?.find(r => r.label?.toLowerCase().includes('трудност'))?.value ?? fitnessRatings?.[0]?.value ?? null}
@@ -239,6 +248,7 @@ async function DestinationContent({ params }: Props) {
         weather={weather}
         startDate={d.startDate as string | null}
         endDate={d.endDate as string | null}
+        departureDates={(d.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         tripId={String(destination.id)}
         tripTitle={destination.name}
         itemType="destination"
@@ -290,7 +300,7 @@ async function DestinationContent({ params }: Props) {
         travelImageAlt={travelImage?.alt}
       />
 
-      <ItinerarySection itinerary={itinerary ?? []} />
+      <ItinerarySection itinerary={itinerary ?? []} minParticipants={(d.minParticipants as number | null)} cancellationNoticeDays={(d.cancellationNoticeDays as number | null)} />
       <section className="bg-black text-white py-10 sm:py-20">
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 divide-white/10">
           <EquipmentSection items={(equipmentList ?? []).map(e => e.item)} fullWidth={!(readinessChecklist ?? []).length} />
@@ -316,9 +326,11 @@ async function DestinationContent({ params }: Props) {
         currency="EUR"
         priceIncludes={d.priceIncludes as string | null}
         communityPhotos={communityPhotos}
+        registeredCustomerCount={registeredCustomerCount}
+        minParticipants={(d.minParticipants as number | null)}
         earlyBirdPrice={d.earlyBirdPrice as number | null}
         earlyBirdUntil={d.earlyBirdUntil as string | null}
-        earlyBirdSpots={(d.earlyBirdSpotsRemaining ?? d.earlyBirdSpots) as number | null}
+        earlyBirdSpots={docEarlyBirdSpotsRemaining(d) as number | null}
         spotsAvailable={d.spotsAvailable as number | null}
         itemType="destination"
         itemId={String(destination.id)}

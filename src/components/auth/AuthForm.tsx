@@ -22,6 +22,7 @@ interface AuthFormProps<T extends FieldValues> {
   footer?: React.ReactNode
   extra?: React.ReactNode
   getExtraData?: () => Record<string, unknown>
+  isSubmitDisabled?: boolean
 }
 
 export function AuthForm<T extends FieldValues>({
@@ -33,6 +34,7 @@ export function AuthForm<T extends FieldValues>({
   footer,
   extra,
   getExtraData,
+  isSubmitDisabled = false,
 }: AuthFormProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
@@ -109,7 +111,7 @@ export function AuthForm<T extends FieldValues>({
         <button
           ref={btnRef}
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isSubmitDisabled}
           className="mt-2 py-3 text-xs font-medium tracking-widest border border-white/30 text-white hover:border-white hover:bg-white/5 transition-colors rounded-sm disabled:opacity-40"
         >
           {isSubmitting ? (
