@@ -360,3 +360,14 @@ User report (screenshot) showed a stale-tab state: the open tab ran pre-rebuild 
 3. Months grid switched from row-based 3-col grid to CSS multicol masonry (`columns-1/2/3`, `break-inside-avoid`): sparse/uneven results pack tightly, no more large empty cells (the screenshot's main complaint).
 
 Verified on prod (deployed image includes 3c5f4a2): `?tag=Многодневно` → exactly 2 Арарат cards, both visible, packed 2-col masonry; interactive dropdown flow (Многодневно → Всички) updates URL, chip state and grid consistently (40 cards, 7 month columns); unfiltered layout packs ДЕКЕМВРИ+ЯНУАРИ / МАРТ columns with no gaps.
+
+## Tag matrix verified + duplicate-key bug fixed (2026-12-01 evening, commits a945745 + 5fd017d, deployed)
+
+Tag filter tested exhaustively against DB-derived expectations (psql CTE replicating calendarRows):
+Двудневно 14, Еднодневно 24, Залез 3, Изгрев 5, Многодневно 2, СПА 4, Нощен преход 0, Тридневно 0 — all exact, per-month distribution verified.
+
+Two fixes came out of it:
+1. a945745 — strict tag matching: tags that exist only on past items (Нощен преход, Тридневно) previously fell through the unknown-tag guard and showed all 40 items; now they show the honest empty state. Dropdown offers exactly ВСИЧКИ + the 7 tags present on upcoming items.
+2. 5fd017d — ROOT CAUSE of the user's mixed-data screenshot: МАРТ spanning the season boundary creates two groups sharing React key `2027-3`; on interactive filter changes reconciliation kept stale columns next to new ones (duplicated + wrong cards). Keys now include the season. Reproduced pre-fix (14 mixed/duplicated cards after one dropdown click), verified post-fix: every interactive click exact, zero duplicates, URL/chip/grid consistent, rapid consecutive clicks stable.
+
+Note: fresh page loads always worked; the bug only appeared when changing filters interactively on a rendered page — which is why URL-param tests passed earlier while users saw wrong data.
