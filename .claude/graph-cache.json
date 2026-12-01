@@ -871,6 +871,12 @@
       "size": 4
     },
     {
+      "id": "src/app/api/search/route.ts",
+      "label": "search/route.ts",
+      "group": "api",
+      "size": 4
+    },
+    {
       "id": "src/app/api/stock-alerts/subscribe/route.ts",
       "label": "subscribe/route.ts",
       "group": "api",
@@ -3979,6 +3985,12 @@
       "size": 18
     },
     {
+      "id": "src/lib/search.ts",
+      "label": "lib/search.ts",
+      "group": "lib",
+      "size": 10
+    },
+    {
       "id": "src/lib/get-default-strings.ts",
       "label": "lib/get-default-strings.ts",
       "group": "lib",
@@ -5117,6 +5129,10 @@
     {
       "source": "src/app/api/discount/validate/route.ts",
       "target": "src/payload/payload.config.ts"
+    },
+    {
+      "source": "src/app/api/search/route.ts",
+      "target": "src/lib/search.ts"
     },
     {
       "source": "src/app/api/stock-alerts/subscribe/route.ts",
@@ -6284,10 +6300,6 @@
     },
     {
       "source": "src/app/(frontend)/search/page.tsx",
-      "target": "src/payload/payload.config.ts"
-    },
-    {
-      "source": "src/app/(frontend)/search/page.tsx",
       "target": "src/components/ui/DestinationCard.tsx"
     },
     {
@@ -6301,6 +6313,10 @@
     {
       "source": "src/app/(frontend)/search/page.tsx",
       "target": "src/lib/media-url.ts"
+    },
+    {
+      "source": "src/app/(frontend)/search/page.tsx",
+      "target": "src/lib/search.ts"
     },
     {
       "source": "src/app/(frontend)/search/page.tsx",
@@ -8688,6 +8704,10 @@
     },
     {
       "source": "src/components/ui/NavbarClient.tsx",
+      "target": "src/lib/search.ts"
+    },
+    {
+      "source": "src/components/ui/NavbarClient.tsx",
       "target": "src/components/ui/ProgramsMegaMenu.tsx"
     },
     {
@@ -9217,6 +9237,14 @@
     {
       "source": "src/lib/stripe-webhooks.ts",
       "target": "src/lib/resend.ts"
+    },
+    {
+      "source": "src/lib/search.ts",
+      "target": "src/payload/payload.config.ts"
+    },
+    {
+      "source": "src/lib/search.ts",
+      "target": "src/lib/media-url.ts"
     },
     {
       "source": "src/lib/get-default-strings.ts",
@@ -9851,6 +9879,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-12-01T12:54:58.004Z",
-  "fileCount": 730
+  "builtAt": "2026-12-01T14:28:23.287Z",
+  "fileCount": 732
 }
