@@ -211,6 +211,12 @@
       "size": 6
     },
     {
+      "id": "src/migrations/20261125_order_transfer_start_date.ts",
+      "label": "migrations/20261125_order_transfer_start_date.ts",
+      "group": "other",
+      "size": 6
+    },
+    {
       "id": "src/migrations/20260831_customer_email_verification.ts",
       "label": "migrations/20260831_customer_email_verification.ts",
       "group": "other",
@@ -1611,6 +1617,12 @@
     {
       "id": "src/app/(frontend)/gift/page.tsx",
       "label": "gift/page.tsx",
+      "group": "frontend",
+      "size": 4
+    },
+    {
+      "id": "src/app/(frontend)/search/page.tsx",
+      "label": "search/page.tsx",
       "group": "frontend",
       "size": 4
     },
@@ -3370,7 +3382,7 @@
       "id": "src/components/ui/DestinationCard.tsx",
       "label": "ui/DestinationCard.tsx",
       "group": "ui",
-      "size": 10
+      "size": 12
     },
     {
       "id": "src/components/ui/StoryCard.tsx",
@@ -3691,6 +3703,12 @@
       "size": 6
     },
     {
+      "id": "src/components/admin/TransferTargetDateField.tsx",
+      "label": "admin/TransferTargetDateField.tsx",
+      "group": "admin",
+      "size": 6
+    },
+    {
       "id": "src/components/admin/WhyTravelWithUsVisualEditorButton.tsx",
       "label": "admin/WhyTravelWithUsVisualEditorButton.tsx",
       "group": "admin",
@@ -3886,7 +3904,7 @@
       "id": "src/components/analytics/ViewItemListTracker.tsx",
       "label": "analytics/ViewItemListTracker.tsx",
       "group": "components",
-      "size": 12
+      "size": 14
     },
     {
       "id": "src/components/analytics/GoogleAnalytics.tsx",
@@ -4603,6 +4621,10 @@
     {
       "source": "src/migrations/index.ts",
       "target": "src/migrations/20261122_order_transfer_fields.ts"
+    },
+    {
+      "source": "src/migrations/index.ts",
+      "target": "src/migrations/20261125_order_transfer_start_date.ts"
     },
     {
       "source": "src/seed/gallery.ts",
@@ -6261,6 +6283,30 @@
       "target": "src/components/forms/GiftVoucherForm.tsx"
     },
     {
+      "source": "src/app/(frontend)/search/page.tsx",
+      "target": "src/payload/payload.config.ts"
+    },
+    {
+      "source": "src/app/(frontend)/search/page.tsx",
+      "target": "src/components/ui/DestinationCard.tsx"
+    },
+    {
+      "source": "src/app/(frontend)/search/page.tsx",
+      "target": "src/components/analytics/ViewItemListTracker.tsx"
+    },
+    {
+      "source": "src/app/(frontend)/search/page.tsx",
+      "target": "src/lib/early-bird.ts"
+    },
+    {
+      "source": "src/app/(frontend)/search/page.tsx",
+      "target": "src/lib/media-url.ts"
+    },
+    {
+      "source": "src/app/(frontend)/search/page.tsx",
+      "target": "src/lib/translations.ts"
+    },
+    {
       "source": "src/app/(frontend)/dashboard/gallery/GalleryDashboardClient.tsx",
       "target": "src/lib/media-url.ts"
     },
@@ -6927,6 +6973,10 @@
     {
       "source": "src/app/(payload)/admin/importMap.js",
       "target": "src/components/admin/HeroImagePositionField.tsx"
+    },
+    {
+      "source": "src/app/(payload)/admin/importMap.js",
+      "target": "src/components/admin/TransferTargetDateField.tsx"
     },
     {
       "source": "src/app/(payload)/admin/importMap.js",
@@ -8553,6 +8603,10 @@
       "target": "src/lib/use-translations.ts"
     },
     {
+      "source": "src/components/ui/destination-page/IsThisForYouSection.tsx",
+      "target": "src/lib/travel-status.ts"
+    },
+    {
       "source": "src/components/ui/destination-page/TravelTransportSection.tsx",
       "target": "src/lib/use-translations.ts"
     },
@@ -9797,6 +9851,6 @@
       "target": "src/payload/payload.config.ts"
     }
   ],
-  "builtAt": "2026-11-25T10:00:42.494Z",
-  "fileCount": 727
+  "builtAt": "2026-12-01T12:54:57.811Z",
+  "fileCount": 730
 }

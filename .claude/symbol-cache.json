@@ -419,6 +419,18 @@
     "lines": 60,
     "group": "other"
   },
+  "src/migrations/20261125_order_transfer_start_date.ts": {
+    "exports": [
+      "up",
+      "down"
+    ],
+    "types": [],
+    "imports": [
+      "@payloadcms/db-postgres"
+    ],
+    "lines": 17,
+    "group": "other"
+  },
   "src/migrations/20260831_customer_email_verification.ts": {
     "exports": [
       "up",
@@ -640,9 +652,10 @@
       "./20261110_per_date_early_bird",
       "./20261110b_per_date_spots",
       "./20261110c_per_date_eb_deadline",
-      "./20261122_order_transfer_fields"
+      "./20261122_order_transfer_fields",
+      "./20261125_order_transfer_start_date"
     ],
-    "lines": 364,
+    "lines": 370,
     "group": "other"
   },
   "src/migrations/20260719b_email_marketing_platform.ts": {
@@ -3019,7 +3032,7 @@
       "payload",
       "@payload-config"
     ],
-    "lines": 67,
+    "lines": 69,
     "group": "api"
   },
   "src/app/api/customer-media/route.ts": {
@@ -3418,7 +3431,7 @@
       "@/lib/travel-status",
       "@/lib/seasons"
     ],
-    "lines": 300,
+    "lines": 306,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/page.tsx": {
@@ -3482,7 +3495,7 @@
       "@/components/ui/destination-page/DestinationPageAnimator",
       "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 390,
+    "lines": 391,
     "group": "frontend"
   },
   "src/app/(frontend)/signup/SignupClient.tsx": {
@@ -3960,6 +3973,29 @@
       "@/components/forms/GiftVoucherForm"
     ],
     "lines": 24,
+    "group": "frontend"
+  },
+  "src/app/(frontend)/search/page.tsx": {
+    "exports": [
+      "dynamic",
+      "metadata",
+      "default:async"
+    ],
+    "types": [],
+    "imports": [
+      "payload",
+      "@payload-config",
+      "next/headers",
+      "next/link",
+      "next/image",
+      "next",
+      "@/components/ui/DestinationCard",
+      "@/components/analytics/ViewItemListTracker",
+      "@/lib/early-bird",
+      "@/lib/media-url",
+      "@/lib/translations"
+    ],
+    "lines": 223,
     "group": "frontend"
   },
   "src/app/(frontend)/dashboard/NoRegistrationGate.tsx": {
@@ -4769,7 +4805,7 @@
       "@/components/ui/destination-page/DestinationPageAnimator",
       "@/components/ui/destination-page/DestinationBookingController"
     ],
-    "lines": 382,
+    "lines": 383,
     "group": "frontend"
   },
   "src/app/(frontend)/page.tsx": {
@@ -4965,6 +5001,7 @@
       "@payloadcms/richtext-lexical/client",
       "@payloadcms/richtext-lexical/client",
       "@/components/admin/HeroImagePositionField",
+      "@/components/admin/TransferTargetDateField",
       "@/components/admin/CancelOrderButton",
       "@/payload/components/MailyEditor",
       "@/payload/components/CampaignSendTestButton",
@@ -4999,7 +5036,7 @@
       "@/components/admin/StripeReconciliationView",
       "@payloadcms/next/rsc"
     ],
-    "lines": 121,
+    "lines": 123,
     "group": "payload-app"
   },
   "src/app/(payload)/layout.tsx": {
@@ -6141,7 +6178,7 @@
       "../hooks/transferConfirmation",
       "@/lib/order-transfer"
     ],
-    "lines": 726,
+    "lines": 737,
     "group": "collections"
   },
   "src/payload/collections/Stories.ts": {
@@ -7888,9 +7925,10 @@
       "react",
       "gsap",
       "gsap/ScrollTrigger",
-      "@/lib/use-translations"
+      "@/lib/use-translations",
+      "@/lib/travel-status"
     ],
-    "lines": 220,
+    "lines": 242,
     "group": "ui"
   },
   "src/components/ui/destination-page/TravelTransportSection.tsx": {
@@ -8521,7 +8559,7 @@
       "sonner",
       "@/lib/use-translations"
     ],
-    "lines": 400,
+    "lines": 403,
     "group": "ui"
   },
   "src/components/ui/TermsAndConditionsEditButton.tsx": {
@@ -8925,6 +8963,19 @@
       "@payloadcms/ui"
     ],
     "lines": 76,
+    "group": "admin"
+  },
+  "src/components/admin/TransferTargetDateField.tsx": {
+    "exports": [
+      "TransferTargetDateField"
+    ],
+    "types": [],
+    "imports": [
+      "react",
+      "payload",
+      "@payloadcms/ui"
+    ],
+    "lines": 113,
     "group": "admin"
   },
   "src/components/admin/WhyTravelWithUsVisualEditorButton.tsx": {
@@ -9560,7 +9611,7 @@
       "@/lib/pricing/dynamic",
       "@/lib/stripe-webhooks"
     ],
-    "lines": 211,
+    "lines": 230,
     "group": "lib"
   },
   "src/lib/payload-auth.ts": {
@@ -9680,7 +9731,7 @@
       "Translations"
     ],
     "imports": [],
-    "lines": 2168,
+    "lines": 2182,
     "group": "lib"
   },
   "src/lib/send-registration-forms.ts": {
