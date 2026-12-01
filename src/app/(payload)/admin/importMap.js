@@ -23,6 +23,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeroImagePositionField as HeroImagePositionField_7d651f0db8adc90cffdd12064d01fb10 } from '@/components/admin/HeroImagePositionField'
+import { TransferTargetDateField as TransferTargetDateField_7ee5507fcc4e84a7e86aca5576f4f055 } from '@/components/admin/TransferTargetDateField'
 import { CancelOrderButton as CancelOrderButton_0204b7c3ed10e95417c392348e1c0c0d } from '@/components/admin/CancelOrderButton'
 import { MailyEditor as MailyEditor_d784716e0453ecc29f56cf2c78c8042d } from '@/payload/components/MailyEditor'
 import { CampaignSendTestButton as CampaignSendTestButton_eb2f7cf31105e5c1d915a09801db0c46 } from '@/payload/components/CampaignSendTestButton'
@@ -84,6 +85,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/HeroImagePositionField#HeroImagePositionField": HeroImagePositionField_7d651f0db8adc90cffdd12064d01fb10,
+  "@/components/admin/TransferTargetDateField#TransferTargetDateField": TransferTargetDateField_7ee5507fcc4e84a7e86aca5576f4f055,
   "@/components/admin/CancelOrderButton#CancelOrderButton": CancelOrderButton_0204b7c3ed10e95417c392348e1c0c0d,
   "@/payload/components/MailyEditor#MailyEditor": MailyEditor_d784716e0453ecc29f56cf2c78c8042d,
   "@/payload/components/CampaignSendTestButton#CampaignSendTestButton": CampaignSendTestButton_eb2f7cf31105e5c1d915a09801db0c46,
