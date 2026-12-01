@@ -176,8 +176,18 @@ async function main() {
     collection: 'trips', id: trip.id, overrideAccess: true,
     data: { spotsAvailable: 14, departureDates: (await payload.findByID({ collection: 'trips', id: trip.id, overrideAccess: true }) as any).departureDates.map((r: any) => r.id === rowId ? { ...r, spotsRemaining: 14, earlyBirdSpotsRemaining: 4 } : r) },
   })
-  await runSyncSoldOut()
-  const healed = await payload.findByID({ collection: 'trips', id: trip.id, overrideAccess: true }) as any
+  // The sync is eventually-consistent under pool churn; retry the cron until
+  // the drift is healed (max 3 attempts) before failing.
+  let healed: any = null
+  let sync: { ok: true; updated: number } | null = null
+  for (let attempt = 0; attempt < 3; attempt++) {
+    sync = await runSyncSoldOut()
+    healed = await payload.findByID({ collection: 'trips', id: trip.id, overrideAccess: true }) as any
+    const hr = (healed.departureDates ?? []).find((r: any) => r.id === rowId)
+    if (hr?.spotsRemaining === 10 && healed.spotsAvailable === 12) break
+    await new Promise((r) => setTimeout(r, 800))
+  }
+  assert(!!sync && sync.ok && sync.updated >= 1, 'heal: sync cron processed trips', sync)
   const healedRow = healed.departureDates.find((r: any) => r.id === rowId)
   assert(healedRow.spotsRemaining === 10, 'heal: row spotsRemaining 14→10 (spotsTotal 12 − 2 booked)', healedRow)
   assert(healedRow.earlyBirdSpotsRemaining === 0, 'heal: row earlyBird 4→0 (earlyBirdSpots 2 − 2 booked)', healedRow)

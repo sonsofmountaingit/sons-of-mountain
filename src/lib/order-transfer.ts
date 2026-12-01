@@ -107,9 +107,9 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   // Choose the transferred item's startDate. The admin may pick it explicitly
   // via `transferItemToStartDate`; it must exactly match the target's main
   // startDate or one of its departure rows (sameDate semantics from early-bird).
-  // When unset, keep the old auto-pick: the old date if the target has a
-  // matching departure row; otherwise the target's first upcoming departure
-  // row; otherwise the target's main startDate.
+  // When unset, auto-pick the first candidate with enough spots: the old date
+  // (when the target has a matching departure row), then the target's first
+  // upcoming departure row, then the target's main startDate.
   const targetMain: string | null = (targetDoc as any).startDate ?? null
   const rowDates: string[] = ((targetDoc as any).departureDates ?? [])
     .map((r: any) => r?.startDate)
@@ -126,9 +126,21 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
       (validDates.length ? validDates.map((d) => d.slice(0, 10)).join(', ') : 'none'),
     )
   }
-  const newStartDate: string | null = chosenStartDate ?? (matchingRow ? oldStartDate : (firstUpcomingDeparture(targetDoc) ?? targetMain))
-
   const participantCount = itemQuantity(oldItem)
+  const spotsLeftOn = (date: string | null): number | null =>
+    date == null ? null : spotsForDate((targetDoc as any).departureDates, date, (targetDoc as any).spotsAvailable, targetMain)
+  const autoCandidates = [
+    ...new Set([
+      matchingRow ? oldStartDate : null,
+      firstUpcomingDeparture(targetDoc),
+      targetMain,
+      ...[...rowDates].sort((a, b) => new Date(a).getTime() - new Date(b).getTime()),
+    ]),
+  ]
+  const newStartDate: string | null = chosenStartDate
+    ?? (autoCandidates.find((d) => d != null && ((spotsLeftOn(d) ?? Infinity) >= participantCount))
+      ?? autoCandidates.find((d) => d != null)
+      ?? null)
   const spotsAtDate = spotsForDate((targetDoc as any).departureDates, newStartDate, (targetDoc as any).spotsAvailable, targetMain)
   if (spotsAtDate != null && spotsAtDate < participantCount) {
     throw new Error(`Not enough spots remain on the selected ${spec.label} for ${newStartDate ?? 'the selected date'} (${spotsAtDate} left) — transfer refused to avoid overselling.`)
