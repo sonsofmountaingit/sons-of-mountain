@@ -533,6 +533,12 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     return true
   }, [category, tag, year, onlyAvailable, onlyWishlisted, onlyUpcoming, wishlistIds, difficulty, search])
 
+  // Unique per group: a month split by a season boundary (МАРТ winter/spring)
+  // must not share a React key or reconciliation keeps stale columns.
+  function groupKey(g: { year: number; month: number; seasonKey: string }) {
+    return `${g.year}-${g.month}-${g.seasonKey}`
+  }
+
   const filteredGroups = useMemo(() =>
     groups.map((g) => ({ ...g, items: g.items.filter(filterItem) })).filter((g) => g.items.length > 0),
     [groups, filterItem]
@@ -546,7 +552,11 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     const starts = new Set<string>()
     let prev: string | null = null
     for (const g of filteredGroups) {
-      if (g.seasonKey !== prev) starts.add(`${g.year}-${g.month}`)
+      // Key includes the season: a month spanning a season boundary splits
+      // into two groups (e.g. МАРТ winter + МАРТ spring) and must not share
+      // a React key, or reconciliation keeps stale columns on filter changes.
+      const key = groupKey(g)
+      if (g.seasonKey !== prev) starts.add(key)
       prev = g.seasonKey
     }
     return starts
@@ -776,7 +786,7 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
               chronological (earliest months in the first column). */}
           <div className="columns-1 md:columns-2 xl:columns-3 gap-8 sm:gap-10">
             {filteredGroups.map((group, groupIdx) => {
-              const monthKey = `${group.year}-${group.month}`
+              const monthKey = groupKey(group)
               return (
                 <div key={monthKey} className="break-inside-avoid mb-8 sm:mb-10">
                   {seasonStarts.has(monthKey) && (
