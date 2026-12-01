@@ -336,3 +336,18 @@ export const metadata: Metadata = {
 - EUR-only pricing
 - Gamification: loyalty points per trip booked
 - AI trip suggestions: natural language filter box
+
+## Verified fixes — /calendar filters & wishlist (2026-12-01, commit bdfb6b9, deployed to prod)
+
+Bugs found and fixed:
+1. Session check used `/api/users/me` (staff collection) — logged-in customers were never recognized, so wishlist never hydrated and the favorites filter was unusable. Now `/api/customers/me`.
+2. Wishlist/waitlist posted synthetic per-row ids (`<tripId>-1`, `dest-<id>`) as relation values — server-side validation failed silently (response never checked), hearts never persisted. Cards now post `item.docId` (stable trip/program/destination doc id).
+3. `/api/wishlist` stored destination items in the `program` relation; now maps itemType → trip/program/destination field; client hydration reads `destination` too.
+4. Type chip compared against wrong sentinel (`'All'` vs `'Всички'`) — chip always rendered active with "ВСИЧКИ" summary; URL kept `?tag=Всички`. Fixed sentinel + updateUrl delete-list.
+5. `?search=` was not hydrated from URL on load (other params were).
+6. Garbage `?year/?difficulty/?category` values filtered everything out silently; validated on init; unknown `?tag` ignored.
+7. calendarRows dropped a departure row sharing the trip's main start date (D17: showed doc counter 9 instead of row counter 10); counter row now wins.
+
+Verified on prod (sons, image bdfb6b9): SSR categories 37 bulgaria / 3 abroad items; URL filters all correct (?category=abroad→3, bulgaria→37, individual→0+empty msg, tag Еднодневно→24, year=2027→39 by month exact vs DB, year=2026→1, search вихрен→5, difficulty=3→12); garbage params→40 (no over-filtering); chip states correct (default gray "ВИД▾", selected orange summary).
+
+Known, intentionally not changed: "МАРТ" month header appears twice when a month spans the season boundary (by design, season banner marks the split); month headers show no year; customers.wishlist also supports 'product' (unused by calendar). Wishlist toggle E2E with a real customer login was NOT exercised (no test credentials; anonymous POST correctly 401s).
