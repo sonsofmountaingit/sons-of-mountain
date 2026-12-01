@@ -211,8 +211,8 @@ function MonthColumn({
           delay: staggerDelay,
           scrollTrigger: { trigger: el, start: 'top 92%', once: true },
         })
-      })
-    })
+      }).catch(() => { el.style.opacity = '1'; el.style.transform = '' })
+    }).catch(() => { el.style.opacity = '1'; el.style.transform = '' })
   }, [staggerDelay])
 
   useEffect(() => {
@@ -230,8 +230,8 @@ function MonthColumn({
           x: 0, opacity: 1, stagger: 0.055, duration: 0.38, ease: 'power2.out',
           scrollTrigger: { trigger: cardsRef.current!, start: 'top 95%', once: true },
         })
-      })
-    })
+      }).catch(() => cards.forEach((c) => { c.style.opacity = '1'; c.style.transform = '' }))
+    }).catch(() => cards.forEach((c) => { c.style.opacity = '1'; c.style.transform = '' }))
   }, [collapsed, group.items])
 
   return (
@@ -475,17 +475,15 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
   }
 
   function animateGridChange(cb: () => void) {
+    // Apply the filter state synchronously — the fade is cosmetic and must
+    // never gate the update (a dropped/interrupted gsap tween used to swallow
+    // the callback and leave the grid showing the previous filter's data).
+    cb()
     const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced || !gridRef.current) { cb(); return }
+    if (prefersReduced || !gridRef.current) return
     import('gsap').then(({ gsap }) => {
-      gsap.to(gridRef.current!, {
-        opacity: 0.2, duration: 0.12, ease: 'power1.in',
-        onComplete: () => {
-          cb()
-          gsap.to(gridRef.current!, { opacity: 1, duration: 0.25, ease: 'power2.out' })
-        },
-      })
-    })
+      gsap.fromTo(gridRef.current!, { opacity: 0.35 }, { opacity: 1, duration: 0.35, ease: 'power1.out' })
+    }).catch(() => {})
   }
 
   function setAndSyncCategory(v: string) { animateGridChange(() => { setCategory(v); updateUrl({ category: v }) }) }
@@ -770,11 +768,15 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
 
       {!mapView && (
         <div ref={gridRef}>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 sm:gap-10 items-start">
+          {/* CSS multicol masonry: months flow down each column and columns
+              balance, so sparse results pack tightly instead of leaving the
+              row-based grid's large empty gaps. Reading order stays
+              chronological (earliest months in the first column). */}
+          <div className="columns-1 md:columns-2 xl:columns-3 gap-8 sm:gap-10">
             {filteredGroups.map((group, groupIdx) => {
               const monthKey = `${group.year}-${group.month}`
               return (
-                <div key={monthKey}>
+                <div key={monthKey} className="break-inside-avoid mb-8 sm:mb-10">
                   {seasonStarts.has(monthKey) && (
                     <SeasonBanner
                       season={getSeasonLabel(t, group.seasonKey)}
