@@ -351,3 +351,12 @@ Bugs found and fixed:
 Verified on prod (sons, image bdfb6b9): SSR categories 37 bulgaria / 3 abroad items; URL filters all correct (?category=abroad→3, bulgaria→37, individual→0+empty msg, tag Еднодневно→24, year=2027→39 by month exact vs DB, year=2026→1, search вихрен→5, difficulty=3→12); garbage params→40 (no over-filtering); chip states correct (default gray "ВИД▾", selected orange summary).
 
 Known, intentionally not changed: "МАРТ" month header appears twice when a month spans the season boundary (by design, season banner marks the split); month headers show no year; customers.wishlist also supports 'product' (unused by calendar). Wishlist toggle E2E with a real customer login was NOT exercised (no test credentials; anonymous POST correctly 401s).
+
+## Follow-up fixes (2026-12-01 later, commit 3c5f4a2, deployed)
+
+User report (screenshot) showed a stale-tab state: the open tab ran pre-rebuild JS where the grid no longer matched the chip/URL state (`?tag=Многодневно` showing Двудневно items). Fresh loads were already correct after bdfb6b9 — a hard refresh resolves it. Hardened regardless:
+1. `animateGridChange` applied filter state inside a gsap `onComplete`; a dropped/interrupted tween could swallow the callback and leave the grid on the previous filter. State now applies synchronously; fade is cosmetic.
+2. MonthColumn entrances set opacity 0 before the dynamic gsap/ScrollTrigger import; on import failure columns/cards stayed invisible forever (blank month columns / white areas). Both now restore visibility on failure.
+3. Months grid switched from row-based 3-col grid to CSS multicol masonry (`columns-1/2/3`, `break-inside-avoid`): sparse/uneven results pack tightly, no more large empty cells (the screenshot's main complaint).
+
+Verified on prod (deployed image includes 3c5f4a2): `?tag=Многодневно` → exactly 2 Арарат cards, both visible, packed 2-col masonry; interactive dropdown flow (Многодневно → Всички) updates URL, chip state and grid consistently (40 cards, 7 month columns); unfiltered layout packs ДЕКЕМВРИ+ЯНУАРИ / МАРТ columns with no gaps.
