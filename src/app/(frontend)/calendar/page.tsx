@@ -59,7 +59,10 @@ function calendarRows(
     .filter((r) => !hasTravelEnded(r.endDate ?? r.startDate))
   if (!startDate || hasTravelEnded(endDate ?? startDate)) return extra
   const main = { startDate, endDate: endDate ?? null, row: undefined as DepartureRow }
-  return [main, ...extra.filter((r) => r.startDate !== main.startDate)]
+  // A departure row on the main date carries its own spot counter — prefer it
+  // over the bare doc-level row so the row counter is what the calendar shows.
+  const sameDate = extra.find((r) => r.startDate === main.startDate)
+  return [sameDate ?? main, ...extra.filter((r) => r.startDate !== main.startDate)]
 }
 
 type TripDoc = {
@@ -150,6 +153,7 @@ const fetchCalendarData = unstable_cache(
       const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (trip.spotsAvailable ?? 0)
       items.push({
         id: i === 0 ? trip.id : `${trip.id}-${i}`,
+        docId: trip.id,
         kind: 'trip',
         category: trip.navSection === 'bulgaria' ? 'bulgaria' : 'abroad',
         title: trip.title ?? '',
@@ -176,6 +180,7 @@ const fetchCalendarData = unstable_cache(
     const heroImg = prog.heroImage && typeof prog.heroImage === 'object' ? prog.heroImage : null
     items.push({
       id: prog.id,
+      docId: prog.id,
       kind: 'program',
       category: 'individual',
       title: prog.title ?? '',
@@ -205,6 +210,7 @@ const fetchCalendarData = unstable_cache(
       const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (dest.spotsAvailable ?? 0)
       items.push({
         id: i === 0 ? `dest-${dest.id}` : `dest-${dest.id}-${i}`,
+        docId: dest.id,
         kind: 'destination',
         category: type === 'bulgaria' ? 'bulgaria' : 'abroad',
         title: dest.name ?? '',

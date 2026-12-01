@@ -18,21 +18,22 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json() as { itemType: 'trip' | 'program'; id: string }
+  const body = await req.json() as { itemType: 'trip' | 'program' | 'destination'; id: string }
   const { itemType, id } = body
+  const itemField = itemType === 'trip' ? 'trip' : itemType === 'destination' ? 'destination' : 'program'
 
   const { payload, customer } = await getCustomer(req.headers)
   if (!customer) return NextResponse.json({ error: 'Customer not found' }, { status: 404 })
 
-  type WishlistItem = { itemType: string; trip?: string; program?: string }
+  type WishlistItem = { itemType: string; trip?: string; program?: string; destination?: string }
   const wishlist: WishlistItem[] = ((customer as { wishlist?: WishlistItem[] }).wishlist ?? [])
 
   const exists = wishlist.some(
-    (w) => w.itemType === itemType && (itemType === 'trip' ? w.trip === id : w.program === id)
+    (w) => w.itemType === itemType && ((w as Record<string, unknown>)[itemField] === id)
   )
   if (exists) return NextResponse.json({ ok: true })
 
-  const newItem: WishlistItem = itemType === 'trip' ? { itemType: 'trip', trip: id } : { itemType: 'program', program: id }
+  const newItem = { itemType, [itemField]: id } as unknown as WishlistItem
   await payload.update({
     collection: 'customers',
     id: customer.id,
@@ -43,17 +44,18 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const body = await req.json() as { itemType: 'trip' | 'program'; id: string }
+  const body = await req.json() as { itemType: 'trip' | 'program' | 'destination'; id: string }
   const { itemType, id } = body
+  const itemField = itemType === 'trip' ? 'trip' : itemType === 'destination' ? 'destination' : 'program'
 
   const { payload, customer } = await getCustomer(req.headers)
   if (!customer) return NextResponse.json({ error: 'Customer not found' }, { status: 404 })
 
-  type WishlistItem = { itemType: string; trip?: string; program?: string }
+  type WishlistItem = { itemType: string; trip?: string; program?: string; destination?: string }
   const wishlist: WishlistItem[] = ((customer as { wishlist?: WishlistItem[] }).wishlist ?? [])
 
   const filtered = wishlist.filter(
-    (w) => !(w.itemType === itemType && (itemType === 'trip' ? w.trip === id : w.program === id))
+    (w) => !(w.itemType === itemType && ((w as Record<string, unknown>)[itemField] === id))
   )
 
   await payload.update({

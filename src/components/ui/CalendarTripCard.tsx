@@ -11,6 +11,9 @@ import { useTranslations } from '@/lib/use-translations'
 
 export type CalendarItem = {
   id: string
+  // Stable collection id (trip/program/destination doc id) used for wishlist,
+  // waitlist and favorites — `id` differs per departure row for trips.
+  docId: string
   kind: 'trip' | 'program' | 'destination'
   category: 'bulgaria' | 'abroad' | 'individual'
   title: string
@@ -211,7 +214,7 @@ export function CalendarTripCard({ item, isWishlisted, loggedIn, onWishlistToggl
     await fetch('/api/wishlist', {
       method,
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ itemType: item.kind, id: item.id }),
+      body: JSON.stringify({ itemType: item.kind, id: item.docId }),
     })
   }
 
@@ -231,7 +234,7 @@ export function CalendarTripCard({ item, isWishlisted, loggedIn, onWishlistToggl
     await fetch('/api/wishlist', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ itemType: item.kind, id: item.id }),
+      body: JSON.stringify({ itemType: item.kind, id: item.docId }),
     })
     // Reload session state without full navigation
     router.refresh()
@@ -242,7 +245,7 @@ export function CalendarTripCard({ item, isWishlisted, loggedIn, onWishlistToggl
     await fetch('/api/waitlist/join', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: waitlistEmail, itemType: item.kind, itemId: item.id }),
+      body: JSON.stringify({ email: waitlistEmail, itemType: item.kind, itemId: item.docId }),
     })
     setWaitlistSent(true)
   }

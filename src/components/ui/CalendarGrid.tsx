@@ -257,7 +257,7 @@ function MonthColumn({
             <CalendarTripCard
               key={`${group.year}-${group.month}-${item.id}-${idx}`}
               item={item}
-              isWishlisted={wishlistIds.has(item.id)}
+              isWishlisted={wishlistIds.has(item.docId)}
               loggedIn={loggedIn}
               onWishlistToggle={onWishlistToggle}
               isComparing={compareIds.has(item.id)}
@@ -400,9 +400,8 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
   const CATEGORY_LABELS = useMemo(() => getCategoryLabels(t), [t])
   const DIFFICULTY_LABELS = useMemo(() => getDifficultyLabels(t), [t])
 
-  const [category, setCategory] = useState(searchParams.get('category') ?? 'all')
+  const [category, setCategory] = useState(['all', 'bulgaria', 'abroad', 'individual'].includes(searchParams.get('category') ?? 'all') ? (searchParams.get('category') ?? 'all') : 'all')
   const [tag, setTag] = useState(searchParams.get('tag') ?? 'Всички')
-
   const tagOptions = useMemo(() => {
     const seen = new Set<string>()
     for (const item of allItems) {
@@ -410,12 +409,12 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
     }
     return ['Всички', ...Array.from(seen).sort()]
   }, [allItems])
-  const [year, setYear] = useState(searchParams.get('year') ?? 'all')
+  const [year, setYear] = useState(/^\d{4}$/.test(searchParams.get('year') ?? '') ? (searchParams.get('year') as string) : 'all')
   const [onlyAvailable, setOnlyAvailable] = useState(false)
   const [onlyWishlisted, setOnlyWishlisted] = useState(false)
   const [onlyUpcoming, setOnlyUpcoming] = useState(false)
-  const [difficulty, setDifficulty] = useState(searchParams.get('difficulty') ?? 'all')
-  const [search, setSearch] = useState('')
+  const [difficulty, setDifficulty] = useState(/^[1-5]$/.test(searchParams.get('difficulty') ?? '') ? (searchParams.get('difficulty') as string) : 'all')
+  const [search, setSearch] = useState(searchParams.get('search') ?? '')
   const [wishlistIds, setWishlistIds] = useState<Set<string>>(new Set(initialWishlist))
   const [collapsedMonths, setCollapsedMonths] = useState<Set<string>>(new Set())
   const [mapView, setMapView] = useState(false)
@@ -429,7 +428,7 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
 
   // Fetch session + wishlist client-side so the server component can be cached
   useEffect(() => {
-    fetch('/api/users/me', { credentials: 'include' })
+    fetch('/api/customers/me', { credentials: 'include' })
       .then((r) => r.ok ? r.json() : null)
       .then((data) => {
         if (!data?.user) return
@@ -438,9 +437,10 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
           .then((r) => r.ok ? r.json() : null)
           .then((wdata) => {
             if (!wdata?.wishlist) return
-            const ids = (wdata.wishlist as { itemType: string; trip?: { id?: string } | string; program?: { id?: string } | string }[])
+            const ids = (wdata.wishlist as { itemType: string; trip?: { id?: string } | string; program?: { id?: string } | string; destination?: { id?: string } | string }[])
               .map((w) => {
                 if (w.itemType === 'trip') return typeof w.trip === 'object' ? (w.trip?.id ?? '') : (w.trip ?? '')
+                if (w.itemType === 'destination') return typeof w.destination === 'object' ? (w.destination?.id ?? '') : (w.destination ?? '')
                 return typeof w.program === 'object' ? (w.program?.id ?? '') : (w.program ?? '')
               }).filter(Boolean) as string[]
             setWishlistIds(new Set(ids))
@@ -468,7 +468,7 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
   function updateUrl(params: Record<string, string>) {
     const sp = new URLSearchParams(searchParams.toString())
     for (const [k, v] of Object.entries(params)) {
-      if (v === 'all' || v === 'ALL' || v === '') sp.delete(k)
+      if (v === 'all' || v === 'ALL' || v === 'Всички' || v === '') sp.delete(k)
       else sp.set(k, v)
     }
     router.replace(`${pathname}?${sp.toString()}`, { scroll: false })
@@ -520,10 +520,10 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
 
   const filterItem = useCallback((item: CalendarItem) => {
     if (category !== 'all' && item.category !== category) return false
-    if (tag !== 'Всички' && !item.tags.includes(tag)) return false
+    if (tag !== 'Всички' && tagOptions.includes(tag) && !item.tags.includes(tag)) return false
     if (year !== 'all' && new Date(item.startDate).getFullYear() !== Number(year)) return false
     if (onlyAvailable && (item.spotsAvailable === 0 || item.status === 'soldOut')) return false
-    if (onlyWishlisted && !wishlistIds.has(item.id)) return false
+    if (onlyWishlisted && !wishlistIds.has(item.docId)) return false
     if (onlyUpcoming && item.status === 'archived') return false
     if (difficulty !== 'all' && item.difficulty !== Number(difficulty)) return false
     if (search) {
@@ -531,7 +531,7 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
       if (!item.title.toLowerCase().includes(q) && !item.destinationName.toLowerCase().includes(q)) return false
     }
     return true
-  }, [category, tag, year, onlyAvailable, onlyWishlisted, onlyUpcoming, wishlistIds, difficulty, search])
+  }, [category, tag, tagOptions, year, onlyAvailable, onlyWishlisted, onlyUpcoming, wishlistIds, difficulty, search])
 
   const filteredGroups = useMemo(() =>
     groups.map((g) => ({ ...g, items: g.items.filter(filterItem) })).filter((g) => g.items.length > 0),
@@ -616,8 +616,8 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
           {/* Dropdown: Type */}
           <FilterDropdown
             label={t.destination_page.type_filter}
-            active={tag !== 'All'}
-            summary={tag !== 'All' ? tag.toUpperCase() : undefined}
+            active={tag !== 'Всички'}
+            summary={tag !== 'Всички' ? tag.toUpperCase() : undefined}
           >
             <div className="flex flex-wrap gap-1.5 p-3" style={{ maxWidth: '320px' }}>
               {tagOptions.map((t) => (
