@@ -6,6 +6,7 @@ import { useRef, useEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useTranslations } from '@/lib/use-translations'
+import { hasTravelEnded } from '@/lib/travel-status'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -24,11 +25,17 @@ interface FitnessRating {
   value?: number | null
 }
 
+interface DepartureDateRow {
+  startDate: string
+  endDate?: string | null
+}
+
 interface Props {
   fitnessRatings?: FitnessRating[] | null
   summaryHeading?: string | null
   summaryText?: Record<string, unknown> | null
   upcomingTrips?: TripSummary[]
+  departureDates?: DepartureDateRow[] | null
   thumbnailImage?: string | null
   thumbnailImageAlt?: string
 }
@@ -93,13 +100,24 @@ function ArcStat({ label, value, index }: { label: string; value: number; index:
   )
 }
 
-export function IsThisForYouSection({ fitnessRatings, summaryHeading, summaryText, upcomingTrips = [], thumbnailImage, thumbnailImageAlt }: Props) {
+export function IsThisForYouSection({ fitnessRatings, summaryHeading, summaryText, upcomingTrips = [], departureDates, thumbnailImage, thumbnailImageAlt }: Props) {
   if ((!fitnessRatings || fitnessRatings.length === 0) && !summaryHeading && !summaryText) return null
 
   const { t, language } = useTranslations()
   const locale = language === 'EN' ? 'en-US' : 'bg-BG'
   const nextTrip = upcomingTrips[0]
   const fillPct = nextTrip ? Math.round(((nextTrip.spotsTotal - nextTrip.spotsAvailable) / nextTrip.spotsTotal) * 100) : 0
+
+  // All upcoming dates: main startDate/endDate first, then any extra
+  // departureDates rows (deduped) — mirrors the /calendar page logic.
+  const extraDates = (departureDates ?? [])
+    .filter((d): d is DepartureDateRow & { startDate: string } => !!d.startDate && !hasTravelEnded(d.endDate ?? d.startDate))
+  const dateRows = nextTrip && !hasTravelEnded(nextTrip.endDate)
+    ? [
+        { startDate: nextTrip.startDate, endDate: nextTrip.endDate },
+        ...extraDates.filter((d) => d.startDate !== nextTrip.startDate),
+      ]
+    : extraDates
 
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
@@ -171,20 +189,24 @@ export function IsThisForYouSection({ fitnessRatings, summaryHeading, summaryTex
                 <RichText data={summaryText as unknown as Parameters<typeof RichText>[0]["data"]} />
               </div>
             )}
-            {nextTrip && (
+            {dateRows.length > 0 && (
               <div>
                 <p className="text-xs font-semibold tracking-widest text-black/40 uppercase mb-2">
                   {t.destination_page.upcoming_trips_label}
                 </p>
-                <p className="text-xs sm:text-sm font-semibold mb-2">
-                  {formatDate(nextTrip.startDate)} – {formatDate(nextTrip.endDate)}
-                </p>
+                {dateRows.map((d, i) => (
+                  <p key={i} className="text-xs sm:text-sm font-semibold mb-2">
+                    {formatDate(d.startDate)} – {formatDate(d.endDate ?? d.startDate)}
+                  </p>
+                ))}
+                {nextTrip && (
                 <div className="h-1 bg-black/10 rounded-full overflow-hidden w-full sm:w-48">
                   <div
                     className="h-full bg-black rounded-full"
                     style={{ width: `${fillPct}%` }}
                   />
                 </div>
+                )}
               </div>
             )}
           </div>

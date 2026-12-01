@@ -288,6 +288,7 @@ async function DestinationContent({ params }: Props) {
         summaryHeading={d.fitnessSummaryHeading as string | null}
         summaryText={d.fitnessSummaryText as Record<string, unknown> | null}
         upcomingTrips={[thisItem]}
+        departureDates={(d.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         thumbnailImage={mediaUrl(heroImage?.url)}
         thumbnailImageAlt={heroImage?.alt}
       />

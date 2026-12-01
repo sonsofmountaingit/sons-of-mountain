@@ -279,6 +279,7 @@ async function TripContent({ params }: Props) {
         summaryHeading={t.fitnessSummaryHeading as string | null}
         summaryText={t.fitnessSummaryText as Record<string, unknown> | null}
         upcomingTrips={[thisTrip]}
+        departureDates={(t.departureDates as { startDate: string; endDate?: string | null }[] | null) ?? null}
         thumbnailImage={mediaUrl(heroImage?.url)}
         thumbnailImageAlt={heroImage?.alt}
       />
