@@ -124,12 +124,6 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
     else setQuery('')
   }, [searchOpen])
 
-  async function handleSearch() {
-    if (!query.trim()) return
-    router.push(`/search?q=${encodeURIComponent(query)}`)
-    setSearchOpen(false)
-  }
-
   return (
     <>
       <motion.header
@@ -370,30 +364,36 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
               data-panel="search"
               className="fixed top-20 sm:top-28 left-1/2 -translate-x-1/2 z-50 w-full max-w-[500px] px-4 sm:px-5"
             >
-              <div className="bg-[#0d0d0d] border border-white/20 rounded-lg overflow-hidden shadow-2xl">
+              <form action="/search" method="GET" className="bg-[#0d0d0d] border border-white/20 rounded-lg overflow-hidden shadow-2xl">
                 <div className="flex items-center gap-3 px-5 py-3 border-b border-white/10">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/50">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/50" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" /><line x1="16.5" y1="16.5" x2="22" y2="22" />
                   </svg>
+                  <label htmlFor="navbar-search" className="sr-only">{t.navbar.search}</label>
                   <input
                     ref={searchInputRef}
-                    type="text"
+                    id="navbar-search"
+                    type="search"
+                    name="q"
                     placeholder={t.search.placeholder}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    enterKeyHint="search"
                     className="flex-1 bg-transparent text-white outline-none text-sm"
                   />
                 </div>
                 {query.trim() && (
                   <button
-                    onClick={handleSearch}
+                    type="submit"
                     className="w-full px-5 py-3 text-sm text-white/60 hover:text-white hover:bg-white/5 transition-colors text-left"
                   >
                     {t.navbar.search_action} "{query}"
                   </button>
                 )}
-              </div>
+              </form>
             </motion.div>
           </>
         )}
