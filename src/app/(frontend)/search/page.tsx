@@ -35,7 +35,7 @@ async function getSearchResults(q: string) {
         AND: [
           { bookingStatus: { not_equals: 'archived' } },
           { _status: { equals: 'published' } },
-          buildWhere(['name', 'introText', 'location', 'month'], q) as never,
+          buildWhere(['name', 'location', 'month'], q) as never,
         ],
       },
       limit: 12,
@@ -57,7 +57,7 @@ async function getSearchResults(q: string) {
     payload.find({
       collection: 'blog-posts',
       where: {
-        AND: [{ _status: { equals: 'published' } }, buildWhere(['title', 'excerpt', 'meta.keywords'], q) as never],
+        AND: [{ _status: { equals: 'published' } }, buildWhere(['title', 'meta.keywords'], q) as never],
       },
       limit: 6,
       sort: '-createdAt',
