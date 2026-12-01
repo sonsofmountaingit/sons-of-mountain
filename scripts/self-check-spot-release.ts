@@ -338,6 +338,89 @@ async function main() {
   const autoTransferred = await payload.findByID({ collection: 'orders', id: unpaidCheck.id, overrideAccess: true }) as any
   assert(autoTransferred.items[0].startDate === ROW_DATE, 'transfer (auto-pick, no chosen date): first upcoming departure row (2027-08-15)', autoTransferred.items[0]?.startDate)
 
+  // --- 7. Transfer INTO a doc-level soldOut trip via a row date with free spots:
+  // checkout accepts such a booking (doc soldOut only blocks dates without their
+  // own counter), so the admin transfer must accept it too and decrement the row.
+  const soldOutTarget = await payload.create({
+    collection: 'trips',
+    data: {
+      title: `Self-check transfer-soldout-tgt ${DB_TAG}`,
+      slug: `self-check-transfer-soldout-tgt-${DB_TAG}`,
+      price: 100,
+      startDate: MAIN_DATE,
+      endDate: '2027-07-05T00:00:00.000Z',
+      spotsTotal: 12,
+      spotsAvailable: 0,
+      status: 'soldOut',
+      departureDates: [
+        { startDate: ROW_DATE, endDate: '2027-08-19T00:00:00.000Z', spotsRemaining: 5 },
+      ],
+    } as any,
+    overrideAccess: true,
+  }) as any
+  const soldOutTargetRow = soldOutTarget.departureDates[0]
+  const paidOrder3 = await payload.create({
+    collection: 'orders',
+    data: {
+      status: 'pending', email: `${DB_TAG}-transfer4@t.test`, firstName: 'T', lastName: 'R', phone: '1',
+      currency: 'EUR', totalAmount: 100, paymentMode: 'full', participationType: 'solo',
+      items: [{ itemType: 'trip', trip: transferSource.id, quantity: 1, participantCount: 1, startDate: MAIN_DATE }],
+    } as any,
+    overrideAccess: true,
+  }) as any
+  const raw4 = new Client({ connectionString: process.env.DATABASE_URI })
+  await raw4.connect()
+  await raw4.query('UPDATE orders SET status = \'paid\', spots_decremented_at = now() WHERE id = $1', [paidOrder3.id])
+  await raw4.end()
+  await payload.update({
+    collection: 'orders', id: paidOrder3.id, overrideAccess: true,
+    data: { transferItemTo: { relationTo: 'trips', value: soldOutTarget.id }, transferItemToStartDate: ROW_DATE },
+  })
+  const soldOutAfter = await payload.findByID({ collection: 'trips', id: soldOutTarget.id, overrideAccess: true }) as any
+  const soldOutOrder = await payload.findByID({ collection: 'orders', id: paidOrder3.id, overrideAccess: true }) as any
+  const soldOutRowAfter = soldOutAfter.departureDates.find((r: any) => r.id === soldOutTargetRow.id)
+  assert((soldOutOrder.items[0].trip?.id ?? soldOutOrder.items[0].trip) === soldOutTarget.id, 'transfer into soldOut doc: item moved', soldOutOrder.items[0]?.trip)
+  assert(soldOutRowAfter.spotsRemaining === 4, 'transfer into soldOut doc: row decremented (5→4)', soldOutRowAfter)
+  assert(soldOutAfter.status === 'active', 'transfer into soldOut doc: doc flips soldOut→active (total > 0)', soldOutAfter.status)
+
+  // --- 8. Transferring AWAY from an archived trip must not resurrect it.
+  // 'archived' is hook-derived from endDate (travel ended), so use a past endDate
+  // like production does; a future-dated trip cannot stay archived by design.
+  const archivedSource = await payload.create({
+    collection: 'trips',
+    data: {
+      title: `Self-check transfer-archived-src ${DB_TAG}`,
+      slug: `self-check-transfer-archived-src-${DB_TAG}`,
+      price: 100,
+      startDate: '2026-06-01T00:00:00.000Z',
+      endDate: '2026-06-05T00:00:00.000Z',
+      spotsTotal: 12,
+      spotsAvailable: 11,
+      status: 'archived',
+    } as any,
+    overrideAccess: true,
+  }) as any
+  const paidOrder4 = await payload.create({
+    collection: 'orders',
+    data: {
+      status: 'pending', email: `${DB_TAG}-transfer5@t.test`, firstName: 'T', lastName: 'R', phone: '1',
+      currency: 'EUR', totalAmount: 100, paymentMode: 'full', participationType: 'solo',
+      items: [{ itemType: 'trip', trip: archivedSource.id, quantity: 1, participantCount: 1, startDate: MAIN_DATE }],
+    } as any,
+    overrideAccess: true,
+  }) as any
+  const raw5 = new Client({ connectionString: process.env.DATABASE_URI })
+  await raw5.connect()
+  await raw5.query('UPDATE orders SET status = \'paid\', spots_decremented_at = now() WHERE id = $1', [paidOrder4.id])
+  await raw5.end()
+  await payload.update({
+    collection: 'orders', id: paidOrder4.id, overrideAccess: true,
+    data: { transferItemTo: { relationTo: 'trips', value: transferTarget.id }, transferItemToStartDate: ROW_DATE },
+  })
+  const archivedAfter = await payload.findByID({ collection: 'trips', id: archivedSource.id, overrideAccess: true }) as any
+  assert(archivedAfter.status === 'archived', 'transfer from archived doc: status stays archived', archivedAfter.status)
+  assert(archivedAfter.spotsAvailable === 12, 'transfer from archived doc: spots given back (11→12)', archivedAfter.spotsAvailable)
+
   console.log(failures === 0 ? '\nALL CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`)
   // Open handles (payload pool, redis, scheduled hooks) would keep bun alive
   process.exit(failures > 0 ? 1 : 0)

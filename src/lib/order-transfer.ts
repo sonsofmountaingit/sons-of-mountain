@@ -96,9 +96,12 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   if (!targetDoc) {
     throw new Error(`The selected ${spec.label} could not be found.`)
   }
+  // A doc-level soldOut target may still accept a transfer when the chosen
+  // (or auto-picked) date is a departure row with its own free counters —
+  // the same rule checkout applies. Draft/unavailable/archived stay refused.
   const targetStatus = (targetDoc as any)[spec.statusField]
-  if (targetStatus && targetStatus !== 'active') {
-    throw new Error(`The selected ${spec.label} is ${targetStatus === 'soldOut' ? 'sold out' : targetStatus} and cannot accept a transfer.`)
+  if (targetStatus && targetStatus !== 'active' && targetStatus !== 'soldOut') {
+    throw new Error(`The selected ${spec.label} is ${targetStatus} and cannot accept a transfer.`)
   }
 
   // Choose the transferred item's startDate. The admin may pick it explicitly
@@ -134,9 +137,11 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
     throw new Error(`The selected ${spec.label} is fully sold out — transfer refused.`)
   }
 
-  // Price the transferred item with the same early-bird logic checkout uses.
-  const basePrice = (targetDoc as any).spotsTotal != null && (targetDoc as any).spotsAvailable != null
-    ? getDynamicPrice((targetDoc as any).price, (targetDoc as any).spotsTotal, (targetDoc as any).spotsAvailable)
+  // Price the transferred item the way checkout prices the same booking:
+  // dynamic pricing keys off the chosen date's remaining spots (row counter
+  // when the date has one, doc-level otherwise), not the doc-level field.
+  const basePrice = (targetDoc as any).spotsTotal != null && spotsAtDate != null
+    ? getDynamicPrice((targetDoc as any).price, (targetDoc as any).spotsTotal, spotsAtDate)
     : (targetDoc as any).price
   if (typeof basePrice !== 'number' || !Number.isFinite(basePrice)) {
     throw new Error(`The selected ${spec.label} has no valid price to transfer to.`)
