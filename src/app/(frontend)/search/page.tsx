@@ -1,5 +1,3 @@
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -8,6 +6,7 @@ import { DestinationCard } from '@/components/ui/DestinationCard'
 import { ViewItemListTracker } from '@/components/analytics/ViewItemListTracker'
 import { docEarlyBirdSpotsRemaining } from '@/lib/early-bird'
 import { mediaUrl } from '@/lib/media-url'
+import { searchSite } from '@/lib/search'
 import { translations, type Language } from '@/lib/translations'
 
 export const dynamic = 'force-dynamic'
@@ -15,56 +14,6 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Търсене — Sons of Mountains',
   robots: { index: false, follow: false },
-}
-
-// One AND-group of ORs per word — every word must match somewhere in the doc's fields.
-const buildWhere = (fields: string[], q: string) => ({
-  AND: q
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 6)
-    .map((term) => ({ OR: fields.map((field) => ({ [field]: { like: term } })) })),
-})
-
-async function getSearchResults(q: string) {
-  const payload = await getPayload({ config })
-  const [destinations, trips, posts] = await Promise.all([
-    payload.find({
-      collection: 'destinations',
-      where: {
-        AND: [
-          { bookingStatus: { not_equals: 'archived' } },
-          { _status: { equals: 'published' } },
-          buildWhere(['name', 'introText', 'location', 'month'], q) as never,
-        ],
-      },
-      limit: 12,
-      sort: 'startDate',
-      overrideAccess: true,
-    }),
-    payload.find({
-      collection: 'trips',
-      where: {
-        AND: [
-          { status: { in: ['active', 'soldOut'] } },
-          buildWhere(['title', 'location'], q) as never,
-        ],
-      },
-      limit: 12,
-      sort: 'startDate',
-      overrideAccess: true,
-    }),
-    payload.find({
-      collection: 'blog-posts',
-      where: {
-        AND: [{ _status: { equals: 'published' } }, buildWhere(['title', 'excerpt', 'meta.keywords'], q) as never],
-      },
-      limit: 6,
-      sort: '-createdAt',
-      overrideAccess: true,
-    }),
-  ])
-  return { destinations: destinations.docs, trips: trips.docs, posts: posts.docs }
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -80,7 +29,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   let posts: any[] = []
   if (query) {
     try {
-      ;({ destinations, trips, posts } = await getSearchResults(query))
+      ;({ destinations, trips, posts } = await searchSite(query))
     } catch (error) {
       console.error('[search] query failed', error)
     }

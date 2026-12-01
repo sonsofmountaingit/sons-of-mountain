@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect, useRef } from 'react'
+import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type { SearchHit } from '@/lib/search'
 import { useRouter, usePathname } from 'next/navigation'
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react'
 import { ProgramsMegaMenu } from './ProgramsMegaMenu'
@@ -47,6 +49,8 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
   const [langOpen, setLangOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [hits, setHits] = useState<SearchHit[]>([])
+  const [activeHit, setActiveHit] = useState(-1)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const { scrollY } = useScroll()
   const { data: session } = useSession()
@@ -121,8 +125,64 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
 
   useEffect(() => {
     if (searchOpen) setTimeout(() => searchInputRef.current?.focus(), 50)
-    else setQuery('')
+    else {
+      setQuery('')
+      setHits([])
+      setActiveHit(-1)
+    }
   }, [searchOpen])
+
+  // Debounced typeahead — fetches suggestions while the user types.
+  useEffect(() => {
+    const q = query.trim()
+    if (q.length < 2) {
+      setHits([])
+      setActiveHit(-1)
+      return
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+        const data = await res.json()
+        setHits(data.hits ?? [])
+        setActiveHit(-1)
+      } catch {
+        // aborted or network error — keep previous suggestions
+      }
+    }, 250)
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [query])
+
+  const sectionLabel = (section?: SearchHit['section']) =>
+    section === 'abroad' ? t.programs_menu.abroad : section === 'individual' ? t.programs_menu.individual : t.programs_menu.bulgaria
+
+  function onSearchInputKeyDown(e: ReactKeyboardEvent<HTMLInputElement>) {
+    if (!hits.length) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActiveHit((i) => (i + 1) % hits.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveHit((i) => (i <= 0 ? hits.length - 1 : i - 1))
+    } else if (e.key === 'Escape') {
+      setHits([])
+      setActiveHit(-1)
+    } else if (e.key === 'Enter' && activeHit >= 0) {
+      e.preventDefault()
+      const hit = hits[activeHit]
+      setSearchOpen(false)
+      router.push(hit.href)
+    }
+  }
+
+  function onSearchInputChange(e: ChangeEvent<HTMLInputElement>) {
+    setQuery(e.target.value)
+    setActiveHit(-1)
+  }
 
   return (
     <>
@@ -375,9 +435,15 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
                     id="navbar-search"
                     type="search"
                     name="q"
+                    role="combobox"
+                    aria-expanded={hits.length > 0}
+                    aria-controls="navbar-search-results"
+                    aria-autocomplete="list"
+                    aria-activedescendant={activeHit >= 0 ? `navbar-search-hit-${activeHit}` : undefined}
                     placeholder={t.search.placeholder}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={onSearchInputChange}
+                    onKeyDown={onSearchInputKeyDown}
                     autoComplete="off"
                     autoCapitalize="none"
                     spellCheck={false}
@@ -385,6 +451,30 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
                     className="flex-1 bg-transparent text-white outline-none text-sm"
                   />
                 </div>
+                {hits.length > 0 && (
+                  <ul id="navbar-search-results" role="listbox" className="max-h-[340px] overflow-y-auto">
+                    {hits.map((hit, i) => (
+                      <li key={hit.href} role="option" id={`navbar-search-hit-${i}`} aria-selected={i === activeHit}>
+                        <Link
+                          href={hit.href}
+                          onClick={() => setSearchOpen(false)}
+                          onMouseEnter={() => setActiveHit(i)}
+                          className={['flex items-center gap-3 px-5 py-2.5 transition-colors', i === activeHit ? 'bg-white/10' : 'hover:bg-white/5'].join(' ')}
+                        >
+                          {hit.imageUrl && (
+                            <Image src={hit.imageUrl} alt={hit.imageAlt ?? ''} width={48} height={48} className="w-12 h-12 rounded-md object-cover shrink-0" />
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm text-white truncate">{hit.title}</span>
+                            <span className="block text-xs text-white/40">
+                              {hit.kind === 'post' ? t.nav.blog : sectionLabel(hit.section)}
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {query.trim() && (
                   <button
                     type="submit"
