@@ -518,7 +518,9 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
 
   const filterItem = useCallback((item: CalendarItem) => {
     if (category !== 'all' && item.category !== category) return false
-    if (tag !== 'Всички' && tagOptions.includes(tag) && !item.tags.includes(tag)) return false
+    // Strict: a tag with no upcoming matches shows the empty state rather
+    // than silently ignoring the filter (dropdown only offers existing tags).
+    if (tag !== 'Всички' && !item.tags.includes(tag)) return false
     if (year !== 'all' && new Date(item.startDate).getFullYear() !== Number(year)) return false
     if (onlyAvailable && (item.spotsAvailable === 0 || item.status === 'soldOut')) return false
     if (onlyWishlisted && !wishlistIds.has(item.docId)) return false
@@ -529,7 +531,7 @@ export function CalendarGrid({ groups, initialWishlist, loggedIn, allItems, item
       if (!item.title.toLowerCase().includes(q) && !item.destinationName.toLowerCase().includes(q)) return false
     }
     return true
-  }, [category, tag, tagOptions, year, onlyAvailable, onlyWishlisted, onlyUpcoming, wishlistIds, difficulty, search])
+  }, [category, tag, year, onlyAvailable, onlyWishlisted, onlyUpcoming, wishlistIds, difficulty, search])
 
   const filteredGroups = useMemo(() =>
     groups.map((g) => ({ ...g, items: g.items.filter(filterItem) })).filter((g) => g.items.length > 0),
