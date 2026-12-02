@@ -88,11 +88,16 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   if (oldId == null) {
     throw new Error(`The existing ${spec.label} line item has no ${spec.label} reference.`)
   }
-  if (String(oldId) === String(target.id)) {
+  // Coerce the target id to the collection's ID type (destinations use numeric
+  // ids; the admin REST can hand us string ids) so the swapped item survives
+  // Payload's relationship ID validation.
+  const idType = (payload.collections as any)[target.collection]?.customIDType ?? (payload.db as any).defaultIDType
+  const targetId: string | number = idType === 'number' ? Number(target.id) : target.id
+  if (String(oldId) === String(targetId)) {
     throw new Error(`The selected ${spec.label} is already the item on this order.`)
   }
 
-  const targetDoc = await payload.findByID({ collection: target.collection, id: target.id as any }).catch(() => null)
+  const targetDoc = await payload.findByID({ collection: target.collection, id: targetId as any }).catch(() => null)
   if (!targetDoc) {
     throw new Error(`The selected ${spec.label} could not be found.`)
   }
@@ -202,7 +207,7 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
       // New item: same decrement rules as checkout, for this single item.
       await decrementOrderItemsSpotsAndStockUnlocked(payload, [{
         itemType: spec.itemType,
-        [spec.field]: target.id,
+        [spec.field]: targetId,
         quantity: participantCount,
         participantCount: oldItem.participantCount,
         startDate: newStartDate,
@@ -216,7 +221,7 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
 
   // Swap the item's fields in place, keeping participant details and counts.
   const item = items[index]
-  item[spec.field] = target.id
+  item[spec.field] = targetId
   item.startDate = newStartDate
   item.unitPrice = breakdown.totalPrice / participantCount
   item.earlyBirdCount = breakdown.earlyBirdCount
@@ -233,7 +238,7 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   data.totalAmount = Math.max(0, subtotal - deductions)
 
   const delta = Math.round((breakdown.totalPrice - itemTotal(oldItem)) * 100) / 100
-  data.transferNote = `Transferred ${spec.label} #${oldId} → ${spec.label} #${target.id} on ${new Date().toISOString()}; participants ${participantCount}; price delta ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`
+  data.transferNote = `Transferred ${spec.label} #${oldId} → ${spec.label} #${targetId} on ${new Date().toISOString()}; participants ${participantCount}; price delta ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`
   // Clear the dropdown (and its chosen date) so the transfer is one-shot per save.
   data.transferItemTo = null
   data.transferItemToStartDate = null
