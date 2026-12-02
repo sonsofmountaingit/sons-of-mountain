@@ -7,12 +7,17 @@ import { SelectInput, useField, useFormFields } from '@payloadcms/ui'
 /**
  * Admin "order item transfer": start-date dropdown for the transfer target.
  * Watches the `transferItemTo` sidebar field, fetches the selected
- * trip/program/destination from the admin REST API, and lists its bookable
- * dates — the main `startDate` plus every `departureDates` row that has its
- * own `spotsRemaining` — each labelled with a human-readable date and the
- * remaining spots. Empty value = the engine picks the date automatically
- * (existing behaviour). Validation of the chosen date happens server-side in
- * transferOrderItem; the value is stored as the ISO date string (text field).
+ * trip/program/destination from the admin REST API, and lists ALL its bookable
+ * dates — the main `startDate` plus every `departureDates` row — each labelled
+ * with a human-readable date and the remaining spots. Rows with their own
+ * `spotsRemaining` show the row's counter; rows sharing the doc-level
+ * allocation show the doc-level `spotsAvailable` — the same numbers checkout
+ * and transferOrderItem enforce (spotsForDate semantics). The fetch uses
+ * draft=true so the listed counts match exactly what the transfer validates
+ * against (the local API reads the draft-aware document). Empty value = the
+ * engine picks the date automatically. Validation of the chosen date happens
+ * server-side in transferOrderItem; the value is stored as the ISO date
+ * string (text field).
  */
 
 type TransferTarget = { relationTo?: unknown; value?: unknown } | string | number | null | undefined
@@ -55,7 +60,7 @@ export function TransferTargetDateField({ path }: { path: string }) {
     setDoc(null)
     setFailed(false)
     if (!targetKey) return
-    fetch(`/api/${targetKey.collection}/${encodeURIComponent(targetKey.id)}?depth=0`, { credentials: 'same-origin' })
+    fetch(`/api/${targetKey.collection}/${encodeURIComponent(targetKey.id)}?depth=0&draft=true`, { credentials: 'same-origin' })
       .then((response) => {
         if (cancelled) return null
         if (!response.ok) setFailed(true)
@@ -86,7 +91,10 @@ export function TransferTargetDateField({ path }: { path: string }) {
       for (const row of [...(doc.departureDates ?? [])]
         .filter((r) => !!r?.startDate)
         .sort((a, b) => new Date(a.startDate as string).getTime() - new Date(b.startDate as string).getTime())) {
-        if (row?.startDate && row.spotsRemaining != null) push(row.startDate, row.spotsRemaining)
+        // Rows with their own counter show it; rows sharing the doc-level
+        // allocation show the doc-level remaining spots (spotsForDate
+        // semantics — the same count checkout enforces for that date).
+        if (row?.startDate) push(row.startDate, row.spotsRemaining ?? doc.spotsAvailable)
       }
     }
     // Keep the stored value selectable even when the doc could not be loaded.
