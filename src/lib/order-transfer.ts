@@ -1,7 +1,7 @@
 import type { BasePayload } from 'payload'
 import { claimIdempotencyKey, releaseIdempotencyKey } from '@/lib/security/rate-limit'
 import { applyDateIncrement, spotsForDate, totalSpotsRemaining } from '@/lib/spots'
-import { earlyBirdSpotsForDate, earlyBirdUntilForDate, sameDate } from '@/lib/early-bird'
+import { departureRowForDate, earlyBirdSpotsForDate, earlyBirdUntilForDate, sameDate } from '@/lib/early-bird'
 import { getDynamicPrice, getPriceBreakdown } from '@/lib/pricing/dynamic'
 import { decrementOrderItemsSpotsAndStockUnlocked, notifyWaitlist } from '@/lib/stripe-webhooks'
 
@@ -59,7 +59,9 @@ function itemQuantity(item: any): number {
 
 /**
  * Admin "order item transfer": moves an order's matching line item to a new
- * trip/program/destination chosen via the `transferItemTo` sidebar field.
+ * trip/program/destination chosen via the `transferItemTo` sidebar field — or
+ * to a different departure date of the item's current trip/program/destination
+ * (same target + a differing `transferItemToStartDate`).
  * Runs inside the Orders beforeChange hook: swaps the item, corrects spot and
  * per-date-row counters on both sides (only for orders whose status already
  * consumed spots: 'paid' or 'partial'), recalculates totals, records the
@@ -93,8 +95,13 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   // Payload's relationship ID validation.
   const idType = (payload.collections as any)[target.collection]?.customIDType ?? (payload.db as any).defaultIDType
   const targetId: string | number = idType === 'number' ? Number(target.id) : target.id
-  if (String(oldId) === String(targetId)) {
-    throw new Error(`The selected ${spec.label} is already the item on this order.`)
+  // A date-only move (same trip/program/destination, different departure date)
+  // is allowed: the requested start date must be a bookable date of this doc
+  // (validated below against validDates) and must differ from the current one.
+  const requestedStartDate = typeof data.transferItemToStartDate === 'string' && data.transferItemToStartDate.trim() ? data.transferItemToStartDate.trim() : null
+  const dateOnlyMove = String(oldId) === String(targetId)
+  if (dateOnlyMove && !requestedStartDate) {
+    throw new Error(`The selected ${spec.label} is already the item on this order. To move it to another date of the same ${spec.label}, pick a different departure date under "Transfer date".`)
   }
 
   const targetDoc = await payload.findByID({ collection: target.collection, id: targetId as any }).catch(() => null)
@@ -124,7 +131,7 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   const matchingRow = oldStartDate
     ? (targetDoc as any).departureDates?.find((r: any) => r?.startDate && sameDate(r.startDate, oldStartDate) && !sameDate(r.startDate, targetMain))
     : null
-  const chosenStartDate = typeof data.transferItemToStartDate === 'string' && data.transferItemToStartDate.trim() ? data.transferItemToStartDate.trim() : null
+  const chosenStartDate = requestedStartDate
   if (chosenStartDate && !validDates.some((d) => sameDate(d, chosenStartDate))) {
     throw new Error(
       `transferItemToStartDate "${chosenStartDate}" is not a bookable date of the selected ${spec.label}. Valid dates: ` +
@@ -146,11 +153,23 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
     ?? (autoCandidates.find((d) => d != null && ((spotsLeftOn(d) ?? Infinity) >= participantCount))
       ?? autoCandidates.find((d) => d != null)
       ?? null)
+  if (dateOnlyMove && oldStartDate && newStartDate && sameDate(newStartDate, oldStartDate)) {
+    throw new Error(`The item is already booked on ${oldStartDate.slice(0, 10)} — pick a different departure date.`)
+  }
   const spotsAtDate = spotsForDate((targetDoc as any).departureDates, newStartDate, (targetDoc as any).spotsAvailable, targetMain)
-  if (spotsAtDate != null && spotsAtDate < participantCount) {
+  // A date-only move between two dates sharing one allocation pool (both main/
+  // doc-level, or both the same row) is a net zero change — the give-back funds
+  // the take — so the oversell and sold-out checks would wrongly refuse it on a
+  // fully booked doc. Different pools still need real room on the target pool.
+  const poolOf = (date: string | null) => {
+    const r = date == null ? null : departureRowForDate((targetDoc as any).departureDates, date, targetMain)
+    return r?.spotsRemaining != null ? `row:${r.startDate}` : 'doc'
+  }
+  const samePool = dateOnlyMove && poolOf(oldStartDate) === poolOf(newStartDate)
+  if (!samePool && spotsAtDate != null && spotsAtDate < participantCount) {
     throw new Error(`Not enough spots remain on the selected ${spec.label} for ${newStartDate ?? 'the selected date'} (${spotsAtDate} left) — transfer refused to avoid overselling.`)
   }
-  if (totalSpotsRemaining(targetDoc, spotsAtDate ?? 0) === 0) {
+  if (!samePool && totalSpotsRemaining(targetDoc, spotsAtDate ?? 0) === 0) {
     throw new Error(`The selected ${spec.label} is fully sold out — transfer refused.`)
   }
 
@@ -238,7 +257,8 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   data.totalAmount = Math.max(0, subtotal - deductions)
 
   const delta = Math.round((breakdown.totalPrice - itemTotal(oldItem)) * 100) / 100
-  data.transferNote = `Transferred ${spec.label} #${oldId} → ${spec.label} #${targetId} on ${new Date().toISOString()}; participants ${participantCount}; price delta ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`
+  const datePart = oldStartDate && newStartDate && !sameDate(newStartDate, oldStartDate) ? ` (${oldStartDate.slice(0, 10)} → ${newStartDate.slice(0, 10)})` : ''
+  data.transferNote = `Transferred ${spec.label} #${oldId} → ${spec.label} #${targetId}${datePart} on ${new Date().toISOString()}; participants ${participantCount}; price delta ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`
   // Clear the dropdown (and its chosen date) so the transfer is one-shot per save.
   data.transferItemTo = null
   data.transferItemToStartDate = null

@@ -68,7 +68,7 @@ export const Orders: CollectionConfig = {
       type: 'relationship',
       relationTo: ['trips', 'programs', 'destinations'],
       label: 'Transfer item to',
-      admin: { position: 'sidebar', description: 'Pick a new trip/program/destination and save to transfer this order\'s matching line item' },
+      admin: { position: 'sidebar', description: 'Pick a trip/program/destination (the current one too, for a date-only move) and save to transfer this order\'s matching line item' },
     },
     {
       name: 'transferItemToStartDate',
@@ -77,7 +77,7 @@ export const Orders: CollectionConfig = {
       admin: {
         position: 'sidebar',
         condition: (data) => Boolean((data as any)?.transferItemTo),
-        description: 'Exact start date on the selected offering — leave empty for the automatic date',
+        description: 'Exact start date on the selected offering — pick a different departure date to move the item to another date; leave empty for the automatic date',
         components: { Field: '@/components/admin/TransferTargetDateField#TransferTargetDateField' },
       },
     },
