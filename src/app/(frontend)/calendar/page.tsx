@@ -19,6 +19,7 @@ import { unstable_cache } from 'next/cache'
 import { CalendarHeroBlock } from '@/components/blocks/calendar/CalendarHeroBlock'
 import { buildStaticMetadata } from '@/lib/metadata'
 import { hasTravelEnded } from '@/lib/travel-status'
+import { departureRowForDate, spotsForDate } from '@/lib/early-bird'
 import { getSeasonForDate } from '@/lib/seasons'
 
 export const dynamic = 'force-dynamic'
@@ -148,9 +149,12 @@ const fetchCalendarData = unstable_cache(
     const rows = calendarRows(trip.departureDates, trip.startDate, trip.endDate)
     const heroImg = trip.heroImage && typeof trip.heroImage === 'object' ? trip.heroImage : null
     rows.forEach((row, i) => {
-      // Availability is per departure date: a row with its own counter overrides
-      // the doc-level counter for that date.
-      const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (trip.spotsAvailable ?? 0)
+      // Availability is per departure date: a non-main-date row's own counter
+      // governs it; the main date and dates without a row fall back to the
+      // doc-level counter. Never trust raw row counters for the main date —
+      // they are not decremented for it (see applyDateDecrement in spots.ts).
+      const governingRow = departureRowForDate(trip.departureDates, row.startDate, trip.startDate)
+      const rowSpots = spotsForDate(trip.departureDates, row.startDate, trip.spotsAvailable ?? 0, trip.startDate) ?? 0
       items.push({
         id: i === 0 ? trip.id : `${trip.id}-${i}`,
         docId: trip.id,
@@ -165,7 +169,7 @@ const fetchCalendarData = unstable_cache(
         endDate: row.endDate ?? row.startDate,
         spotsAvailable: rowSpots,
         spotsTotal: trip.spotsTotal ?? 0,
-        status: hasTravelEnded(row.endDate ?? row.startDate) ? 'archived' : rowSpots <= 0 ? 'soldOut' : (row.row?.spotsRemaining != null ? 'active' : ((trip.status as CalendarItem['status']) ?? 'active')),
+        status: hasTravelEnded(row.endDate ?? row.startDate) ? 'archived' : rowSpots <= 0 ? 'soldOut' : (governingRow?.spotsRemaining != null ? 'active' : ((trip.status as CalendarItem['status']) ?? 'active')),
         tags: (trip.tags ?? []).map((t) => t.tag ?? '').filter(Boolean),
         href: trip.slug ? `/trips/${trip.slug}` : '#',
         difficulty: pickDifficulty(trip.fitnessRatings),
@@ -205,9 +209,12 @@ const fetchCalendarData = unstable_cache(
     const heroImg = dest.heroImage && typeof dest.heroImage === 'object' ? dest.heroImage : null
     const type = dest.type ?? 'abroad'
     rows.forEach((row, i) => {
-      // Availability is per departure date: a row with its own counter overrides
-      // the doc-level counter for that date.
-      const rowSpots = row.row?.spotsRemaining != null ? row.row.spotsRemaining : (dest.spotsAvailable ?? 0)
+      // Availability is per departure date: a non-main-date row's own counter
+      // governs it; the main date and dates without a row fall back to the
+      // doc-level counter. Never trust raw row counters for the main date —
+      // they are not decremented for it (see applyDateDecrement in spots.ts).
+      const governingRow = departureRowForDate(dest.departureDates, row.startDate, dest.startDate)
+      const rowSpots = spotsForDate(dest.departureDates, row.startDate, dest.spotsAvailable ?? 0, dest.startDate) ?? 0
       items.push({
         id: i === 0 ? `dest-${dest.id}` : `dest-${dest.id}-${i}`,
         docId: dest.id,
@@ -222,7 +229,7 @@ const fetchCalendarData = unstable_cache(
         endDate: row.endDate ?? row.startDate,
         spotsAvailable: rowSpots,
         spotsTotal: dest.spotsTotal ?? 0,
-        status: (dest.bookingStatus === 'archived' ? 'archived' : rowSpots <= 0 ? 'soldOut' : (row.row?.spotsRemaining != null ? 'active' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active')) as CalendarItem['status'],
+        status: (dest.bookingStatus === 'archived' ? 'archived' : rowSpots <= 0 ? 'soldOut' : (governingRow?.spotsRemaining != null ? 'active' : dest.bookingStatus === 'soldOut' ? 'soldOut' : 'active')) as CalendarItem['status'],
         tags: (dest.tags ?? []).map((t) => (t as unknown as { label?: string }).label ?? '').filter(Boolean),
         href: dest.slug ? `/destinations/${dest.slug}` : '#',
         difficulty: pickDifficulty(dest.fitnessRatings),
