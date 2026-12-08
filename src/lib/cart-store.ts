@@ -69,8 +69,10 @@ interface CartState {
   corporatePeopleCount: number
   loyaltyPointsToRedeem: number
   preferredCurrency: string
+  cartOpen: boolean
 
   addItem: (item: CartItem) => void
+  setCartOpen: (open: boolean) => void
   removeItem: (id: string) => void
   updateQuantity: (id: string, quantity: number) => void
   clear: () => void
@@ -104,6 +106,9 @@ export const useCartStore = create<CartState>()(
       corporatePeopleCount: 1,
       loyaltyPointsToRedeem: 0,
       preferredCurrency: 'EUR',
+      cartOpen: false,
+
+      setCartOpen: (open) => set({ cartOpen: open }),
 
       addItem: (item) => {
         set((state) => {

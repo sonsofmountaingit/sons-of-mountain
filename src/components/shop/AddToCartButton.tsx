@@ -12,6 +12,7 @@ interface AddToCartButtonProps {
 
 export function AddToCartButton({ item, className = '', children }: AddToCartButtonProps) {
   const addItem = useCartStore((s) => s.addItem)
+  const setCartOpen = useCartStore((s) => s.setCartOpen)
   const preferredCurrency = useCartStore((s) => s.preferredCurrency)
   const { t } = useTranslations()
 
@@ -19,6 +20,7 @@ export function AddToCartButton({ item, className = '', children }: AddToCartBut
     <button
       onClick={() => {
         addItem(item)
+        setCartOpen(true)
         gtagEvent('add_to_cart', {
           currency: preferredCurrency,
           value: item.unitPrice * item.quantity,

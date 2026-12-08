@@ -55,7 +55,8 @@ export function NavbarClient({ navLinksLeft, navLinksRight, instagramUrl, facebo
   const { scrollY } = useScroll()
   const { data: session } = useSession()
 
-  const [cartOpen, setCartOpen] = useState(false)
+  const cartOpen = useCartStore((s) => s.cartOpen)
+  const setCartOpen = useCartStore((s) => s.setCartOpen)
   const [logoHovered, setLogoHovered] = useState(false)
   const [navHeight, setNavHeight] = useState(80)
   const headerRef = useRef<HTMLElement>(null)

@@ -26,6 +26,8 @@ interface Props {
   earlyBirdPrice?: number | null
   earlyBirdUntil?: string | null
   earlyBirdSpots?: number | null
+  included?: { item?: string | null }[] | null
+  notIncluded?: { item?: string | null }[] | null
 }
 
 export function BookingDrawer({
@@ -33,8 +35,11 @@ export function BookingDrawer({
   spotsAvailable, depositAmount, startDate, endDate, departureDates,
   durationDays, month, itemType = 'trip',
   earlyBirdPrice, earlyBirdUntil, earlyBirdSpots,
+  included, notIncluded,
 }: Props) {
   const { t, language } = useTranslations()
+  const includedItems = included ?? []
+  const notIncludedItems = notIncluded ?? []
   const locale = language === 'EN' ? 'en-US' : 'bg-BG'
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
   const formatDateShort = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
@@ -280,6 +285,37 @@ export function BookingDrawer({
               <p className="text-xs text-black/50">{t.destination_page.balance_due}</p>
             )}
           </div>
+
+          {(includedItems.length > 0 || notIncludedItems.length > 0) && (
+            <div className="border border-neutral-100 rounded-lg p-4 flex flex-col gap-2 text-xs sm:text-sm">
+              {includedItems.length > 0 && (
+                <>
+                  <p className="text-[10px] font-bold tracking-[0.2em] text-black uppercase">{t.destination_page.included_in_price}</p>
+                  <ul className="flex flex-col gap-1">
+                    {includedItems.map((it, i) => it.item && (
+                      <li key={i} className="flex items-start gap-2 text-black">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-shrink-0 text-green-700"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span>{it.item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {notIncludedItems.length > 0 && (
+                <>
+                  <p className="text-[10px] font-bold tracking-[0.2em] text-[#aaa] uppercase mt-1">{t.destination_page.not_included}</p>
+                  <ul className="flex flex-col gap-1">
+                    {notIncludedItems.map((it, i) => it.item && (
+                      <li key={i} className="flex items-start gap-2 text-black">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-shrink-0 text-neutral-400"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        <span>{it.item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer CTAs */}

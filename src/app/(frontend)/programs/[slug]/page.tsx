@@ -201,6 +201,8 @@ async function ProgramContent({ params }: Props) {
         earlyBirdUntil={p.earlyBirdUntil as string | null}
         earlyBirdSpots={(p.earlyBirdSpotsRemaining ?? p.earlyBirdSpots) as number | null}
         archived={(program.status as string) === 'archived' || bookingClosed || soldOut}
+        included={included ?? []}
+        notIncluded={notIncluded ?? []}
       />
 
       <HeroSection

@@ -23,6 +23,8 @@ interface Props {
   earlyBirdUntil?: string | null
   earlyBirdSpots?: number | null
   archived?: boolean
+  included?: { item?: string | null }[] | null
+  notIncluded?: { item?: string | null }[] | null
 }
 
 export function DestinationBookingController(props: Props) {
@@ -59,6 +61,8 @@ export function DestinationBookingController(props: Props) {
         earlyBirdPrice={props.earlyBirdPrice}
         earlyBirdUntil={props.earlyBirdUntil}
         earlyBirdSpots={props.earlyBirdSpots}
+        included={props.included}
+        notIncluded={props.notIncluded}
       />
     </>
   )

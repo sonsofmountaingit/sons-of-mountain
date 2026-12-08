@@ -3442,9 +3442,10 @@
       "@/components/blocks/calendar/CalendarHeroBlock",
       "@/lib/metadata",
       "@/lib/travel-status",
+      "@/lib/early-bird",
       "@/lib/seasons"
     ],
-    "lines": 306,
+    "lines": 313,
     "group": "frontend"
   },
   "src/app/(frontend)/destinations/page.tsx": {
@@ -8989,7 +8990,7 @@
       "payload",
       "@payloadcms/ui"
     ],
-    "lines": 113,
+    "lines": 121,
     "group": "admin"
   },
   "src/components/admin/WhyTravelWithUsVisualEditorButton.tsx": {
@@ -9642,7 +9643,7 @@
       "@/lib/pricing/dynamic",
       "@/lib/stripe-webhooks"
     ],
-    "lines": 242,
+    "lines": 267,
     "group": "lib"
   },
   "src/lib/payload-auth.ts": {
