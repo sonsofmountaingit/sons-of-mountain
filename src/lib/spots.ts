@@ -41,24 +41,27 @@ export function applyDateDecrement(doc: any, item: any, spotsDecrement: number, 
 export function applyDateIncrement(doc: any, item: any, spotsIncrement: number, ebIncrement: number): { spotsAvailable: number; earlyBirdSpotsRemaining: number; departureDates?: any[] } {
   const docSpots = doc.spotsAvailable ?? 0
   const docEb = doc.earlyBirdSpotsRemaining ?? 0
-  const row = departureRowForDate(doc.departureDates, item.startDate, doc.startDate) as { spotsRemaining?: number | null; earlyBirdSpotsRemaining?: number | null } | undefined
+  const row = departureRowForDate(doc.departureDates, item.startDate, doc.startDate) as { spotsRemaining?: number | null; earlyBirdSpotsRemaining?: number | null; earlyBirdSpots?: number | null } | undefined
   const rowHasSpots = row?.spotsRemaining != null
   const rowHasEb = row?.earlyBirdSpotsRemaining != null
+  // A give-back must never restore more early-bird seats than the quota allows.
+  const capEb = (current: number, quota: number | null | undefined) =>
+    quota != null ? Math.min(quota, current + ebIncrement) : current + ebIncrement
   if (!rowHasSpots && !rowHasEb) {
     return {
       spotsAvailable: docSpots + spotsIncrement,
-      earlyBirdSpotsRemaining: docEb + ebIncrement,
+      earlyBirdSpotsRemaining: capEb(docEb, doc.earlyBirdSpots),
     }
   }
   return {
     spotsAvailable: rowHasSpots ? docSpots : docSpots + spotsIncrement,
-    earlyBirdSpotsRemaining: rowHasEb ? docEb : docEb + ebIncrement,
+    earlyBirdSpotsRemaining: rowHasEb ? docEb : capEb(docEb, doc.earlyBirdSpots),
     departureDates: doc.departureDates.map((r: any) =>
       r === row
         ? {
             ...r,
             spotsRemaining: rowHasSpots ? r.spotsRemaining + spotsIncrement : r.spotsRemaining,
-            earlyBirdSpotsRemaining: rowHasEb ? r.earlyBirdSpotsRemaining + ebIncrement : r.earlyBirdSpotsRemaining,
+            earlyBirdSpotsRemaining: rowHasEb ? capEb(r.earlyBirdSpotsRemaining, r.earlyBirdSpots) : r.earlyBirdSpotsRemaining,
           }
         : r,
     ),
