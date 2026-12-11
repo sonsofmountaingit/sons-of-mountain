@@ -12,6 +12,7 @@ interface Trip {
   status: 'active' | 'soldOut' | 'draft'
   bookingDeadline?: string | null
   tags?: { tag: string }[]
+  departureDates?: { startDate: string; endDate?: string | null }[] | null
 }
 
 interface Props {

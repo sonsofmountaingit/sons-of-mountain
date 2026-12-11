@@ -59,6 +59,7 @@ interface Trip {
   status: 'active' | 'soldOut' | 'draft'
   bookingDeadline?: string | null
   tags: string[]
+  departureDates?: { startDate: string; endDate?: string | null }[] | null
 }
 
 export function BookingFormModal({ trip }: { trip: Trip }) {
@@ -68,6 +69,11 @@ export function BookingFormModal({ trip }: { trip: Trip }) {
   const [step2Data, setStep2Data] = useState<Step2Data | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const departures = trip.departureDates?.length
+    ? trip.departureDates
+    : [{ startDate: trip.startDate, endDate: trip.endDate }]
+  const [dateIdx, setDateIdx] = useState(0)
+  const selectedDeparture = departures[Math.min(dateIdx, departures.length - 1)]
   const [availableRides, setAvailableRides] = useState<CarpoolRide[]>([])
   const [ridesLoading, setRidesLoading] = useState(false)
   const [selectedRideId, setSelectedRideId] = useState<string | null>(null)
@@ -117,6 +123,7 @@ export function BookingFormModal({ trip }: { trip: Trip }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tripId: trip.id,
+          startDate: selectedDeparture.startDate,
           ...step1Data,
           ...step2Data,
           agreedToTerms: true,
@@ -145,7 +152,7 @@ export function BookingFormModal({ trip }: { trip: Trip }) {
   }
 
   const locale = language === 'EN' ? 'en-US' : 'bg-BG'
-  const dateRange = `${new Date(trip.startDate).toLocaleDateString(locale, { day: 'numeric', month: 'long' })} — ${new Date(trip.endDate).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}`
+  const dateRange = `${new Date(selectedDeparture.startDate).toLocaleDateString(locale, { day: 'numeric', month: 'long' })} — ${new Date(selectedDeparture.endDate ?? selectedDeparture.startDate).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}`
   const selectedRide = availableRides.find((r) => r.id === selectedRideId)
 
   return (
@@ -159,6 +166,22 @@ export function BookingFormModal({ trip }: { trip: Trip }) {
             <span className="flex-shrink-0 px-2.5 py-1 text-xs font-semibold bg-white text-black rounded-full">{t.booking_form.only_spots_prefix} {trip.spotsAvailable} {trip.spotsAvailable === 1 ? (t.booking_form.only_spots_suffix_singular ?? 'МЯСТО') : t.booking_form.only_spots_suffix}</span>
           )}
         </div>
+        {departures.length > 1 && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {departures.map((d, i) => (
+              <button
+                key={d.startDate}
+                type="button"
+                aria-pressed={i === dateIdx}
+                onClick={() => setDateIdx(i)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${i === dateIdx ? 'border-white bg-white text-black' : 'border-white/20 text-white/60 hover:border-white/40'}`}
+              >
+                {new Date(d.startDate).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
+                {d.endDate && d.endDate !== d.startDate ? ` – ${new Date(d.endDate).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}` : ''}
+              </button>
+            ))}
+          </div>
+        )}
         {trip.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-3">
             {trip.tags.map((tag) => (
