@@ -396,7 +396,8 @@ export const Orders: CollectionConfig = {
               const qty = it.quantity ?? it.participantCount ?? 1
               if (!title) return `${it.itemType} x${qty}`
               if (findMany) return `${title} x${qty}`
-              const startDate = ref?.startDate ? new Date(ref.startDate).toLocaleDateString('bg-BG') : null
+              const chosenDate = it.startDate ?? ref?.startDate
+              const startDate = chosenDate ? new Date(chosenDate).toLocaleDateString('bg-BG') : null
               const spots = ref?.spotsAvailable != null && ref?.spotsTotal != null ? `${ref.spotsAvailable}/${ref.spotsTotal} spots` : null
               const details = [startDate, spots].filter(Boolean).join(', ')
               return `${title} x${qty}${details ? ` (${details})` : ''}`

@@ -102,8 +102,11 @@ export function BookingDrawer({
         }
       : undefined
 
+    // The selected departure is part of the identity, otherwise a second date for
+    // the same item merges into the first cart line and loses its date.
+    const cartId = `${itemType}-${tripId}${effStart ? `-${effStart}` : ''}`
     addItem({
-      id: `${itemType}-${tripId}`,
+      id: cartId,
       type: itemType,
       title: isEarlyBird ? `${tripTitle} (${t.destination_page.early_bird_label})` : tripTitle,
       unitPrice: priceBreakdown ? priceBreakdown.totalPrice / qty : effectivePrice,
@@ -120,7 +123,7 @@ export function BookingDrawer({
     gtagEvent('add_to_cart', {
       currency,
       value: totalPrice,
-      items: [{ item_id: `${itemType}-${tripId}`, item_name: tripTitle, price: effectivePrice, item_category: itemType, quantity: qty }],
+      items: [{ item_id: cartId, item_name: tripTitle, price: effectivePrice, item_category: itemType, quantity: qty }],
     })
     router.push('/shop/checkout')
   }

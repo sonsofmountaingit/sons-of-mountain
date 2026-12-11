@@ -59,6 +59,8 @@ import * as migration_20261110b_per_date_spots from './20261110b_per_date_spots'
 import * as migration_20261110c_per_date_eb_deadline from './20261110c_per_date_eb_deadline'
 import * as migration_20261122_order_transfer_fields from './20261122_order_transfer_fields'
 import * as migration_20261125_order_transfer_start_date from './20261125_order_transfer_start_date'
+import * as migration_20261211_registration_start_date from './20261211_registration_start_date'
+import * as migration_20261212_departure_early_bird_quota from './20261212_departure_early_bird_quota'
 
 export const migrations = [
   {
@@ -365,5 +367,15 @@ export const migrations = [
     up: migration_20261125_order_transfer_start_date.up,
     down: migration_20261125_order_transfer_start_date.down,
     name: '20261125_order_transfer_start_date',
+  },
+  {
+    up: migration_20261211_registration_start_date.up,
+    down: migration_20261211_registration_start_date.down,
+    name: '20261211_registration_start_date',
+  },
+  {
+    up: migration_20261212_departure_early_bird_quota.up,
+    down: migration_20261212_departure_early_bird_quota.down,
+    name: '20261212_departure_early_bird_quota',
   },
 ]

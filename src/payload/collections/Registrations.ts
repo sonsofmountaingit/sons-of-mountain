@@ -59,6 +59,11 @@ export const Registrations: CollectionConfig = {
       relationTo: 'programs',
     },
     {
+      name: 'startDate',
+      type: 'date',
+      admin: { description: 'Избрана дата на тръгване (при няколко дати)' },
+    },
+    {
       name: 'status',
       type: 'select',
       options: [

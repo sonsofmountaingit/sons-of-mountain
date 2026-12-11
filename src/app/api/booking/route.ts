@@ -5,12 +5,13 @@ import { resolvePaymentPlan } from '@/lib/pricing/payment-plan'
 import { sendFlow } from '@/lib/email-flows'
 import { isBookingDeadlinePassed } from '@/lib/booking-deadline'
 import { isTravelBookable } from '@/lib/travel-status'
+import { sameDate } from '@/lib/early-bird'
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const {
-      tripId, destinationId, programId,
+      tripId, destinationId, programId, startDate,
       firstName, lastName, email, phone,
       participantCount, dietaryNotes, questions, agreedToTerms,
       carpool, carpoolVehicleType, carpoolSeats, carpoolFrom,
@@ -37,6 +38,14 @@ export async function POST(req: NextRequest) {
     if (bookableCollection && bookableId) {
       const doc = await payload.findByID({ collection: bookableCollection, id: bookableId })
       if (!doc) return NextResponse.json({ error: 'Item not found' }, { status: 404 })
+      if (startDate) {
+        const rows = ((doc as any).departureDates ?? []) as any[]
+        const isValidDate =
+          sameDate(startDate, (doc as any).startDate) || rows.some((row) => sameDate(row?.startDate, startDate))
+        if (!isValidDate) {
+          return NextResponse.json({ error: 'Selected date is not available for this item' }, { status: 400 })
+        }
+      }
       if (bookableCollection !== 'destinations' && !isTravelBookable(doc as any)) {
         return NextResponse.json({ error: 'This trip or program is no longer available for booking' }, { status: 400 })
       }
@@ -64,6 +73,7 @@ export async function POST(req: NextRequest) {
         ...(tripId ? { trip: tripId } : {}),
         ...(destinationId ? { destination: destinationId } : {}),
         ...(programId ? { program: programId } : {}),
+        ...(startDate ? { startDate } : {}),
         status: 'pending',
         firstName,
         lastName,

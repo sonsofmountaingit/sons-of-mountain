@@ -7,7 +7,7 @@ import { escapeHtml } from '@/lib/escape-html'
 import { sendGa4Refund, sendGa4Purchase } from '@/lib/ga4-measurement-protocol'
 import { consumeCheckoutPromotions } from '@/lib/checkout-promotions'
 import { claimIdempotencyKey, releaseIdempotencyKey } from '@/lib/security/rate-limit'
-import { spotsForDate } from '@/lib/early-bird'
+import { spotsForDate, departureRowForDate } from '@/lib/early-bird'
 import { applyDateDecrement, totalSpotsRemaining } from '@/lib/spots'
 
 function ga4ItemTitle(item: any): string {
@@ -278,14 +278,22 @@ export async function sendOrderConfirmationEmail(payload: BasePayload, orderId: 
     const variant = product && item.variantId
       ? ((product.variants ?? []) as any[]).find((v) => v.id === item.variantId)
       : null
+    const bookable = trip ?? program ?? destination
+    // The order item stores the departure the customer picked; the matching
+    // calendar row carries that departure's end date.
+    const chosenStartDate = item.startDate ?? bookable?.startDate ?? null
+    const chosenEndDate =
+      departureRowForDate(bookable?.departureDates, item.startDate, bookable?.startDate)?.endDate ??
+      bookable?.endDate ??
+      null
 
     return {
       itemType: item.itemType,
       title: trip?.title ?? product?.title ?? program?.title ?? destination?.name ?? bundle?.title ?? (item.itemType === 'gift-voucher' ? 'Подаръчен ваучер' : 'Продукт'),
       quantity: item.quantity ?? item.participantCount ?? 1,
       unitPrice: item.unitPrice ?? 0,
-      startDate: trip?.startDate ?? program?.startDate ?? destination?.startDate ?? null,
-      endDate: trip?.endDate ?? program?.endDate ?? destination?.endDate ?? null,
+      startDate: chosenStartDate,
+      endDate: chosenEndDate,
       location: trip?.location ?? destination?.location ?? null,
       participantDetails: item.participantDetails ?? [],
       variantLabel: variant ? [variant.label, variant.size, variant.color].filter(Boolean).join(' / ') : null,
@@ -367,8 +375,10 @@ export async function sendRegistrationConfirmationEmail(payload: BasePayload, re
 
   const title = r.trip?.title ?? r.program?.title ?? r.destination?.name ?? 'Пътуване'
   const itemType = r.trip ? 'trip' : r.program ? 'program' : r.destination ? 'destination' : 'trip'
-  const startDate = r.trip?.startDate ?? r.program?.startDate ?? r.destination?.startDate ?? null
-  const endDate = r.trip?.endDate ?? r.program?.endDate ?? r.destination?.endDate ?? null
+  const bookable = r.trip ?? r.program ?? r.destination ?? null
+  const startDate = r.startDate ?? bookable?.startDate ?? null
+  const endDate =
+    departureRowForDate(bookable?.departureDates, r.startDate, bookable?.startDate)?.endDate ?? bookable?.endDate ?? null
   const location = r.trip?.location ?? r.destination?.location ?? null
   const installments = (r.installments ?? []) as any[]
   const nextInstallment = installments.find((row) => row.status === 'pending') ?? null

@@ -3,6 +3,7 @@ import { sendFlow } from '@/lib/email-flows'
 import { upsertSubscriber } from '@/lib/subscriber-upsert'
 import { getResend } from '@/lib/resend'
 import { createEmailLog } from '@/lib/email-logger'
+import { departureRowForDate } from '@/lib/early-bird'
 
 function escapeHtml(value: unknown): string {
   return String(value ?? '')
@@ -37,6 +38,12 @@ function formatBulgarianDate(value: unknown): string | null {
   const date = new Date(String(value))
   if (Number.isNaN(date.getTime())) return null
   return new Intl.DateTimeFormat('bg-BG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Sofia' }).format(date)
+}
+function formatBulgarianDateRange(start: unknown, end: unknown): string {
+  const from = formatBulgarianDate(start)
+  if (!from) return ''
+  const to = formatBulgarianDate(end)
+  return to && to !== from ? `${from} – ${to}` : from
 }
 
 /**
@@ -191,7 +198,12 @@ export const registrationEmailFlows: CollectionAfterChangeHook = async ({ doc, p
   const destination = typeof doc.destination === 'object' ? doc.destination : null
   const title = trip?.title ?? program?.title ?? destination?.name ?? ''
   const recipient = { email: doc.email, firstName: doc.firstName, lastName: doc.lastName }
-  const base = { tripTitle: title, tripStartDate: trip?.startDate ?? '', tripEndDate: trip?.endDate ?? '', tripLocation: trip?.location ?? '', siteUrl: process.env.NEXT_PUBLIC_SERVER_URL }
+  const bookable = trip ?? program ?? destination ?? null
+  // Registrations may carry the departure the customer picked; otherwise the
+  // item's primary range is the only date available.
+  const registrationEnd =
+    departureRowForDate(bookable?.departureDates, doc.startDate, bookable?.startDate)?.endDate ?? bookable?.endDate ?? ''
+  const base = { tripTitle: title, tripStartDate: doc.startDate ?? bookable?.startDate ?? '', tripEndDate: registrationEnd, tripLocation: bookable?.location ?? '', siteUrl: process.env.NEXT_PUBLIC_SERVER_URL }
 
   if (!doc.email) return doc
   if (doc.status === previousDoc?.status && !isNew) {
@@ -232,11 +244,23 @@ export const registrationEmailFlows: CollectionAfterChangeHook = async ({ doc, p
 
 export const orderEmailFlows: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
   const isNew = operation === 'create'
-  if (!doc.email || doc.status === previousDoc?.status) return doc
+  // A tracking number can be added without touching the status, and that update
+  // is what fires the shipped flow.
+  const trackingJustSet = Boolean(doc.trackingNumber) && !previousDoc?.trackingNumber
+  if (!doc.email || (doc.status === previousDoc?.status && !trackingJustSet)) return doc
 
   const recipient = { email: doc.email, firstName: doc.firstName }
   const orderItems = ((doc.items ?? []) as any[])
-    .map((i) => i.trip?.title ?? i.product?.title ?? i.program?.title ?? i.destination?.name ?? i.bundle?.title ?? '')
+    .map((i) => {
+      const title = i.trip?.title ?? i.product?.title ?? i.program?.title ?? i.destination?.name ?? i.bundle?.title ?? ''
+      if (!title) return ''
+      const bookable = i.trip ?? i.program ?? i.destination ?? null
+      const start = i.startDate ?? bookable?.startDate ?? null
+      if (!start) return title
+      const end =
+        departureRowForDate(bookable?.departureDates, i.startDate, bookable?.startDate)?.endDate ?? bookable?.endDate ?? null
+      return `${title} (${formatBulgarianDateRange(start, end)})`
+    })
     .filter(Boolean)
     .join(', ')
 
@@ -252,7 +276,7 @@ export const orderEmailFlows: CollectionAfterChangeHook = async ({ doc, previous
   }
 
   if (statusChanged(doc, previousDoc, isNew, 'refunded')) {
-    await sendFlow('order_refunded', recipient, { refundAmount: doc.refundAmount, currency: doc.currency, stripeRefundId: doc.stripeRefundId }, req.payload).catch(() => {})
+    await sendFlow('order_refunded', recipient, { orderItems, refundAmount: doc.refundAmount, currency: doc.currency, stripeRefundId: doc.stripeRefundId }, req.payload).catch(() => {})
   }
 
   if (doc.trackingNumber && !previousDoc?.trackingNumber) {

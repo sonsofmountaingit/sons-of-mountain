@@ -73,13 +73,14 @@ function getParticipationTabs(t: Translations): { value: ParticipationType; labe
   ]
 }
 
-const inputCls = 'w-full rounded border border-white/20 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/50'
+const inputCls = 'w-full rounded border border-white/20 bg-white/5 px-3 py-2.5 text-base sm:text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/50'
 const labelCls = 'block text-sm font-medium mb-1 text-white/80'
 
 export default function CheckoutPage() {
   const { data: sessionData, isPending: sessionLoading } = useSession()
   const { t, language } = useTranslations()
   const locale = language === 'EN' ? 'en-US' : 'bg-BG'
+  const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
   const confirmEmailLabel = language === 'EN' ? 'Confirm email' : 'Потвърдете имейла'
   const emailsMatchMessage = language === 'EN' ? 'Email addresses match.' : 'Имейл адресите съвпадат.'
   const emailsMismatchMessage = language === 'EN' ? 'Email addresses do not match.' : 'Имейл адресите не съвпадат.'
@@ -285,9 +286,9 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 pt-28 pb-16">
+    <main className="mx-auto max-w-5xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
       {/* Steps */}
-      <nav className="mb-10 flex gap-2" aria-label={t.checkout_page.checkout_steps_label}>
+      <nav className="mb-8 flex flex-wrap gap-2 sm:mb-10" aria-label={t.checkout_page.checkout_steps_label}>
         {steps.map((s, i) => (
           <div key={s} className="flex items-center gap-2">
             <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${i <= step ? 'bg-white text-gray-900' : 'bg-white/10 text-white/40'}`}>{i + 1}</div>
@@ -297,8 +298,8 @@ export default function CheckoutPage() {
         ))}
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
-        <div>
+      <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0">
           {/* Step 0: Info */}
           {step === 0 && (
             <form
@@ -319,13 +320,13 @@ export default function CheckoutPage() {
               {hasRideable && (
                 <div>
                   <p className="text-sm text-white/60 mb-2">{t.checkout_page.arrival_method}</p>
-                  <div className="flex rounded-lg border border-white/20 overflow-hidden">
+                  <div className="flex flex-col rounded-lg border border-white/20 overflow-hidden sm:flex-row">
                     {participationTabs.map((tab) => (
                       <button
                         key={tab.value}
                         type="button"
                         onClick={() => { setParticipationType(tab.value); setSelectedRideId(null) }}
-                        className={`flex-1 px-3 py-3 text-xs font-medium text-center transition-colors leading-tight ${participationType === tab.value ? 'bg-white text-gray-900' : 'bg-transparent text-white/50 hover:text-white'}`}
+                        className={`flex-1 px-3 py-3.5 text-xs font-medium text-center transition-colors leading-tight ${participationType === tab.value ? 'bg-white text-gray-900' : 'bg-transparent text-white/50 hover:text-white'}`}
                       >
                         {tab.label}
                       </button>
@@ -500,7 +501,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={!emailsMatch}
-                className="w-full rounded bg-white py-3 text-sm font-semibold text-gray-900 hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded bg-white px-4 py-3.5 text-sm font-semibold text-gray-900 hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t.checkout_page.continue_to_review}
               </button>
@@ -542,7 +543,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Order summary */}
-        <div className="rounded-lg border border-white/10 bg-white/5 p-6 h-fit space-y-3 text-sm text-white">
+        <div className="min-w-0 rounded-lg border border-white/10 bg-white/5 p-4 h-fit space-y-3 text-sm text-white sm:p-6">
           <h3 className="font-semibold text-base">{t.checkout_page.summary}</h3>
           <div className="space-y-2 border-b border-white/10 pb-3">
             {items.map((item) => {
@@ -550,9 +551,15 @@ export default function CheckoutPage() {
               const hasEarlyBird = !!pb && pb.earlyBirdCount > 0
               return (
                 <div key={`${item.id}-${item.variantId}`} className="space-y-1">
-                  <div className="flex justify-between text-white/80">
-                    <span className="truncate pr-2">{item.title}{item.variantLabel ? ` · ${item.variantLabel}` : ''}</span>
-                    <span>{formatPrice(pb?.totalPrice ?? item.unitPrice * item.quantity)}</span>
+                  {item.startDate && (
+                    <div className="text-xs text-white/50">
+                      {day(item.startDate)}
+                      {item.endDate && item.endDate !== item.startDate ? ` – ${day(item.endDate)}` : ''}
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-3 text-white/80">
+                    <span className="min-w-0 truncate pr-2">{item.title}{item.variantLabel ? ` · ${item.variantLabel}` : ''}</span>
+                    <span className="shrink-0">{formatPrice(pb?.totalPrice ?? item.unitPrice * item.quantity)}</span>
                   </div>
                   {hasEarlyBird ? (
                     <div className="pl-3 space-y-0.5 text-xs text-white/50">
