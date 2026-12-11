@@ -6,6 +6,7 @@ import { paymentPlanFields } from './shared/paymentPlanFields'
 import { bookingDeadlineField } from './shared/bookingDeadlineField'
 import { departureDatesField } from './shared/departureDatesField'
 import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
+import { ensurePerDateSpots } from '../hooks/ensurePerDateSpots'
 
 export const Destinations: CollectionConfig = {
   slug: 'destinations',
@@ -580,6 +581,7 @@ export const Destinations: CollectionConfig = {
   hooks: {
     beforeChange: [
       normalizeFitnessRatings,
+      ensurePerDateSpots,
       ({ data }: { data: Record<string, unknown> }) => {
         if (data.spotsAvailable !== undefined) {
           data.availableSpots = data.spotsAvailable

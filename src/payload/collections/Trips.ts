@@ -9,6 +9,7 @@ import { bookingDeadlineField } from './shared/bookingDeadlineField'
 import { departureDatesField } from './shared/departureDatesField'
 import { hasTravelEnded } from '@/lib/travel-status'
 import { normalizeFitnessRatings } from '../hooks/normalizeFitnessRatings'
+import { ensurePerDateSpots } from '../hooks/ensurePerDateSpots'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const revalidateTag = _revalidateTag
@@ -571,6 +572,7 @@ export const Trips: CollectionConfig = {
   hooks: {
     beforeChange: [
       normalizeFitnessRatings,
+      ensurePerDateSpots,
       ({ data }: { data: Record<string, unknown> }) => {
         const endDate = data.endDate as string | null
         if (!endDate || data.status === 'draft') return data
