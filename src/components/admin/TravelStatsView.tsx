@@ -30,9 +30,11 @@ export function TravelStatsView() {
   const [rows, setRows] = useState<StatRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [openKeys, setOpenKeys] = useState<Set<string>>(new Set())
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [filter, setFilter] = useState<StatRow['kind'] | 'all'>('all')
   const [busyKey, setBusyKey] = useState<string | null>(null)
+
   useEffect(() => {
     fetch('/api/travel-stats')
       .then((r) => r.json())
@@ -43,6 +45,7 @@ export function TravelStatsView() {
       .catch((e) => setError(String(e)))
       .finally(() => setLoading(false))
   }, [])
+
   const filtered = useMemo(
     () => (filter === 'all' ? rows : rows.filter((r) => r.kind === filter)),
     [rows, filter],
@@ -57,12 +60,21 @@ export function TravelStatsView() {
       capacity: sum((r) => r.capacity),
       remaining: sum((r) => r.remaining),
       taken: filtered.reduce((a, r) => a + r.taken, 0),
-      undated: filtered.reduce(
-        (a, r) => a + (r.dates.find((d) => d.key === 'undated')?.taken ?? 0),
-        0,
-      ),
+      undated: filtered.reduce((a, r) => a + (r.dates.find((d) => d.key === 'undated')?.taken ?? 0), 0),
     }
   }, [filtered])
+
+  const toggle = (set: Set<string>, key: string) => {
+    const next = new Set(set)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    return next
+  }
+  const toggleExpanded = (key: string) => setExpanded((prev) => toggle(prev, key))
+  const toggleOccupants = (key: string) => setOpenKeys((prev) => toggle(prev, key))
+  const allExpanded = filtered.length > 0 && filtered.every((r) => expanded.has(`${r.kind}:${r.id}`))
+  const toggleAll = () =>
+    setExpanded(allExpanded ? new Set() : new Set(filtered.map((r) => `${r.kind}:${r.id}`)))
 
   const reconcile = async (row: StatRow) => {
     const key = `${row.kind}:${row.id}`
@@ -128,6 +140,9 @@ export function TravelStatsView() {
               {k === 'all' ? 'Всички' : KIND_LABEL[k]}
             </Pill>
           ))}
+          <button type="button" className={`${baseClass}__bulk-toggle`} onClick={toggleAll}>
+            {allExpanded ? 'Сгъни всички' : 'Разгъни всички'}
+          </button>
         </div>
 
         {loading && <div className={`${baseClass}__state`}>Зареждане...</div>}
@@ -145,18 +160,34 @@ export function TravelStatsView() {
 
             {filtered.map((row) => {
               const rowKey = `${row.kind}:${row.id}`
+              const isExpanded = expanded.has(rowKey)
               const dates = row.dates.filter((b) => b.taken > 0 || b.key !== 'undated')
+              const realDates = dates.filter((b) => b.key !== 'undated').length
+              const dateCountLabel = realDates === 0 ? 'без дати' : realDates === 1 ? '1 дата' : `${realDates} дати`
               const plan = planReconciliation(row)
-              const needsReconcile = plan.docSpotsAvailable !== null || plan.docEarlyBirdSpotsRemaining !== null || plan.rows.length > 0
+              const needsReconcile =
+                plan.docSpotsAvailable !== null || plan.docEarlyBirdSpotsRemaining !== null ||
+                plan.rows.length > 0 || plan.rowsEarlyBird.length > 0
               const blocked = !needsReconcile && plan.withheld.length > 0
               return (
                 <div key={rowKey} className={`${baseClass}__group`}>
-                  <div className={`${baseClass}__row`}>
+                  <div className={`${baseClass}__row ${baseClass}__row--item`}>
                     <div className={`${baseClass}__kind`}>{KIND_LABEL[row.kind]}</div>
-                    <div>
+                    <div className={`${baseClass}__title`}>
+                      <button
+                        type="button"
+                        className={`${baseClass}__toggle`}
+                        aria-expanded={isExpanded}
+                        aria-controls={`${rowKey}-dates`}
+                        onClick={() => toggleExpanded(rowKey)}
+                        title={isExpanded ? 'Сгъни датите' : 'Покажи датите'}
+                      >
+                        <span aria-hidden="true">{isExpanded ? '▾' : '▸'}</span>
+                      </button>
                       <a href={`/admin/collections/${KIND_COLLECTION[row.kind]}/${row.id}`}>
                         {row.title || `#${row.id}`}
                       </a>
+                      <span className={`${baseClass}__date-count`}>{dateCountLabel}</span>
                       {needsReconcile && (
                         <Button
                           buttonStyle="secondary"
@@ -184,7 +215,7 @@ export function TravelStatsView() {
                         buttonStyle="none"
                         size="small"
                         disabled={row.taken === 0}
-                        onClick={() => setOpenKey(openKey === rowKey ? null : rowKey)}
+                        onClick={() => { toggleExpanded(rowKey); if (!isExpanded) setOpenKeys(new Set()) }}
                         className={`${baseClass}__taken-btn`}
                       >
                         {row.taken}
@@ -192,54 +223,53 @@ export function TravelStatsView() {
                     </div>
                   </div>
 
-                  {dates.map((bucket, index) => {
-                    const bucketKey = `${rowKey}:${bucket.key}`
-                    const isOpen = openKey === bucketKey
-                    // shared counter: the free seats are already reported by the main date
-                    const sharedNote = bucket.shared ? 'общ лимит с основната дата' : null
-                    // counters and records can legitimately diverge (manual admin
-                    // bookings, historical items without a date); show by how much
-                    const delta =
-                      !bucket.shared && bucket.capacity != null && bucket.remaining != null
-                        ? bucket.capacity - bucket.taken - bucket.remaining
-                        : 0
-                    return (
-                      <div key={bucketKey} className={`${baseClass}__departure`}>
-                        <div className={`${baseClass}__row ${baseClass}__row--date`}>
-                          <div className={`${baseClass}__kind`}>
-                            {index === 0 ? '' : ''}
-                            <span className={`${baseClass}__date-marker`}>{bucket.startDate ? '↳' : '!'}</span>
+                  {isExpanded && (
+                    <div id={`${rowKey}-dates`}>
+                      {dates.map((bucket, index) => {
+                        const bucketKey = `${rowKey}:${bucket.key}`
+                        const isOpen = openKeys.has(bucketKey)
+                        const sharedNote = bucket.shared ? 'общ лимит с основната дата' : null
+                        const delta =
+                          !bucket.shared && bucket.capacity != null && bucket.remaining != null
+                            ? bucket.capacity - bucket.taken - bucket.remaining
+                            : 0
+                        return (
+                          <div key={bucketKey} className={`${baseClass}__departure`}>
+                            <div className={`${baseClass}__row ${baseClass}__row--date`}>
+                              <div className={`${baseClass}__kind`}>{index === 0 ? '' : ''}</div>
+                              <div>
+                                <span className={`${baseClass}__date-marker`} aria-hidden="true">{bucket.startDate ? '↳' : '!'}</span>{' '}
+                                {rangeLabel(bucket)}
+                                {sharedNote && <span className={`${baseClass}__tag`}>{sharedNote}</span>}
+                                {delta !== 0 && (
+                                  <span
+                                    className={`${baseClass}__tag ${baseClass}__tag--warn`}
+                                    title="Разлика между изчислените и записаните свободни места"
+                                  >
+                                    {`≠ ${delta > 0 ? '+' : ''}${delta}`}
+                                  </span>
+                                )}
+                              </div>
+                              <div>{bucket.capacity ?? '—'}</div>
+                              <div>{bucket.shared ? '—' : bucket.remaining ?? '—'}</div>
+                              <div>
+                                <Button
+                                  buttonStyle="none"
+                                  size="small"
+                                  disabled={bucket.taken === 0}
+                                  onClick={() => toggleOccupants(bucketKey)}
+                                  className={`${baseClass}__taken-btn`}
+                                >
+                                  {bucket.taken}
+                                </Button>
+                              </div>
+                            </div>
+                            {isOpen && bucket.occupants.length > 0 && renderOccupants(bucket)}
                           </div>
-                          <div>
-                            {rangeLabel(bucket)}
-                            {sharedNote && <span className={`${baseClass}__tag`}>{sharedNote}</span>}
-                            {delta !== 0 && (
-                              <span
-                                className={`${baseClass}__tag ${baseClass}__tag--warn`}
-                                title="Разлика между изчислените и записаните свободни места"
-                              >
-                                {`≠ ${delta > 0 ? '+' : ''}${delta}`}
-                              </span>
-                            )}
-                          </div>
-                          <div>{bucket.capacity ?? '—'}</div>
-                          <div>{bucket.shared ? '—' : bucket.remaining ?? '—'}</div>
-                          <div>
-                            <Button
-                              buttonStyle="none"
-                              size="small"
-                              disabled={bucket.taken === 0}
-                              onClick={() => setOpenKey(isOpen ? null : bucketKey)}
-                              className={`${baseClass}__taken-btn`}
-                            >
-                              {bucket.taken}
-                            </Button>
-                          </div>
-                        </div>
-                        {isOpen && bucket.occupants.length > 0 && renderOccupants(bucket)}
-                      </div>
-                    )
-                  })}
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
               )
             })}

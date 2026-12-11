@@ -107,6 +107,58 @@
   padding: 2px 8px !important;
 }
 
+.travel-stats__row--item {
+  cursor: default;
+}
+
+.travel-stats__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.travel-stats__toggle {
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  cursor: pointer;
+  color: var(--theme-elevation-500);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.travel-stats__toggle:hover {
+  color: var(--theme-text);
+}
+
+.travel-stats__toggle:focus-visible {
+  outline: 2px solid var(--theme-elevation-400);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.travel-stats__date-count {
+  font-size: 10px;
+  color: var(--theme-elevation-400);
+}
+
+.travel-stats__bulk-toggle {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 11px;
+  color: var(--theme-elevation-500);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.travel-stats__bulk-toggle:hover {
+  color: var(--theme-text);
+}
+
 .travel-stats__row--total {
   border-top: 1px solid var(--theme-elevation-150);
   font-weight: 600;
