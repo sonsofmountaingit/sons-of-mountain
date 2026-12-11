@@ -40,8 +40,20 @@ export async function POST(req: NextRequest) {
       if (!doc) return NextResponse.json({ error: 'Item not found' }, { status: 404 })
       if (startDate) {
         const rows = ((doc as any).departureDates ?? []) as any[]
+        // Callers may send a full ISO timestamp or a date-only string, so accept the
+        // same calendar day as well as an exact match.
+        const sameDeparture = (a?: string | null, b?: string | null): boolean => {
+          if (!a || !b) return false
+          if (sameDate(a, b)) return true
+          const day = (value: string) => {
+            const date = new Date(value)
+            return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10)
+          }
+          const dayA = day(a)
+          return dayA != null && dayA === day(b)
+        }
         const isValidDate =
-          sameDate(startDate, (doc as any).startDate) || rows.some((row) => sameDate(row?.startDate, startDate))
+          sameDeparture(startDate, (doc as any).startDate) || rows.some((row) => sameDeparture(startDate, row?.startDate))
         if (!isValidDate) {
           return NextResponse.json({ error: 'Selected date is not available for this item' }, { status: 400 })
         }
