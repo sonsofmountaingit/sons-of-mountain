@@ -86,10 +86,10 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
     throw new Error(`This order has no ${spec.label} line item to transfer.`)
   }
   const oldItem = { ...items[index] }
-  const oldId = relationIdOf(oldItem[spec.field])
-  if (oldId == null) {
-    throw new Error(`The existing ${spec.label} line item has no ${spec.label} reference.`)
-  }
+  // Legacy orders can hold a line item whose relation was nulled when the linked
+  // doc was deleted. No inventory is held in that item's name then, so the
+  // transfer still runs and only the target's counters move.
+  const oldId = relationIdOf(oldItem[spec.field]) ?? null
   // Coerce the target id to the collection's ID type (destinations use numeric
   // ids; the admin REST can hand us string ids) so the swapped item survives
   // Payload's relationship ID validation.
@@ -99,7 +99,7 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
   // is allowed: the requested start date must be a bookable date of this doc
   // (validated below against validDates) and must differ from the current one.
   const requestedStartDate = typeof data.transferItemToStartDate === 'string' && data.transferItemToStartDate.trim() ? data.transferItemToStartDate.trim() : null
-  const dateOnlyMove = String(oldId) === String(targetId)
+  const dateOnlyMove = oldId != null && String(oldId) === String(targetId)
   if (dateOnlyMove && !requestedStartDate) {
     throw new Error(`The selected ${spec.label} is already the item on this order. To move it to another date of the same ${spec.label}, pick a different departure date under "Transfer date".`)
   }
@@ -210,18 +210,20 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
       // Old item: give its allocation back — doc-level counters AND the matching
       // per-date row, then flip soldOut → active and ping the waitlist. The old
       // item's type equals the transfer target type, so the collection is the same.
-      const oldDoc = await payload.findByID({ collection: target.collection, id: oldId as any })
-      const inc = applyDateIncrement(oldDoc, oldItem, participantCount, oldItem.earlyBirdCount ?? Math.min(participantCount, (oldDoc as any).earlyBirdSpotsRemaining ?? 0))
-      const oldRemaining = totalSpotsRemaining(oldDoc, inc.spotsAvailable, inc.departureDates)
-      const updateData: Record<string, unknown> = {
-        spotsAvailable: inc.spotsAvailable,
-        earlyBirdSpotsRemaining: inc.earlyBirdSpotsRemaining,
-        [spec.statusField]: oldRemaining === 0 ? 'soldOut' : 'active',
+      if (oldId != null) {
+        const oldDoc = await payload.findByID({ collection: target.collection, id: oldId as any })
+        const inc = applyDateIncrement(oldDoc, oldItem, participantCount, oldItem.earlyBirdCount ?? Math.min(participantCount, (oldDoc as any).earlyBirdSpotsRemaining ?? 0))
+        const oldRemaining = totalSpotsRemaining(oldDoc, inc.spotsAvailable, inc.departureDates)
+        const updateData: Record<string, unknown> = {
+          spotsAvailable: inc.spotsAvailable,
+          earlyBirdSpotsRemaining: inc.earlyBirdSpotsRemaining,
+          [spec.statusField]: oldRemaining === 0 ? 'soldOut' : 'active',
+        }
+        if (inc.departureDates) updateData.departureDates = inc.departureDates
+        if (target.collection === 'destinations') updateData.availableSpots = inc.spotsAvailable
+        await payload.update({ collection: target.collection, id: oldId as any, data: updateData as any })
+        if (oldRemaining > 0) await notifyWaitlist(payload, spec.itemType, String(oldId))
       }
-      if (inc.departureDates) updateData.departureDates = inc.departureDates
-      if (target.collection === 'destinations') updateData.availableSpots = inc.spotsAvailable
-      await payload.update({ collection: target.collection, id: oldId as any, data: updateData as any })
-      if (oldRemaining > 0) await notifyWaitlist(payload, spec.itemType, String(oldId))
 
       // New item: same decrement rules as checkout, for this single item.
       await decrementOrderItemsSpotsAndStockUnlocked(payload, [{
@@ -258,7 +260,8 @@ export async function transferOrderItem(payload: BasePayload, data: any, origina
 
   const delta = Math.round((breakdown.totalPrice - itemTotal(oldItem)) * 100) / 100
   const datePart = oldStartDate && newStartDate && !sameDate(newStartDate, oldStartDate) ? ` (${oldStartDate.slice(0, 10)} → ${newStartDate.slice(0, 10)})` : ''
-  data.transferNote = `Transferred ${spec.label} #${oldId} → ${spec.label} #${targetId}${datePart} on ${new Date().toISOString()}; participants ${participantCount}; price delta ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`
+  const fromLabel = oldId != null ? `${spec.label} #${oldId}` : `unlinked ${spec.label} item`
+  data.transferNote = `Transferred ${fromLabel} → ${spec.label} #${targetId}${datePart} on ${new Date().toISOString()}; participants ${participantCount}; price delta ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`
   // Clear the dropdown (and its chosen date) so the transfer is one-shot per save.
   data.transferItemTo = null
   data.transferItemToStartDate = null
